@@ -1,0 +1,117 @@
+'use client'
+
+import { NativeSelect, NumberInput, PasswordInput, Stack, TextInput } from '@mantine/core'
+import { isIntegerStepValid, resolvedQuoteFieldType } from '@misebako/sdk/quote-form'
+import type { ResellerQuoteField } from '@misebako/sdk/schemas'
+
+export interface QuoteFormFieldsProps {
+  fields: readonly ResellerQuoteField[]
+  values: Record<string, string>
+  onChange: (key: string, value: string) => void
+  disabled?: boolean
+  locale?: string
+  labels?: {
+    stepRange?: (min: string, max: string, step: string) => string
+    invalidStep?: string
+    toggleSecret?: string
+  }
+}
+
+/** Render dynamic fulfillment / quote input fields declared by a product SKU matching Misebako's storefront modal. */
+export function QuoteFormFields({
+  fields,
+  values,
+  onChange,
+  disabled,
+  locale = 'en-US',
+  labels,
+}: QuoteFormFieldsProps) {
+  if (fields.length === 0) return null
+
+  return (
+    <Stack gap="sm">
+      {fields.map(field => {
+        const kind = resolvedQuoteFieldType(field)
+        const value = values[field.key] ?? ''
+
+        if (kind === 'select' && field.options?.length) {
+          return (
+            <NativeSelect
+              key={field.key}
+              label={field.label}
+              required
+              disabled={disabled}
+              value={value}
+              data={[
+                { value: '', label: '', disabled: true },
+                ...field.options.map(option => ({ value: option, label: option })),
+              ]}
+              onChange={event => onChange(field.key, event.currentTarget.value)}
+            />
+          )
+        }
+
+        if (kind === 'integer_step') {
+          const invalid = Boolean(value && !isIntegerStepValid(field, value))
+          const description = field.min !== undefined && field.max !== undefined && labels?.stepRange
+            ? labels.stepRange(
+                field.min.toLocaleString(locale),
+                field.max.toLocaleString(locale),
+                (field.step ?? 1).toLocaleString(locale),
+              )
+            : undefined
+
+          return (
+            <NumberInput
+              key={field.key}
+              required
+              label={field.label}
+              min={field.min}
+              max={field.max}
+              step={field.step ?? 1}
+              value={value}
+              allowDecimal={false}
+              allowNegative={false}
+              thousandSeparator=","
+              styles={{ input: { fontVariantNumeric: 'tabular-nums' } }}
+              description={description}
+              error={invalid ? (labels?.invalidStep ?? 'Invalid value') : undefined}
+              disabled={disabled}
+              onChange={next => onChange(field.key, next === '' ? '' : String(next))}
+            />
+          )
+        }
+
+        if (kind === 'credential') {
+          return (
+            <PasswordInput
+              key={field.key}
+              required
+              label={field.label}
+              maxLength={32768}
+              autoComplete="off"
+              spellCheck={false}
+              disabled={disabled}
+              value={value}
+              visibilityToggleButtonProps={{ 'aria-label': labels?.toggleSecret ?? 'Toggle secret visibility' }}
+              onChange={event => onChange(field.key, event.currentTarget.value)}
+            />
+          )
+        }
+
+        return (
+          <TextInput
+            key={field.key}
+            required
+            label={field.label}
+            maxLength={256}
+            autoComplete="off"
+            disabled={disabled}
+            value={value}
+            onChange={event => onChange(field.key, event.currentTarget.value)}
+          />
+        )
+      })}
+    </Stack>
+  )
+}

@@ -1,0 +1,118 @@
+'use client'
+
+import { type FormEvent } from 'react'
+import { Alert, Button, Group, PasswordInput, Stack, Text } from '@mantine/core'
+import type { ResellerOrderNeedsInput } from '@misebako/sdk/schemas'
+
+/** Map order states to consistent Mantine badge colors across Misebako and Noren. */
+export function orderStateColor(status: string): string {
+  switch (status) {
+    case 'DELIVERED':
+      return 'teal'
+    case 'REFUNDED':
+      return 'red'
+    case 'RELEASED':
+      return 'gray'
+    default:
+      return 'orange'
+  }
+}
+
+/** Check whether an active in-progress order is waiting on buyer credential input. */
+export function isAwaitingInput(order: { needsInput?: ResellerOrderNeedsInput | null; status: string }): boolean {
+  return Boolean(order.needsInput) && (order.status === 'PENDING' || order.status === 'WAITING')
+}
+
+export interface NeedsInputFormProps {
+  needsInput: ResellerOrderNeedsInput
+  value: string
+  onChange: (value: string) => void
+  onSubmit: (event: FormEvent) => void
+  busy?: boolean
+  labels: {
+    title: string
+    label: string
+    note: string
+    submit: string
+    toggleSecret?: string
+  }
+}
+
+/** Shared orange alert + credential form when direct fulfillment pauses waiting for OTP / secondary verification. */
+export function NeedsInputForm({
+  needsInput,
+  value,
+  onChange,
+  onSubmit,
+  busy = false,
+  labels,
+}: NeedsInputFormProps) {
+  return (
+    <form onSubmit={onSubmit}>
+      <Alert color="orange" title={labels.title}>
+        <Stack gap="sm">
+          <Text size="sm" style={{ overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>
+            {needsInput.hint}
+          </Text>
+          {needsInput.reason && (
+            <Text size="xs" c="red" style={{ overflowWrap: 'anywhere' }}>
+              {needsInput.reason}
+            </Text>
+          )}
+          <PasswordInput
+            label={labels.label}
+            description={labels.note}
+            required
+            maxLength={32768}
+            autoComplete="off"
+            spellCheck={false}
+            value={value}
+            disabled={busy}
+            visibilityToggleButtonProps={{ 'aria-label': labels.toggleSecret ?? 'Toggle visibility' }}
+            onChange={event => onChange(event.currentTarget.value)}
+          />
+          <Group>
+            <Button type="submit" color="orange" loading={busy} disabled={!value.trim()}>
+              {labels.submit}
+            </Button>
+          </Group>
+        </Stack>
+      </Alert>
+    </form>
+  )
+}
+
+export interface OrderActionConfirmProps {
+  warning: string
+  confirmLabel: string
+  keepLabel: string
+  submittingLabel?: string
+  busy?: boolean
+  onConfirm: () => void
+  onCancel: () => void
+}
+
+/** Shared inline cancel / refund confirmation warning box. */
+export function OrderActionConfirm({
+  warning,
+  confirmLabel,
+  keepLabel,
+  submittingLabel,
+  busy = false,
+  onConfirm,
+  onCancel,
+}: OrderActionConfirmProps) {
+  return (
+    <Stack gap="xs">
+      <Alert color="red">{warning}</Alert>
+      <Group gap="xs" wrap="wrap">
+        <Button color="red" loading={busy} onClick={onConfirm}>
+          {busy && submittingLabel ? submittingLabel : confirmLabel}
+        </Button>
+        <Button variant="default" disabled={busy} onClick={onCancel}>
+          {keepLabel}
+        </Button>
+      </Group>
+    </Stack>
+  )
+}
