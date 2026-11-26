@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest'
+import { exactMinor, formatMoney, signResellerRevalidate, verifyResellerRevalidate } from '../src/index.js'
+
+describe('@misebako/sdk core money & hmac', () => {
+  it('formats and parses integer minor units accurately', () => {
+    expect(exactMinor('12.50', 'USD')).toBe(1250n)
+    expect(formatMoney(1250n, 'USD', 'en-US')).toBe('USD 12.50')
+    expect(() => exactMinor('1.234', 'USD')).toThrow()
+  })
+
+  it('signs and verifies revalidate payloads and rejects stale timestamps', async () => {
+    const secret = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+    const now = 1_700_000_000_000
+    const body = JSON.stringify({ resellerId: '11111111-1111-4111-8111-111111111111', revision: 3, timestamp: now })
+    const sig = await signResellerRevalidate(secret, now, body)
+    expect(await verifyResellerRevalidate(secret, now, body, sig, 300_000, now + 5000)).toBe(true)
+    expect(await verifyResellerRevalidate(secret, now, body, sig, 300_000, now + 600_000)).toBe(false)
+    expect(await verifyResellerRevalidate(secret, now, `${body} `, sig, 300_000, now)).toBe(false)
+  })
+})
