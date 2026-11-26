@@ -34,6 +34,10 @@
       "types": "./dist/core/social-links.d.ts",
       "import": "./dist/core/social-links.js"
     },
+    "./hero": {
+      "types": "./dist/core/hero.d.ts",
+      "import": "./dist/core/hero.js"
+    },
     "./hmac": {
       "types": "./dist/core/hmac.d.ts",
       "import": "./dist/core/hmac.js"

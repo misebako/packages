@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  heroConfigByLocaleSchema,
+  heroLocaleConfigSchema,
   mailtoHref,
+  parseHeroConfigByLocale,
   parseSocialLinks,
   publicBotCheckSchema,
   resellerAuthLogoutInputSchema,
@@ -12,7 +15,9 @@ import {
   resellerHelpListResponseSchema,
   resellerOrderSummarySchema,
   resellerPublicInfoSchema,
+  resolveHeroConfig,
   resolvePublicBotCheck,
+  sanitizeHeroConfigByLocale,
   socialLinksSchema,
 } from '../src/schemas/index.js'
 
@@ -100,7 +105,120 @@ describe('@misebako/sdk schemas', () => {
     })
     expect(parsedDefault.supportEmail).toBeNull()
     expect(parsedDefault.socialLinks).toEqual({})
+    expect(parsedDefault.hero).toBeNull()
     expect(parsedDefault.affiliateEnabled).toBe(false)
+  })
+
+  it('validates hero config schemas, sanitizes drafts, and resolves reseller-to-main fallbacks', () => {
+    const valid = {
+      'zh-CN': {
+        eyebrow: '分站自营',
+        highlight: '秒级发货',
+        description: '专属渠道直供',
+        bullets: [
+          { strong: '自动发码', detail: '付款后立即交付' },
+          { strong: '免注册查单', detail: '凭邮箱验证码查看' },
+        ],
+      },
+      'en-US': {
+        eyebrow: 'Reseller Exclusive',
+        bullets: [{ strong: 'Instant', detail: 'Auto-delivered after payment' }],
+      },
+    }
+    expect(heroConfigByLocaleSchema.parse(valid)).toEqual(valid)
+    expect(parseHeroConfigByLocale(valid)).toEqual(valid)
+    expect(parseHeroConfigByLocale({ 'zh-CN': { unknown: 'nope' } })).toEqual({})
+    expect(heroLocaleConfigSchema.safeParse({ bullets: Array.from({ length: 6 }, (_, i) => ({ strong: `S${i}`, detail: `D${i}` })) }).success).toBe(false)
+    expect(heroLocaleConfigSchema.safeParse({ eyebrow: '   ' }).success).toBe(false)
+
+    expect(
+      sanitizeHeroConfigByLocale({
+        'zh-CN': {
+          eyebrow: '  分站标签  ',
+          highlight: '   ',
+          bullets: [
+            { strong: '  亮点1 ', detail: ' 说明1  ' },
+            { strong: '   ', detail: '无效' },
+          ],
+        },
+        'en-US': {
+          eyebrow: '   ',
+          bullets: [],
+        },
+      }),
+    ).toEqual({
+      'zh-CN': {
+        eyebrow: '分站标签',
+        bullets: [{ strong: '亮点1', detail: '说明1' }],
+      },
+    })
+
+    const mainHero = {
+      'zh-CN': {
+        eyebrow: '主站标签',
+        highlight: '主站高亮',
+        description: '主站简介',
+        bullets: [{ strong: '主站亮点', detail: '主站说明' }],
+      },
+      'en-US': {
+        eyebrow: 'Main Badge',
+        highlight: 'Main Highlight',
+        description: 'Main Description',
+        bullets: [{ strong: 'Main Bullet', detail: 'Main Detail' }],
+      },
+    }
+    const resellerHero = {
+      'zh-CN': {
+        bullets: [{ strong: '分站亮点', detail: '分站说明' }],
+      },
+    }
+
+    // Field-level merge: reseller bullets + main eyebrow/highlight/description
+    expect(resolveHeroConfig(resellerHero, mainHero, 'zh-CN')).toEqual({
+      eyebrow: '主站标签',
+      highlight: '主站高亮',
+      description: '主站简介',
+      bullets: [{ strong: '分站亮点', detail: '分站说明' }],
+    })
+
+    // zh-HK inherits zh-CN on both reseller and main
+    expect(resolveHeroConfig(resellerHero, mainHero, 'zh-HK')).toEqual({
+      eyebrow: '主站标签',
+      highlight: '主站高亮',
+      description: '主站简介',
+      bullets: [{ strong: '分站亮点', detail: '分站说明' }],
+    })
+
+    // en-US has no reseller entry -> falls back completely to main en-US
+    expect(resolveHeroConfig(resellerHero, mainHero, 'en-US')).toEqual(mainHero['en-US'])
+
+    // Empty reseller bullets falls back to main bullets
+    expect(resolveHeroConfig({ 'zh-CN': { eyebrow: '仅标签', bullets: [] } }, mainHero, 'zh-CN')).toEqual({
+      eyebrow: '仅标签',
+      highlight: '主站高亮',
+      description: '主站简介',
+      bullets: [{ strong: '主站亮点', detail: '主站说明' }],
+    })
+
+    // Both empty -> null (Noren uses built-in copy)
+    expect(resolveHeroConfig({}, {}, 'zh-CN')).toBeNull()
+
+    const parsedWithHero = resellerPublicInfoSchema.parse({
+      id: '11111111-1111-4111-8111-111111111111',
+      name: 'Noren Store',
+      notice: null,
+      hero: { eyebrow: 'Custom', bullets: [{ strong: 'Fast', detail: 'Instant' }] },
+      domain: 'noren.example.com',
+      currency: 'USD',
+      displayRates: [],
+      botCheckProvider: 'none',
+      botCheckSiteKey: null,
+      revision: 1,
+    })
+    expect(parsedWithHero.hero).toEqual({
+      eyebrow: 'Custom',
+      bullets: [{ strong: 'Fast', detail: 'Instant' }],
+    })
   })
 
   it('defaults enriched catalog item fields, supports nullable dynamic pricing, and validates checkouts & orders', () => {

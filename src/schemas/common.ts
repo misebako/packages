@@ -1,4 +1,20 @@
 import { z } from 'zod'
+import {
+  hasHeroLocaleContent,
+  heroBulletSchema,
+  heroConfigByLocaleSchema,
+  heroLocaleConfigSchema,
+  heroLocaleFallbacks,
+  heroLocales,
+  parseHeroConfigByLocale,
+  pickHeroLocaleConfig,
+  resolveHeroConfig,
+  sanitizeHeroConfigByLocale,
+  type HeroBullet,
+  type HeroConfigByLocale,
+  type HeroLocale,
+  type HeroLocaleConfig,
+} from '../core/hero.js'
 import { roundingModes } from '../core/money.js'
 import {
   mailtoHref,
@@ -12,11 +28,25 @@ import {
 import { publicQuoteFieldSchema } from '../domain/quote-form.js'
 
 export {
+  hasHeroLocaleContent,
+  heroBulletSchema,
+  heroConfigByLocaleSchema,
+  heroLocaleConfigSchema,
+  heroLocaleFallbacks,
+  heroLocales,
   mailtoHref,
+  parseHeroConfigByLocale,
   parseSocialLinks,
+  pickHeroLocaleConfig,
+  resolveHeroConfig,
+  sanitizeHeroConfigByLocale,
   socialLinksSchema,
   socialPlatformIds,
   socialPlatforms,
+  type HeroBullet,
+  type HeroConfigByLocale,
+  type HeroLocale,
+  type HeroLocaleConfig,
   type SocialLinks,
   type SocialPlatform,
 }
@@ -95,6 +125,7 @@ export const resellerPublicInfoSchema = z.object({
   notice: z.string().nullable(),
   supportEmail: z.email().max(254).nullable().default(null),
   socialLinks: socialLinksSchema.default({}),
+  hero: heroLocaleConfigSchema.nullable().default(null),
   domain: z.string(),
   currency: z.string().length(3),
   displayRates: z.array(resellerDisplayRateSchema),

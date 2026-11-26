@@ -1,6 +1,7 @@
 export * from './core/money.js'
 export * from './core/rich-text.js'
 export * from './core/social-links.js'
+export * from './core/hero.js'
 export * from './core/hmac.js'
 export * from './domain/quote-form.js'
 export * from './domain/catalog-helpers.js'
