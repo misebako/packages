@@ -84,7 +84,7 @@ export type BotCheckProvider = typeof botCheckProviders[number]
 export const recaptchaModes = ['v2', 'v3'] as const
 export type RecaptchaMode = typeof recaptchaModes[number]
 
-export const botCheckSceneNames = ['login', 'signup', 'guest', 'payment'] as const
+export const botCheckSceneNames = ['login', 'signup', 'guest', 'payment', 'sms'] as const
 export type BotCheckScene = typeof botCheckSceneNames[number]
 
 export const botCheckScenesSchema = z.object({
@@ -92,6 +92,7 @@ export const botCheckScenesSchema = z.object({
   signup: z.boolean(),
   guest: z.boolean(),
   payment: z.boolean(),
+  sms: z.boolean().optional(),
 })
 export type BotCheckScenes = z.infer<typeof botCheckScenesSchema>
 
@@ -145,7 +146,7 @@ export function resolvePublicBotCheck(
   if (!store || store.botCheckProvider === 'none') {
     return { enabled: false }
   }
-  const scenes: BotCheckScenes = { login: true, signup: true, guest: true, payment: true }
+  const scenes: BotCheckScenes = { login: true, signup: true, guest: true, payment: true, sms: true }
   if (store.botCheckProvider === 'recaptcha') {
     return {
       enabled: true,
