@@ -3,6 +3,11 @@ export { DefaultStoreLink, type StoreLinkComponent, type StoreLinkProps } from '
 export { isSafeHref, RichContent, type RichContentProps } from './primitives/rich-text.js'
 export { OtpCodeInput, type OtpCodeInputProps } from './primitives/otp-input.js'
 export {
+  PhoneVerifyModal,
+  type PhoneVerifyModalLabels,
+  type SharedPhoneVerifyModalProps,
+} from './primitives/phone-verify-modal.js'
+export {
   BotCheckError,
   HCaptchaWidget,
   RecaptchaWidget,

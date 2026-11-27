@@ -52,6 +52,7 @@ describe('@misebako/ui', () => {
   it('preserves leading use client directive and emits accessible base and hero styles in dist', () => {
     for (const file of [
       'primitives/otp-input.js',
+      'primitives/phone-verify-modal.js',
       'primitives/bot-check.js',
       'primitives/appearance-menu.js',
       'primitives/region-menu.js',

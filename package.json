@@ -38,6 +38,10 @@
       "types": "./dist/primitives/otp-input.d.ts",
       "import": "./dist/primitives/otp-input.js"
     },
+    "./phone-verify-modal": {
+      "types": "./dist/primitives/phone-verify-modal.d.ts",
+      "import": "./dist/primitives/phone-verify-modal.js"
+    },
     "./bot-check": {
       "types": "./dist/primitives/bot-check.d.ts",
       "import": "./dist/primitives/bot-check.js"
