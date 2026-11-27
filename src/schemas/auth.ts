@@ -47,15 +47,80 @@ export const resellerBuyerSessionItemSchema = z.object({
 })
 export type ResellerBuyerSessionItem = z.infer<typeof resellerBuyerSessionItemSchema>
 
+export const resellerPhoneChallengePurposes = ['bind', 'rebind_old', 'rebind_new'] as const
+export type ResellerPhoneChallengePurpose = (typeof resellerPhoneChallengePurposes)[number]
+
+export const resellerBuyerPhoneSummarySchema = z.object({
+  verified: z.boolean(),
+  mask: z.string().nullable(),
+  callingCode: z.string().nullable(),
+  verifiedAt: z.iso.datetime().nullable(),
+  changedAt: z.iso.datetime().nullable().optional(),
+})
+export type ResellerBuyerPhoneSummary = z.infer<typeof resellerBuyerPhoneSummarySchema>
+
 export const resellerBuyerProfileResponseSchema = z.object({
   email: z.email(),
   hasMainAccount: z.boolean(),
+  mailboxVerified: z.boolean().default(true),
+  smsEnabled: z.boolean().default(false),
+  phone: resellerBuyerPhoneSummarySchema.optional(),
   walletAvailableMinor: z.string().regex(/^\d+$/).nullable(),
   currency: z.string().length(3),
   expiresAt: z.iso.datetime(),
   sessions: z.array(resellerBuyerSessionItemSchema),
 })
 export type ResellerBuyerProfileResponse = z.infer<typeof resellerBuyerProfileResponseSchema>
+
+export const resellerPhoneConfigResponseSchema = z.object({
+  enabled: z.boolean(),
+  supportsAllCallingCodes: z.boolean(),
+  supportedCallingCodes: z.array(z.string()),
+  defaultCallingCode: z.string(),
+  cooldownSeconds: z.int(),
+  codeLength: z.int(),
+  botCheckRequired: z.boolean(),
+  phone: resellerBuyerPhoneSummarySchema,
+})
+export type ResellerPhoneConfigResponse = z.infer<typeof resellerPhoneConfigResponseSchema>
+
+export const resellerPhoneSendInputSchema = z.strictObject({
+  purpose: z.enum(resellerPhoneChallengePurposes),
+  callingCode: z.string().trim().max(8).optional(),
+  phoneNumber: z.string().trim().max(32).optional(),
+  rebindTicket: z.string().trim().min(16).max(256).optional(),
+  botCheckToken: z.string().trim().max(4096).optional(),
+})
+export type ResellerPhoneSendInput = z.infer<typeof resellerPhoneSendInputSchema>
+
+export const resellerPhoneSendResponseSchema = z.object({
+  challengeId: z.uuid(),
+  purpose: z.enum(resellerPhoneChallengePurposes),
+  phoneMask: z.string(),
+  callingCode: z.string(),
+  codeLength: z.int(),
+  expiresAt: z.iso.datetime(),
+  cooldownSeconds: z.int(),
+})
+export type ResellerPhoneSendResponse = z.infer<typeof resellerPhoneSendResponseSchema>
+
+export const resellerPhoneVerifyInputSchema = z.strictObject({
+  challengeId: z.uuid(),
+  code: z.string().trim().regex(/^\d{4,8}$/),
+  rebindTicket: z.string().trim().min(16).max(256).optional(),
+})
+export type ResellerPhoneVerifyInput = z.infer<typeof resellerPhoneVerifyInputSchema>
+
+export const resellerPhoneVerifyResponseSchema = z.object({
+  verified: z.literal(true),
+  purpose: z.enum(resellerPhoneChallengePurposes),
+  phoneMask: z.string(),
+  callingCode: z.string(),
+  verifiedAt: z.iso.datetime().optional(),
+  rebindTicket: z.string().optional(),
+  rebindTicketExpiresAt: z.iso.datetime().optional(),
+})
+export type ResellerPhoneVerifyResponse = z.infer<typeof resellerPhoneVerifyResponseSchema>
 
 export const resellerAuthLogoutInputSchema = z.strictObject({
   scope: z.enum(['current', 'others', 'all', 'one']).default('current'),

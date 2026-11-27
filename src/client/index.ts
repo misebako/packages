@@ -18,6 +18,11 @@ import {
   resellerOrderCredentialInputSchema,
   resellerOrderDetailResponseSchema,
   resellerOrderMutationResponseSchema,
+  resellerPhoneConfigResponseSchema,
+  resellerPhoneSendInputSchema,
+  resellerPhoneSendResponseSchema,
+  resellerPhoneVerifyInputSchema,
+  resellerPhoneVerifyResponseSchema,
   resellerPriceRequestCreateInputSchema,
   resellerPriceRequestCreateResponseSchema,
   resellerPriceRequestStatusResponseSchema,
@@ -43,6 +48,11 @@ import {
   type ResellerOrderCredentialInput,
   type ResellerOrderDetailResponse,
   type ResellerOrderMutationResponse,
+  type ResellerPhoneConfigResponse,
+  type ResellerPhoneSendInput,
+  type ResellerPhoneSendResponse,
+  type ResellerPhoneVerifyInput,
+  type ResellerPhoneVerifyResponse,
   type ResellerPriceRequestCreateInput,
   type ResellerPriceRequestCreateResponse,
   type ResellerPriceRequestStatusResponse,
@@ -222,6 +232,45 @@ export function createResellerClient(options: ResellerClientOptions) {
         buyerToken,
       })
       return parseJsonOrThrow(res, resellerAuthLogoutResponseSchema)
+    },
+
+    async getBuyerPhoneConfig(buyerToken: string): Promise<ResellerPhoneConfigResponse> {
+      const res = await requestRaw('/auth/phone/config', {
+        method: 'GET',
+        buyerToken,
+      })
+      return parseJsonOrThrow(res, resellerPhoneConfigResponseSchema)
+    },
+
+    async sendBuyerPhoneCode(
+      buyerToken: string,
+      input: ResellerPhoneSendInput,
+      opts?: { clientIp?: string | null; locale?: ResellerLocale },
+    ): Promise<ResellerPhoneSendResponse> {
+      const validated = resellerPhoneSendInputSchema.parse(input)
+      const res = await requestRaw('/auth/phone/send', {
+        method: 'POST',
+        body: validated,
+        buyerToken,
+        clientIp: opts?.clientIp,
+        locale: opts?.locale,
+      })
+      return parseJsonOrThrow(res, resellerPhoneSendResponseSchema)
+    },
+
+    async verifyBuyerPhoneCode(
+      buyerToken: string,
+      input: ResellerPhoneVerifyInput,
+      opts?: { clientIp?: string | null },
+    ): Promise<ResellerPhoneVerifyResponse> {
+      const validated = resellerPhoneVerifyInputSchema.parse(input)
+      const res = await requestRaw('/auth/phone/verify', {
+        method: 'POST',
+        body: validated,
+        buyerToken,
+        clientIp: opts?.clientIp,
+      })
+      return parseJsonOrThrow(res, resellerPhoneVerifyResponseSchema)
     },
 
     async listHelpArticles(params?: {

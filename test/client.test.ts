@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { callingCodeLabel } from '../src/core/calling-codes.js'
 import { createResellerClient, ResellerClientError } from '../src/client/index.js'
 
 describe('@misebako/sdk client', () => {
@@ -76,6 +77,38 @@ describe('@misebako/sdk client', () => {
         if (url.endsWith('/auth/logout')) {
           return Response.json({ signedOut: true, revokedCount: 1 })
         }
+        if (url.endsWith('/auth/phone/config')) {
+          return Response.json({
+            enabled: true,
+            supportsAllCallingCodes: false,
+            supportedCallingCodes: ['86'],
+            defaultCallingCode: '86',
+            cooldownSeconds: 60,
+            codeLength: 6,
+            botCheckRequired: false,
+            phone: { verified: false, mask: null, callingCode: null, verifiedAt: null },
+          })
+        }
+        if (url.endsWith('/auth/phone/send')) {
+          return Response.json({
+            challengeId: '44444444-4444-4444-8444-444444444444',
+            purpose: 'bind',
+            phoneMask: '+86 138****8000',
+            callingCode: '86',
+            codeLength: 6,
+            expiresAt: '2026-11-26T00:10:00.000Z',
+            cooldownSeconds: 60,
+          })
+        }
+        if (url.endsWith('/auth/phone/verify')) {
+          return Response.json({
+            verified: true,
+            purpose: 'bind',
+            phoneMask: '+86 138****8000',
+            callingCode: '86',
+            verifiedAt: '2026-11-26T00:01:00.000Z',
+          })
+        }
         if (url.includes('/help/how-to-redeem')) {
           return Response.json({
             article: {
@@ -133,6 +166,28 @@ describe('@misebako/sdk client', () => {
 
     const logoutRes = await client.logoutBuyerSession('buyer-tok', { scope: 'current' })
     expect(logoutRes).toEqual({ signedOut: true, revokedCount: 1 })
+
+    const phoneCfg = await client.getBuyerPhoneConfig('buyer-tok')
+    expect(phoneCfg.enabled).toBe(true)
+    expect(phoneCfg.defaultCallingCode).toBe('86')
+
+    const phoneSend = await client.sendBuyerPhoneCode('buyer-tok', {
+      purpose: 'bind',
+      callingCode: '86',
+      phoneNumber: '13800138000',
+    }, { clientIp: '203.0.113.9', locale: 'zh-CN' })
+    expect(phoneSend.phoneMask).toBe('+86 138****8000')
+    expect(calls.at(-1)?.headers.get('X-Forwarded-For')).toBe('203.0.113.9')
+    expect(calls.at(-1)?.headers.get('Accept-Language')).toBe('zh-CN')
+
+    const phoneVerify = await client.verifyBuyerPhoneCode('buyer-tok', {
+      challengeId: phoneSend.challengeId,
+      code: '654321',
+    }, { clientIp: '203.0.113.9' })
+    expect(phoneVerify.verified).toBe(true)
+
+    expect(callingCodeLabel('86', 'zh-CN')).toBe('中国 (+86)')
+    expect(callingCodeLabel('+852', 'en-US')).toBe('Hong Kong (+852)')
 
     const helpList = await client.listHelpArticles({ locale: 'en-US', featured: true })
     expect(helpList.categories[0]?.slug).toBe('guides')

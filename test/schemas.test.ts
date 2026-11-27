@@ -56,14 +56,14 @@ describe('@misebako/sdk schemas', () => {
       enabled: true,
       provider: 'hcaptcha',
       siteKey: 'hc-key',
-      scenes: { login: true, signup: true, guest: true, payment: true },
+      scenes: { login: true, signup: true, guest: true, payment: true, sms: true },
     })
     expect(resolvePublicBotCheck({ botCheckProvider: 'recaptcha', botCheckSiteKey: 'rc-key' })).toEqual({
       enabled: true,
       provider: 'recaptcha',
       siteKey: 'rc-key',
       mode: 'v2',
-      scenes: { login: true, signup: true, guest: true, payment: true },
+      scenes: { login: true, signup: true, guest: true, payment: true, sms: true },
     })
     const explicit = {
       enabled: true as const,

@@ -42,6 +42,10 @@
       "types": "./dist/core/hmac.d.ts",
       "import": "./dist/core/hmac.js"
     },
+    "./calling-codes": {
+      "types": "./dist/core/calling-codes.d.ts",
+      "import": "./dist/core/calling-codes.js"
+    },
     "./quote-form": {
       "types": "./dist/domain/quote-form.d.ts",
       "import": "./dist/domain/quote-form.js"
