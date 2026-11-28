@@ -6,13 +6,23 @@ export const resellerAuthSendCodeInputSchema = z.strictObject({
   email: z.email().max(254),
   botCheckToken: z.string().max(4096).optional(),
   locale: z.enum(resellerLocales).optional(),
+  nextPath: z.string().min(1).max(256).optional(),
 })
 export type ResellerAuthSendCodeInput = z.infer<typeof resellerAuthSendCodeInputSchema>
 
-export const resellerAuthSendCodeResponseSchema = z.object({
-  ok: z.literal(true),
-  expiresInSeconds: z.int(),
-})
+export const resellerAuthSendCodeResponseSchema = z.union([
+  z.object({
+    ok: z.literal(true),
+    method: z.literal('email').optional(),
+    expiresInSeconds: z.int(),
+  }),
+  z.object({
+    ok: z.literal(true),
+    method: z.literal('main_auth'),
+    authorizeUrl: z.url(),
+    expiresInSeconds: z.int(),
+  }),
+])
 export type ResellerAuthSendCodeResponse = z.infer<typeof resellerAuthSendCodeResponseSchema>
 
 export const resellerAuthVerifyCodeInputSchema = z.strictObject({

@@ -8,6 +8,8 @@ import {
   publicBotCheckSchema,
   resellerAuthLogoutInputSchema,
   resellerAuthLogoutResponseSchema,
+  resellerAuthSendCodeInputSchema,
+  resellerAuthSendCodeResponseSchema,
   resellerBuyerProfileResponseSchema,
   resellerCatalogItemSchema,
   resellerCheckoutCreateInputSchema,
@@ -353,6 +355,34 @@ describe('@misebako/sdk schemas', () => {
     expect(resellerAuthLogoutResponseSchema.parse({ signedOut: false, revokedCount: 2 })).toEqual({
       signedOut: false,
       revokedCount: 2,
+    })
+    expect(
+      resellerAuthSendCodeInputSchema.parse({
+        resellerId: '11111111-1111-4111-8111-111111111111',
+        email: 'buyer@example.com',
+        nextPath: '/orders',
+      }),
+    ).toEqual({
+      resellerId: '11111111-1111-4111-8111-111111111111',
+      email: 'buyer@example.com',
+      nextPath: '/orders',
+    })
+    expect(resellerAuthSendCodeResponseSchema.parse({ ok: true, expiresInSeconds: 600 })).toEqual({
+      ok: true,
+      expiresInSeconds: 600,
+    })
+    expect(
+      resellerAuthSendCodeResponseSchema.parse({
+        ok: true,
+        method: 'main_auth',
+        authorizeUrl: 'https://main.example.com/r-auth/token1234567890123456',
+        expiresInSeconds: 600,
+      }),
+    ).toEqual({
+      ok: true,
+      method: 'main_auth',
+      authorizeUrl: 'https://main.example.com/r-auth/token1234567890123456',
+      expiresInSeconds: 600,
     })
     expect(
       resellerBuyerProfileResponseSchema.parse({

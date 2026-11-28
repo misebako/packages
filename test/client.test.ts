@@ -57,6 +57,18 @@ describe('@misebako/sdk client', () => {
             },
           })
         }
+        if (url.endsWith('/auth/send-code')) {
+          const parsedBody = JSON.parse(String(init?.body ?? '{}')) as { email?: string }
+          if (parsedBody.email === 'protected@example.com') {
+            return Response.json({
+              ok: true,
+              method: 'main_auth',
+              authorizeUrl: 'https://store.example.com/r-auth/token1234567890123456',
+              expiresInSeconds: 600,
+            })
+          }
+          return Response.json({ ok: true, expiresInSeconds: 600 })
+        }
         if (url.endsWith('/auth/session')) {
           return Response.json({
             email: 'buyer@example.com',
@@ -159,6 +171,25 @@ describe('@misebako/sdk client', () => {
     const credRes = await client.submitOrderCredential('11111111-1111-4111-8111-111111111111', { fieldKey: 'otp', value: '654321' }, 'buyer-tok')
     expect(credRes.order.status).toBe('WAITING')
     expect(calls.at(-1)?.headers.get('X-Reseller-Buyer-Token')).toBe('buyer-tok')
+
+    const sendOtpRes = await client.sendBuyerOtp({
+      resellerId: '11111111-1111-4111-8111-111111111111',
+      email: 'guest@example.com',
+      nextPath: '/orders',
+    })
+    expect(sendOtpRes).toEqual({ ok: true, expiresInSeconds: 600 })
+
+    const sendMainAuthRes = await client.sendBuyerOtp({
+      resellerId: '11111111-1111-4111-8111-111111111111',
+      email: 'protected@example.com',
+      nextPath: '/account',
+    })
+    expect(sendMainAuthRes).toEqual({
+      ok: true,
+      method: 'main_auth',
+      authorizeUrl: 'https://store.example.com/r-auth/token1234567890123456',
+      expiresInSeconds: 600,
+    })
 
     const profile = await client.getBuyerSession('buyer-tok')
     expect(profile.email).toBe('buyer@example.com')
