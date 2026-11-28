@@ -238,7 +238,7 @@ export function PhoneVerifyModal({
       onClose={() => { if (!busy) onClose() }}
       closeButtonProps={{
         disabled: busy,
-        'aria-label': labels.close ?? 'Close dialog',
+        'aria-label': labels.close ?? 'Close Dialog',
       }}
       title={
         <Group component="span" gap="xs">

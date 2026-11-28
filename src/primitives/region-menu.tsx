@@ -233,7 +233,7 @@ export function RegionMenu({
                 search ? (
                   <CloseButton
                     size="sm"
-                    aria-label={labels.clearSearch ?? 'Clear search'}
+                    aria-label={labels.clearSearch ?? 'Clear Search'}
                     onClick={() => {
                       setSearch('')
                       searchField.current?.focus()
@@ -282,7 +282,7 @@ export function RegionMenu({
                             searchField.current?.focus()
                           }}
                         >
-                          {labels.clearSearch ?? 'Clear search'}
+                          {labels.clearSearch ?? 'Clear Search'}
                         </Button>
                       )}
                     </Stack>
@@ -327,7 +327,7 @@ export function RegionMenu({
                             searchField.current?.focus()
                           }}
                         >
-                          {labels.clearSearch ?? 'Clear search'}
+                          {labels.clearSearch ?? 'Clear Search'}
                         </Button>
                       )}
                     </Stack>
