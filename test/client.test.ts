@@ -54,6 +54,19 @@ describe('@misebako/sdk client', () => {
               reason: null,
               createdAt: '2026-11-26T00:00:00.000Z',
               hasDelivery: false,
+              fulfillmentMode: 'DIRECT',
+              external: true,
+              policy: 'WAIT',
+              deadline: null,
+              cancelRequested: false,
+              cartLabel: null,
+              accountMask: null,
+              promoCode: null,
+              originalTotalMinor: null,
+              discountMinor: null,
+              partialRefundedMinor: '0',
+              partialRefundCount: 0,
+              needsInput: null,
             },
           })
         }
@@ -67,12 +80,15 @@ describe('@misebako/sdk client', () => {
               expiresInSeconds: 600,
             })
           }
-          return Response.json({ ok: true, expiresInSeconds: 600 })
+          return Response.json({ ok: true, method: 'email', expiresInSeconds: 600 })
         }
         if (url.endsWith('/auth/session')) {
           return Response.json({
             email: 'buyer@example.com',
             hasMainAccount: true,
+            mailboxVerified: true,
+            smsEnabled: false,
+            phone: { verified: false, mask: null, callingCode: null, verifiedAt: null },
             walletAvailableMinor: '1200',
             currency: 'USD',
             expiresAt: '2026-12-26T00:00:00.000Z',
@@ -177,7 +193,7 @@ describe('@misebako/sdk client', () => {
       email: 'guest@example.com',
       nextPath: '/orders',
     })
-    expect(sendOtpRes).toEqual({ ok: true, expiresInSeconds: 600 })
+    expect(sendOtpRes).toEqual({ ok: true, method: 'email', expiresInSeconds: 600 })
 
     const sendMainAuthRes = await client.sendBuyerOtp({
       resellerId: '11111111-1111-4111-8111-111111111111',

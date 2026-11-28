@@ -92,7 +92,7 @@ export const botCheckScenesSchema = z.object({
   signup: z.boolean(),
   guest: z.boolean(),
   payment: z.boolean(),
-  sms: z.boolean().optional(),
+  sms: z.boolean(),
 })
 export type BotCheckScenes = z.infer<typeof botCheckScenesSchema>
 
@@ -124,42 +124,14 @@ export const resellerPublicInfoSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   notice: z.string().nullable(),
-  supportEmail: z.email().max(254).nullable().default(null),
-  socialLinks: socialLinksSchema.default({}),
-  hero: heroLocaleConfigSchema.nullable().default(null),
+  supportEmail: z.email().max(254).nullable(),
+  socialLinks: socialLinksSchema,
+  hero: heroLocaleConfigSchema.nullable(),
   domain: z.string(),
   currency: z.string().length(3),
   displayRates: z.array(resellerDisplayRateSchema),
-  botCheckProvider: z.enum(botCheckProviders),
-  botCheckSiteKey: z.string().nullable(),
-  botCheck: publicBotCheckSchema.optional(),
-  affiliateEnabled: z.boolean().default(false),
+  botCheck: publicBotCheckSchema,
+  affiliateEnabled: z.boolean(),
   revision: z.int(),
 })
 export type ResellerPublicInfo = z.infer<typeof resellerPublicInfoSchema>
-
-/** Resolve normalized PublicBotCheck config from a reseller store's public metadata. */
-export function resolvePublicBotCheck(
-  store?: Pick<ResellerPublicInfo, 'botCheck' | 'botCheckProvider' | 'botCheckSiteKey'> | null,
-): PublicBotCheck {
-  if (store?.botCheck) return store.botCheck
-  if (!store || store.botCheckProvider === 'none') {
-    return { enabled: false }
-  }
-  const scenes: BotCheckScenes = { login: true, signup: true, guest: true, payment: true, sms: true }
-  if (store.botCheckProvider === 'recaptcha') {
-    return {
-      enabled: true,
-      provider: 'recaptcha',
-      siteKey: store.botCheckSiteKey,
-      mode: 'v2',
-      scenes,
-    }
-  }
-  return {
-    enabled: true,
-    provider: store.botCheckProvider,
-    siteKey: store.botCheckSiteKey,
-    scenes,
-  }
-}

@@ -67,28 +67,17 @@ export const resellerCheckoutLineInputSchema = z
   })
 export type ResellerCheckoutLineInput = z.infer<typeof resellerCheckoutLineInputSchema>
 
-export const resellerCheckoutCreateInputSchema = z
-  .strictObject({
-    skuId: z.string().min(1).max(128).optional(),
-    quantity: z.int().min(1).max(100).optional(),
-    priceRequestId: z.string().min(1).max(128).optional(),
-    items: z.array(resellerCheckoutLineInputSchema).min(1).max(10).optional(),
-    email: z.email().max(254).optional(),
-    buyerToken: z.string().min(10).max(512).optional(),
-    policy: z.enum(resellerShortagePolicies).optional(),
-    promoCode: z.string().trim().min(1).max(48).optional(),
-    referralCode: z.string().trim().min(1).max(64).optional(),
-    fulfillmentInputs: z.record(z.string(), z.string()).optional(),
-    locale: z.enum(resellerLocales).optional(),
-    currency: z.string().regex(/^[A-Z]{3}$/).optional(),
-    returnUrl: z.url(),
-  })
-  .refine(data => Boolean(data.items?.length) || (Boolean(data.skuId) && data.quantity !== undefined), {
-    message: 'Either items or skuId and quantity are required',
-  })
-  .refine(data => !data.priceRequestId || data.quantity === undefined || data.quantity === 1, {
-    message: 'Configured priceRequestId checkout must have quantity 1',
-  })
+export const resellerCheckoutCreateInputSchema = z.strictObject({
+  items: z.array(resellerCheckoutLineInputSchema).min(1).max(10),
+  email: z.email().max(254).optional(),
+  buyerToken: z.string().min(10).max(512).optional(),
+  policy: z.enum(resellerShortagePolicies).optional(),
+  promoCode: z.string().trim().min(1).max(48).optional(),
+  referralCode: z.string().trim().min(1).max(64).optional(),
+  locale: z.enum(resellerLocales).optional(),
+  currency: z.string().regex(/^[A-Z]{3}$/).optional(),
+  returnUrl: z.url(),
+})
 export type ResellerCheckoutCreateInput = z.infer<typeof resellerCheckoutCreateInputSchema>
 
 export const resellerCheckoutCreateResponseSchema = z.object({

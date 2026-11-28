@@ -18,20 +18,19 @@ import {
   resellerOrderSummarySchema,
   resellerPublicInfoSchema,
   resolveHeroConfig,
-  resolvePublicBotCheck,
   sanitizeHeroConfigByLocale,
   socialLinksSchema,
 } from '../src/schemas/index.js'
 
 describe('@misebako/sdk schemas', () => {
-  it('validates publicBotCheckSchema and resolvePublicBotCheck fallbacks', () => {
+  it('validates publicBotCheckSchema across providers', () => {
     expect(publicBotCheckSchema.parse({ enabled: false })).toEqual({ enabled: false })
     expect(
       publicBotCheckSchema.parse({
         enabled: true,
         provider: 'turnstile',
         siteKey: 'site-1',
-        scenes: { login: true, signup: true, guest: true, payment: false },
+        scenes: { login: true, signup: true, guest: true, payment: false, sms: true },
       }),
     ).toMatchObject({ enabled: true, provider: 'turnstile', siteKey: 'site-1' })
     expect(
@@ -39,7 +38,7 @@ describe('@misebako/sdk schemas', () => {
         enabled: true,
         provider: 'hcaptcha',
         siteKey: 'hc-1',
-        scenes: { login: false, signup: false, guest: true, payment: true },
+        scenes: { login: false, signup: false, guest: true, payment: true, sms: false },
       }),
     ).toMatchObject({ enabled: true, provider: 'hcaptcha', siteKey: 'hc-1' })
     expect(
@@ -48,38 +47,12 @@ describe('@misebako/sdk schemas', () => {
         provider: 'recaptcha',
         siteKey: 'rc-1',
         mode: 'v3',
-        scenes: { login: true, signup: true, guest: true, payment: true },
+        scenes: { login: true, signup: true, guest: true, payment: true, sms: true },
       }),
     ).toMatchObject({ enabled: true, provider: 'recaptcha', mode: 'v3' })
-
-    expect(resolvePublicBotCheck(null)).toEqual({ enabled: false })
-    expect(resolvePublicBotCheck({ botCheckProvider: 'none', botCheckSiteKey: null })).toEqual({ enabled: false })
-    expect(resolvePublicBotCheck({ botCheckProvider: 'hcaptcha', botCheckSiteKey: 'hc-key' })).toEqual({
-      enabled: true,
-      provider: 'hcaptcha',
-      siteKey: 'hc-key',
-      scenes: { login: true, signup: true, guest: true, payment: true, sms: true },
-    })
-    expect(resolvePublicBotCheck({ botCheckProvider: 'recaptcha', botCheckSiteKey: 'rc-key' })).toEqual({
-      enabled: true,
-      provider: 'recaptcha',
-      siteKey: 'rc-key',
-      mode: 'v2',
-      scenes: { login: true, signup: true, guest: true, payment: true, sms: true },
-    })
-    const explicit = {
-      enabled: true as const,
-      provider: 'recaptcha' as const,
-      siteKey: 'rc-v3',
-      mode: 'v3' as const,
-      scenes: { login: false, signup: false, guest: true, payment: false },
-    }
-    expect(
-      resolvePublicBotCheck({ botCheckProvider: 'recaptcha', botCheckSiteKey: 'rc-v3', botCheck: explicit }),
-    ).toEqual(explicit)
   })
 
-  it('validates social links, formats mailto hrefs, and defaults reseller contact/affiliate fields', () => {
+  it('validates social links, formats mailto hrefs, and validates reseller public info', () => {
     const valid = {
       telegram: 'https://t.me/store_support',
       discord: 'https://discord.gg/abc-123',
@@ -94,21 +67,24 @@ describe('@misebako/sdk schemas', () => {
     expect(socialLinksSchema.safeParse({ x: 'javascript:void(0)' }).success).toBe(false)
     expect(mailtoHref('support+help@example.com')).toBe('mailto:support%2Bhelp@example.com')
 
-    const parsedDefault = resellerPublicInfoSchema.parse({
+    const parsedInfo = resellerPublicInfoSchema.parse({
       id: '11111111-1111-4111-8111-111111111111',
       name: 'Noren Store',
       notice: null,
+      supportEmail: null,
+      socialLinks: {},
+      hero: null,
       domain: 'noren.example.com',
       currency: 'USD',
       displayRates: [],
-      botCheckProvider: 'none',
-      botCheckSiteKey: null,
+      botCheck: { enabled: false },
+      affiliateEnabled: false,
       revision: 1,
     })
-    expect(parsedDefault.supportEmail).toBeNull()
-    expect(parsedDefault.socialLinks).toEqual({})
-    expect(parsedDefault.hero).toBeNull()
-    expect(parsedDefault.affiliateEnabled).toBe(false)
+    expect(parsedInfo.supportEmail).toBeNull()
+    expect(parsedInfo.socialLinks).toEqual({})
+    expect(parsedInfo.hero).toBeNull()
+    expect(parsedInfo.affiliateEnabled).toBe(false)
   })
 
   it('validates hero config schemas, sanitizes drafts, and resolves reseller-to-main fallbacks', () => {
@@ -209,12 +185,14 @@ describe('@misebako/sdk schemas', () => {
       id: '11111111-1111-4111-8111-111111111111',
       name: 'Noren Store',
       notice: null,
+      supportEmail: null,
+      socialLinks: {},
       hero: { eyebrow: 'Custom', bullets: [{ strong: 'Fast', detail: 'Instant' }] },
       domain: 'noren.example.com',
       currency: 'USD',
       displayRates: [],
-      botCheckProvider: 'none',
-      botCheckSiteKey: null,
+      botCheck: { enabled: false },
+      affiliateEnabled: false,
       revision: 1,
     })
     expect(parsedWithHero.hero).toEqual({
@@ -223,29 +201,36 @@ describe('@misebako/sdk schemas', () => {
     })
   })
 
-  it('defaults enriched catalog item fields, supports nullable dynamic pricing, and validates checkouts & orders', () => {
-    const legacyItem = resellerCatalogItemSchema.parse({
+  it('validates catalog items, nullable dynamic pricing, checkouts, and orders', () => {
+    const fixedItem = resellerCatalogItemSchema.parse({
       skuId: 'sku-1',
       productId: null,
-      categorySlug: null,
-      categoryName: null,
-      title: 'Gift Card',
-      description: 'Digital gift card',
-      mediaUrls: [],
-      retailUnitMinor: '1000',
-      fulfillmentMode: 'REDEEM_CODE',
-      inStock: true,
-      availableCount: 5,
-      allowBackorder: false,
-      quoteForm: null,
-    })
-    expect(legacyItem).toMatchObject({
       productName: null,
       skuTitle: null,
       optionKey: null,
       variantRank: 0,
       featured: false,
       featuredRank: null,
+      categorySlug: null,
+      categoryName: null,
+      title: 'Gift Card',
+      description: 'Digital gift card',
+      images: [],
+      purchaseMode: 'REDEEM_CODE',
+      pricingMode: 'FIXED',
+      retailUnitMinor: '1000',
+      compareAtUnitMinor: null,
+      priceUntil: null,
+      merchantFixedPrice: false,
+      priceUnavailable: false,
+      fulfillmentMode: 'REDEEM_CODE',
+      inStock: true,
+      availableCount: 5,
+      allowBackorder: false,
+      quoteForm: null,
+    })
+    expect(fixedItem).toMatchObject({
+      skuId: 'sku-1',
       images: [],
       purchaseMode: 'REDEEM_CODE',
       pricingMode: 'FIXED',
@@ -265,10 +250,14 @@ describe('@misebako/sdk schemas', () => {
       categoryName: 'Top-Up',
       title: 'Cloud Top-Up - Direct',
       description: 'Dynamic quote top-up',
-      mediaUrls: [],
+      images: [],
       purchaseMode: 'PLUGIN',
       pricingMode: 'INPUT',
       retailUnitMinor: null,
+      compareAtUnitMinor: null,
+      priceUntil: null,
+      merchantFixedPrice: false,
+      priceUnavailable: false,
       fulfillmentMode: 'DIRECT',
       inStock: true,
       availableCount: null,
@@ -314,6 +303,16 @@ describe('@misebako/sdk schemas', () => {
       hasDelivery: false,
       fulfillmentMode: 'DIRECT',
       external: true,
+      policy: 'WAIT',
+      deadline: null,
+      cancelRequested: false,
+      cartLabel: null,
+      accountMask: null,
+      promoCode: null,
+      originalTotalMinor: null,
+      discountMinor: null,
+      partialRefundedMinor: '0',
+      partialRefundCount: 0,
       needsInput: { fieldKey: 'otp', hint: 'Enter 6-digit code', reason: null },
     })
     expect(defaultOrder.needsInput?.fieldKey).toBe('otp')
@@ -337,11 +336,19 @@ describe('@misebako/sdk schemas', () => {
       reason: null,
       createdAt: '2026-11-26T00:00:00.000Z',
       hasDelivery: true,
+      fulfillmentMode: 'REDEEM_CODE',
+      external: false,
+      policy: 'WAIT',
+      deadline: null,
+      cancelRequested: false,
+      cartLabel: null,
+      accountMask: null,
       promoCode: 'SAVE10',
       originalTotalMinor: '1000',
       discountMinor: '100',
       partialRefundedMinor: '250',
       partialRefundCount: 1,
+      needsInput: null,
     })
     expect(discountedOrder).toMatchObject({
       promoCode: 'SAVE10',
@@ -367,8 +374,9 @@ describe('@misebako/sdk schemas', () => {
       email: 'buyer@example.com',
       nextPath: '/orders',
     })
-    expect(resellerAuthSendCodeResponseSchema.parse({ ok: true, expiresInSeconds: 600 })).toEqual({
+    expect(resellerAuthSendCodeResponseSchema.parse({ ok: true, method: 'email', expiresInSeconds: 600 })).toEqual({
       ok: true,
+      method: 'email',
       expiresInSeconds: 600,
     })
     expect(
@@ -388,6 +396,9 @@ describe('@misebako/sdk schemas', () => {
       resellerBuyerProfileResponseSchema.parse({
         email: 'buyer@example.com',
         hasMainAccount: true,
+        mailboxVerified: true,
+        smsEnabled: false,
+        phone: { verified: false, mask: null, callingCode: null, verifiedAt: null },
         walletAvailableMinor: '5000',
         currency: 'USD',
         expiresAt: '2026-12-26T00:00:00.000Z',

@@ -10,10 +10,10 @@ export const resellerAuthSendCodeInputSchema = z.strictObject({
 })
 export type ResellerAuthSendCodeInput = z.infer<typeof resellerAuthSendCodeInputSchema>
 
-export const resellerAuthSendCodeResponseSchema = z.union([
+export const resellerAuthSendCodeResponseSchema = z.discriminatedUnion('method', [
   z.object({
     ok: z.literal(true),
-    method: z.literal('email').optional(),
+    method: z.literal('email'),
     expiresInSeconds: z.int(),
   }),
   z.object({
@@ -72,9 +72,9 @@ export type ResellerBuyerPhoneSummary = z.infer<typeof resellerBuyerPhoneSummary
 export const resellerBuyerProfileResponseSchema = z.object({
   email: z.email(),
   hasMainAccount: z.boolean(),
-  mailboxVerified: z.boolean().default(true),
-  smsEnabled: z.boolean().default(false),
-  phone: resellerBuyerPhoneSummarySchema.optional(),
+  mailboxVerified: z.boolean(),
+  smsEnabled: z.boolean(),
+  phone: resellerBuyerPhoneSummarySchema,
   walletAvailableMinor: z.string().regex(/^\d+$/).nullable(),
   currency: z.string().length(3),
   expiresAt: z.iso.datetime(),
