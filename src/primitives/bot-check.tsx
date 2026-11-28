@@ -101,7 +101,7 @@ function useExternalScript(
 }
 
 type TurnstileApi = {
-  ready(callback: () => void): void
+  ready?(callback: () => void): void
   render(
     container: HTMLElement,
     options: {
@@ -235,30 +235,31 @@ export function TurnstileWidget({
       if (active) onFailureRef.current('widget')
       return true
     }
-    api.ready(() => {
-      if (!active || !container.current) return
-      try {
-        widgetId.current = api.render(container.current, {
-          sitekey: siteKey,
-          action: scene,
-          theme,
-          size: compact ? 'compact' : 'flexible',
-          language: challengeLanguages[locale] ?? 'auto',
-          retry: 'never',
-          'refresh-expired': 'manual',
-          'refresh-timeout': 'manual',
-          'response-field': false,
-          callback: value => {
-            if (active) onTokenRef.current(value)
-          },
-          'expired-callback': fail,
-          'timeout-callback': fail,
-          'error-callback': fail,
-        })
-      } catch {
-        if (active) onFailureRef.current('script')
-      }
-    })
+    if (!container.current || typeof api.render !== 'function') {
+      onFailureRef.current('script')
+      return
+    }
+    try {
+      widgetId.current = api.render(container.current, {
+        sitekey: siteKey,
+        action: scene,
+        theme,
+        size: compact ? 'compact' : 'flexible',
+        language: challengeLanguages[locale] ?? 'auto',
+        retry: 'never',
+        'refresh-expired': 'manual',
+        'refresh-timeout': 'manual',
+        'response-field': false,
+        callback: value => {
+          if (active) onTokenRef.current(value)
+        },
+        'expired-callback': fail,
+        'timeout-callback': fail,
+        'error-callback': fail,
+      })
+    } catch {
+      if (active) onFailureRef.current('script')
+    }
     return () => {
       active = false
       if (widgetId.current !== null) {
