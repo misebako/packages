@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "description": "Shared React 19 + Mantine 9 commerce UI components and theme for Misebako and Noren reseller stores.",
   "license": "MIT",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=24"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/misebako/ui.git"
