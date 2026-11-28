@@ -167,8 +167,8 @@ importers:
   .:
     dependencies:
       '@misebako/sdk':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.1.2
+        version: 0.1.2
     devDependencies:
       '@mantine/core':
         specifier: 9.8.2
@@ -243,8 +243,8 @@ packages:
     peerDependencies:
       react: ^19.2.0
 
-  '@misebako/sdk@0.1.0':
-    resolution: {integrity: sha512-lLwvuxjGRTx/807qLqKhHoSZlA02Uvvt/WX0EmpSM/KQJjqYUNYB1wu6wYKu2Yn3ds0m65xC5wZN5izvxSrzug==}
+  '@misebako/sdk@0.1.2':
+    resolution: {integrity: sha512-+hmZ6yBV0wsezgxwHumq1EwcWgVLn1VTdO1Dx36vH+ByjVkKrNaWCJh52w8h1LWixR7k/Udrn54KxWl44RFq3A==}
     engines: {node: '>=24'}
 
   '@oxc-project/types@0.160.0':
@@ -923,7 +923,7 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@misebako/sdk@0.1.0':
+  '@misebako/sdk@0.1.2':
     dependencies:
       zod: 4.6.7
 

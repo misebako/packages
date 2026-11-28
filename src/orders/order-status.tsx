@@ -2,6 +2,7 @@
 
 import { type FormEvent } from 'react'
 import { Alert, Button, Group, Stack, Text, Textarea } from '@mantine/core'
+import { credentialDefaultMaxChars } from '@misebako/sdk/quote-form'
 import type { ResellerOrderNeedsInput } from '@misebako/sdk/schemas'
 
 /** Map order states to consistent Mantine badge colors across Misebako and Noren. */
@@ -55,10 +56,10 @@ export function NeedsInputForm({
           </Text>
           <Textarea
             label={labels.label}
-            description={labels.note}
+            description={`${labels.note} · ${value.length.toLocaleString()} / ${credentialDefaultMaxChars.toLocaleString()}`}
             error={needsInput.reason || undefined}
             required
-            maxLength={32768}
+            maxLength={credentialDefaultMaxChars}
             autoComplete="off"
             spellCheck={false}
             autosize
@@ -70,7 +71,7 @@ export function NeedsInputForm({
             onChange={event => onChange(event.currentTarget.value)}
           />
           <Group>
-            <Button type="submit" color="orange" loading={busy} disabled={!value.trim()}>
+            <Button type="submit" color="orange" loading={busy} disabled={!value.trim() || value.length > credentialDefaultMaxChars}>
               {labels.submit}
             </Button>
           </Group>

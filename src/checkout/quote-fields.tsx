@@ -1,7 +1,7 @@
 'use client'
 
-import { NativeSelect, NumberInput, Stack, Textarea, TextInput } from '@mantine/core'
-import { isIntegerStepValid, resolvedQuoteFieldType } from '@misebako/sdk/quote-form'
+import { NativeSelect, NumberInput, PasswordInput, Stack, Textarea, TextInput } from '@mantine/core'
+import { credentialDefaultMaxChars, isIntegerStepValid, resolvedQuoteFieldType, textMaxChars } from '@misebako/sdk/quote-form'
 import type { ResellerQuoteField } from '@misebako/sdk/schemas'
 
 export interface QuoteFormFieldsProps {
@@ -98,12 +98,32 @@ export function QuoteFormFields({
         }
 
         if (kind === 'credential') {
+          const maxLength = field.maxLength ?? credentialDefaultMaxChars
+          const lengthLabel = `${value.length.toLocaleString(locale)} / ${maxLength.toLocaleString(locale)}`
+          if (field.control === 'text') {
+            return (
+              <PasswordInput
+                key={field.key}
+                required
+                label={field.label}
+                maxLength={maxLength}
+                description={lengthLabel}
+                autoComplete="off"
+                spellCheck={false}
+                disabled={disabled}
+                value={value}
+                visibilityToggleButtonProps={{ 'aria-label': labels?.toggleSecret ?? 'Show or Hide Value' }}
+                onChange={event => onChange(field.key, event.currentTarget.value)}
+              />
+            )
+          }
           return (
             <Textarea
               key={field.key}
               required
               label={field.label}
-              maxLength={32768}
+              maxLength={maxLength}
+              description={lengthLabel}
               autoComplete="off"
               spellCheck={false}
               autosize
@@ -122,7 +142,7 @@ export function QuoteFormFields({
             key={field.key}
             required
             label={field.label}
-            maxLength={256}
+            maxLength={field.maxLength ?? textMaxChars}
             autoComplete="off"
             disabled={disabled}
             value={value}

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { Textarea } from '@mantine/core'
+import { PasswordInput, Textarea } from '@mantine/core'
 import { describe, expect, it } from 'vitest'
 import { createMisebakoTheme, misebakoColors, misebakoTheme, norenTheme } from '../src/theme/index.js'
 import { isSafeHref, RichContent } from '../src/primitives/rich-text.js'
@@ -95,6 +95,10 @@ describe('@misebako/ui', () => {
     expect(styles).toContain('.misebako-hero-highlight')
     expect(styles).toContain('.misebako-rich-text')
     expect(styles).toContain('.catalog-card:hover')
+    expect(styles).toContain('.mantine-Button-root[data-loading] .mantine-Button-inner')
+    expect(styles).toContain('.mantine-Button-label[data-loading]')
+    expect(styles).toContain('.mantine-Button-root:has(> .mantine-Button-loader) .mantine-Button-inner')
+    expect(styles).toContain('.mantine-Button-loader')
     expect(styles).not.toContain('.theme-switching')
     expect(styles).not.toContain('light-dark(')
 
@@ -153,5 +157,42 @@ describe('@misebako/ui', () => {
       maxLength: 32768,
       value: multilineSession,
     })
+  })
+
+  it('keeps a 65536 character credential answer intact when the plugin declares that limit', () => {
+    const longSession = `{"accessToken":"${'a'.repeat(65536 - 18)}"}`
+    expect(longSession).toHaveLength(65536)
+    const quoteEl = QuoteFormFields({
+      fields: [{ key: 'session', label: 'ChatGPT Session', type: 'credential', maxLength: 65536 }],
+      values: { session: longSession },
+      onChange: () => undefined,
+    })
+    const quoteField = (quoteEl?.props?.children as Array<{ props: Record<string, unknown> }>)[0]!
+    expect(quoteField.props.maxLength).toBe(65536)
+    expect(quoteField.props.value).toBe(longSession)
+  })
+
+  it('renders the plugin-declared credential control and maxLength', () => {
+    const singleLine = QuoteFormFields({
+      fields: [{ key: 'otp', label: 'One-time code', type: 'credential', control: 'text', maxLength: 2048 }],
+      values: { otp: 'abc123' },
+      onChange: () => undefined,
+    })
+    const singleField = (singleLine?.props?.children as Array<{ type: unknown; props: Record<string, unknown> }>)[0]!
+    expect(singleField.type).toBe(PasswordInput)
+    expect(singleField.props).toMatchObject({
+      maxLength: 2048,
+      value: 'abc123',
+      visibilityToggleButtonProps: { 'aria-label': 'Show or Hide Value' },
+    })
+
+    const multiline = QuoteFormFields({
+      fields: [{ key: 'session', label: 'ChatGPT Session', type: 'credential', control: 'textarea', maxLength: 65536 }],
+      values: { session: 'json' },
+      onChange: () => undefined,
+    })
+    const multilineField = (multiline?.props?.children as Array<{ type: unknown; props: Record<string, unknown> }>)[0]!
+    expect(multilineField.type).toBe(Textarea)
+    expect(multilineField.props).toMatchObject({ maxLength: 65536 })
   })
 })
