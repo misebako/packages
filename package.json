@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "description": "Shared Zod contracts, money helpers, quote-form validators, catalog helpers, HMAC verification, and typed client for Misebako reseller stores (Noren).",
   "license": "MIT",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=24"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/misebako/sdk.git"
