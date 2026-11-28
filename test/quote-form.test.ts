@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
+  credentialDefaultMaxChars,
   isIntegerStepValid,
+  publicQuoteFieldSchema,
   resolvedQuoteFieldType,
   stripCredentialAnswers,
   validateQuoteFieldAnswers,
 } from '../src/domain/quote-form.js'
+import { resellerOrderCredentialInputSchema } from '../src/schemas/orders.js'
 
 describe('@misebako/sdk quote-form helpers', () => {
   const fields = [
@@ -37,5 +40,26 @@ describe('@misebako/sdk quote-form helpers', () => {
       points: '300',
     })
     expect(stripCredentialAnswers([fields[3]!], { pin: 'only-secret' })).toBeNull()
+  })
+
+  it('defaults credential answers to 32768 and honours plugin-declared limits above it', () => {
+    const base = { account: 'user@example.com', region: 'JP', points: '300' }
+    const atDefault = 'x'.repeat(credentialDefaultMaxChars)
+    const declared = 65536
+    const atDeclared = 'x'.repeat(declared)
+    expect(credentialDefaultMaxChars).toBe(32768)
+    expect(validateQuoteFieldAnswers(fields, { ...base, pin: atDefault })).toBe(true)
+    expect(validateQuoteFieldAnswers(fields, { ...base, pin: atDefault + 'x' })).toBe(false)
+    expect(validateQuoteFieldAnswers([{ ...fields[3]!, maxLength: declared }], { pin: atDeclared })).toBe(true)
+    expect(resellerOrderCredentialInputSchema.safeParse({ fieldKey: 'pin', value: atDeclared }).success).toBe(true)
+  })
+
+  it('honours plugin-declared control and maxLength without a platform ceiling', () => {
+    const declared = publicQuoteFieldSchema.parse({ key: 'session', label: 'ChatGPT Session', type: 'credential', control: 'textarea', maxLength: 65000 })
+    const narrow = [{ ...declared, maxLength: 12 }]
+    expect(validateQuoteFieldAnswers(narrow, { session: 'x'.repeat(12) })).toBe(true)
+    expect(validateQuoteFieldAnswers(narrow, { session: 'x'.repeat(13) })).toBe(false)
+    expect(validateQuoteFieldAnswers([{ ...declared, maxLength: 8 }], { session: 'x'.repeat(9) })).toBe(false)
+    expect(publicQuoteFieldSchema.safeParse({ key: 'session', label: 'x', control: 'text', maxLength: 200_000 }).success).toBe(true)
   })
 })

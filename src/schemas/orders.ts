@@ -54,7 +54,7 @@ export type ResellerOrderDetailResponse = z.infer<typeof resellerOrderDetailResp
 
 export const resellerOrderCredentialInputSchema = z.strictObject({
   fieldKey: z.string().min(1).max(32),
-  value: z.string().min(1).max(32768),
+  value: z.string().min(1),
 })
 export type ResellerOrderCredentialInput = z.infer<typeof resellerOrderCredentialInputSchema>
 

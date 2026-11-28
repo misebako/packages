@@ -10,6 +10,18 @@ export const quoteFieldKeySchema = z
 
 export const quoteFieldLabelSchema = z.string().trim().min(1).max(100)
 
+export const quoteFieldControls = ['text', 'textarea'] as const
+export type QuoteFieldControl = typeof quoteFieldControls[number]
+
+/**
+ * Credential answer length in UTF-16 code units used when a plugin does not declare `maxLength`.
+ * The platform imposes no ceiling of its own; declared limits are honoured as-is.
+ */
+export const credentialDefaultMaxChars = 32768
+
+/** Longest answer accepted for a plain `text` field unless the plugin declares a higher `maxLength`. */
+export const textMaxChars = 256
+
 export const publicQuoteFieldSchema = z.object({
   key: z.string(),
   label: z.string(),
@@ -18,6 +30,8 @@ export const publicQuoteFieldSchema = z.object({
   min: z.int().optional(),
   max: z.int().optional(),
   step: z.int().optional(),
+  control: z.enum(quoteFieldControls).optional(),
+  maxLength: z.int().min(1).optional(),
 })
 
 export type QuoteFieldLike = z.infer<typeof publicQuoteFieldSchema>
@@ -60,10 +74,13 @@ export function validateQuoteFieldAnswers(
       if (!isIntegerStepValid(field, raw)) return false
     } else if (kind === 'credential') {
       const trimmed = raw.trim()
-      if (!trimmed.length || utf8Encoder.encode(trimmed).byteLength > 32768) return false
+      const limit = field.maxLength ?? credentialDefaultMaxChars
+      if (!trimmed.length || trimmed.length > limit) return false
+      if (utf8Encoder.encode(trimmed).byteLength > limit * 8) return false
     } else {
       const trimmed = raw.trim()
-      if (!trimmed.length || trimmed.length > 256 || /[\p{Cc}]/u.test(trimmed)) return false
+      const limit = field.maxLength ?? textMaxChars
+      if (!trimmed.length || trimmed.length > limit || /[\p{Cc}]/u.test(trimmed)) return false
     }
   }
   return true
