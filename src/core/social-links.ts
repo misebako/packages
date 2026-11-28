@@ -1,11 +1,15 @@
 import { z } from 'zod'
 
+function socialUrl(destination: RegExp): RegExp {
+  return new RegExp(String.raw`^https://${destination.source}/?(?:\?[^\s#]*)?$`, destination.flags)
+}
+
 export const socialPlatforms = {
-  telegram: { label: 'Telegram', example: 'https://t.me/community', url: /^https:\/\/t\.me\/(?:[A-Za-z0-9_]+|\+[A-Za-z0-9_-]+|joinchat\/[A-Za-z0-9_-]+)\/?$/ },
-  discord: { label: 'Discord', example: 'https://discord.gg/community', url: /^https:\/\/(?:discord\.gg\/|discord\.com\/invite\/)[A-Za-z0-9-]+\/?$/ },
-  x: { label: 'X', example: 'https://x.com/store', url: /^https:\/\/(?:www\.)?(?:x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/?$/ },
-  github: { label: 'GitHub', example: 'https://github.com/store', url: /^https:\/\/github\.com\/[A-Za-z0-9-]+(?:\/[A-Za-z0-9_.-]+)?\/?$/ },
-  youtube: { label: 'YouTube', example: 'https://www.youtube.com/@store', url: /^https:\/\/(?:www\.)?youtube\.com\/(?:@[\p{L}\p{N}._-]+|channel\/[A-Za-z0-9_-]+)\/?$/u },
+  telegram: { label: 'Telegram', example: 'https://t.me/community', url: socialUrl(/t\.me\/(?:[A-Za-z0-9_]+|\+[A-Za-z0-9_-]+|joinchat\/[A-Za-z0-9_-]+)/) },
+  discord: { label: 'Discord', example: 'https://discord.gg/community', url: socialUrl(/(?:discord\.gg\/|discord\.com\/invite\/)[A-Za-z0-9-]+/) },
+  x: { label: 'X', example: 'https://x.com/store', url: socialUrl(/(?:www\.)?(?:x|twitter)\.com\/[A-Za-z0-9_]{1,15}/) },
+  github: { label: 'GitHub', example: 'https://github.com/store', url: socialUrl(/github\.com\/[A-Za-z0-9-]+(?:\/[A-Za-z0-9_.-]+)?/) },
+  youtube: { label: 'YouTube', example: 'https://www.youtube.com/@store', url: socialUrl(/(?:www\.)?youtube\.com\/(?:@[\p{L}\p{N}._-]+|channel\/[A-Za-z0-9_-]+)/u) },
 } as const
 
 export type SocialPlatform = keyof typeof socialPlatforms

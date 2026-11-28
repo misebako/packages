@@ -87,6 +87,17 @@ describe('@misebako/sdk schemas', () => {
     expect(parsedInfo.affiliateEnabled).toBe(false)
   })
 
+  it('preserves query parameters on social profiles and invitation links', () => {
+    const links = {
+      telegram: 'https://t.me/+aBc_123?utm_source=footer&utm_campaign=summer%20sale',
+      discord: 'https://discord.com/invite/abc-123/?ref=store',
+      x: 'https://x.com/store_name?s=21',
+      github: 'https://github.com/org/repo?utm_medium=social',
+      youtube: 'https://www.youtube.com/@商店?si=abc_123',
+    }
+    expect(parseSocialLinks(links)).toEqual(links)
+  })
+
   it('validates hero config schemas, sanitizes drafts, and resolves reseller-to-main fallbacks', () => {
     const valid = {
       'zh-CN': {
