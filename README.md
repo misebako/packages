@@ -21,13 +21,15 @@ pnpm add @misebako/ui @mantine/core @mantine/hooks lucide-react react react-dom
 import '@mantine/core/styles.css'
 import '@misebako/ui/styles.css'
 
-import { MantineProvider } from '@mantine/core'
+import { AppearanceProvider } from '@misebako/ui/appearance-provider'
 import { norenTheme } from '@misebako/ui/theme'
 
 export function App({ children }: { children: React.ReactNode }) {
-  return <MantineProvider theme={norenTheme}>{children}</MantineProvider>
+  return <AppearanceProvider theme={norenTheme}>{children}</AppearanceProvider>
 }
 ```
+
+For SSR, spread `mantineHtmlProps` on `<html>` and put Mantine's `<ColorSchemeScript defaultColorScheme="auto" />` in `<head>`. It reads the same browser preference before paint. When upgrading from 0.1.x, remove `cookieName` from `AppearanceMenu` and pass the old name to `AppearanceProvider` as `legacyCookieName` to expire that cookie without reading it.
 
 ## Subpath Exports
 
@@ -42,7 +44,8 @@ Import individual subpaths to avoid pulling unused client modules, or import fro
 | `@misebako/ui/otp-input` | Accessible 6-digit `OtpCodeInput` with clipboard paste, `one-time-code` autofill, and keyboard navigation (`'use client'`). |
 | `@misebako/ui/phone-verify-modal` | In-site phone binding and two-step rebinding modal (`PhoneVerifyModal`) with international calling codes and Bot Check integration (`'use client'`). |
 | `@misebako/ui/bot-check` | Multi-provider human verification hook and widgets (`useBotCheck`, `TurnstileWidget`, `HCaptchaWidget`, `RecaptchaWidget`, `BotCheckError`) (`'use client'`). |
-| `@misebako/ui/appearance-menu` | Color-scheme switcher (`AppearanceMenu`: `auto` / `light` / `dark`) with cookie persistence (`'use client'`). |
+| `@misebako/ui/appearance-menu` | Color-scheme switcher (`AppearanceMenu`: `auto` / `light` / `dark`). Changes the provider preference without writing a cookie (`'use client'`). |
+| `@misebako/ui/appearance-provider` | `AppearanceProvider` persists the preference in browser local storage and synchronizes it across tabs. System appearance changes never overwrite the selected preference (`'use client'`). |
 | `@misebako/ui/region-menu` | Searchable language and display-currency picker (`RegionMenu`, `RegionMark`) (`'use client'`). |
 | `@misebako/ui/product-gallery` | Product cover and multi-image gallery with broken-image placeholder fallback (`ProductCover`, `ProductGallery`) (`'use client'`). |
 | `@misebako/ui/home-hero` | Responsive storefront hero with highlights, category shortcuts, and search form (`HomeHero`) (`'use client'`). |

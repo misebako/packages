@@ -57,6 +57,7 @@ describe('@misebako/ui', () => {
       'primitives/phone-verify-modal.js',
       'primitives/bot-check.js',
       'primitives/appearance-menu.js',
+      'primitives/appearance-provider.js',
       'primitives/region-menu.js',
       'storefront/product-gallery.js',
       'storefront/home-hero.js',

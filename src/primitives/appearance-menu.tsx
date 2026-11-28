@@ -4,7 +4,6 @@ import { ActionIcon, Box, isMantineColorScheme, Menu, useMantineColorScheme } fr
 import { Moon, Sun } from 'lucide-react'
 
 export interface AppearanceMenuProps {
-  cookieName: string
   labels: {
     title: string
     auto: string
@@ -13,8 +12,8 @@ export interface AppearanceMenuProps {
   }
 }
 
-/** Shared color-scheme switcher with instant transition suppression and cookie persistence. */
-export function AppearanceMenu({ cookieName, labels }: AppearanceMenuProps) {
+/** Shared color-scheme switcher backed by the Mantine provider. */
+export function AppearanceMenu({ labels }: AppearanceMenuProps) {
   const { colorScheme, setColorScheme } = useMantineColorScheme()
 
   return (
@@ -35,9 +34,7 @@ export function AppearanceMenu({ cookieName, labels }: AppearanceMenuProps) {
         <Menu.RadioGroup
           value={colorScheme}
           onChange={value => {
-            if (!isMantineColorScheme(value)) return
-            document.cookie = `${cookieName}=${value}; Path=/; Max-Age=31536000; SameSite=Lax`
-            setColorScheme(value)
+            if (isMantineColorScheme(value)) setColorScheme(value)
           }}
         >
           {(['auto', 'light', 'dark'] as const).map(value => (

@@ -19,6 +19,7 @@ export {
   type UseBotCheckOptions,
 } from './primitives/bot-check.js'
 export { AppearanceMenu, type AppearanceMenuProps } from './primitives/appearance-menu.js'
+export { AppearanceProvider, type AppearanceProviderProps } from './primitives/appearance-provider.js'
 export {
   RegionMark,
   RegionMenu,
