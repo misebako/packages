@@ -2,7 +2,7 @@
   "name": "@misebako/sdk",
   "version": "0.1.0",
   "description": "Shared Zod contracts, money helpers, quote-form validators, catalog helpers, HMAC verification, and typed client for Misebako reseller stores (Noren).",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "packageManager": "pnpm@12.18.0",
   "engines": {
     "node": ">=24"
@@ -19,7 +19,8 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "exports": {
     ".": {

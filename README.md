@@ -1,18 +1,75 @@
 # @misebako/sdk
 
-Shared TypeScript contracts, money helpers, rich-text validators, Web Crypto HMAC verification, and typed fetch client for Misebako reseller store integrations ([`noren`](https://github.com/misebako/noren)).
+Shared TypeScript contracts, BigInt money helpers, quote-form and rich-text validators, catalog helpers, Web Crypto HMAC verification, and typed fetch client for Misebako reseller stores ([`noren`](https://github.com/misebako/noren)).
 
-## Modules
+## Requirements
 
-- `@misebako/sdk/money`: Integer minor-unit formatting, parsing, and FX conversion helpers.
-- `@misebako/sdk/rich-text`: TipTap JSON document validation schema.
-- `@misebako/sdk/schemas`: Zod 4 request/response contracts for `/api/v1/reseller-edge/*`.
-- `@misebako/sdk/hmac`: Web Crypto HMAC-SHA256 signing and constant-time verification for `/_noren/revalidate`.
-- `@misebako/sdk/client`: Typed edge client with conditional ETag (`304`) and feature-disabled (`503`) handling.
+- **Node.js 24+** or any standards-compliant runtime supporting `fetch` and the Web Crypto API (including Cloudflare Workers).
+- ESM only (`"type": "module"`).
 
-## Build & Test
+## Installation
 
 ```sh
+pnpm add @misebako/sdk
+```
+
+## Quick Start
+
+```ts
+import { createResellerClient, ResellerClientError } from '@misebako/sdk/client'
+import { verifyResellerRevalidate } from '@misebako/sdk/hmac'
+import { exactMinor, formatPrice } from '@misebako/sdk/money'
+
+const client = createResellerClient({
+  upstreamOrigin: 'https://store.example.com',
+  apiKey: process.env.MIS_API_KEY!,
+})
+
+const catalog = await client.fetchCatalog({ locale: 'en-US' })
+if (catalog.status === 'ok') {
+  console.log(catalog.data.store.name, catalog.etag)
+}
+
+// Verify an inbound /_noren/revalidate webhook
+const isValid = await verifyResellerRevalidate(secret, timestamp, rawBody, signature)
+
+// Exact integer minor-unit money handling
+const minor = exactMinor('19.99', 'USD')
+console.log(formatPrice(minor, 'USD', 'en-US')) // "$19.99"
+```
+
+## Subpath Exports
+
+Import directly from subpath entry points for minimal bundle size, or from `@misebako/sdk` for all exports:
+
+| Entry Point | Purpose |
+| --- | --- |
+| `@misebako/sdk` | Root barrel re-exporting all modules below. |
+| `@misebako/sdk/client` | `createResellerClient` and `ResellerClientError` for `/api/v1/reseller-edge/*` (catalog with conditional `ETag` `304` & `503` disabled handling, quotes, configured cart, promo preview, checkout, buyer OTP/handoff auth, phone verification, orders, and help articles). |
+| `@misebako/sdk/schemas` | Zod 4 request/response schemas and TypeScript types for catalog, checkout, auth, phone verification, orders, help center, webhooks, and common primitives. |
+| `@misebako/sdk/money` | Integer minor-unit `bigint` helpers (`exactMinor`, `formatPrice`, `formatMoney`, `formatConversion`, `roundedRatio`, `decimalAmount`, `fractionDigits`, `currencySymbol`). |
+| `@misebako/sdk/hmac` | Web Crypto HMAC-SHA256 signing and constant-time, clock-skew-bounded verification (`signResellerRevalidate`, `verifyResellerRevalidate`). |
+| `@misebako/sdk/quote-form` | Dynamic quote-form schemas and runtime-agnostic answer validation (`publicQuoteFieldSchema`, `validateQuoteFieldAnswers`, `isIntegerStepValid`, `stripCredentialAnswers`). |
+| `@misebako/sdk/catalog-helpers` | Catalog variant sorting, product card representative selection, offer staleness/availability checks, and quantity limits (`collapseProductRepresentatives`, `splitVariantOptionsAndModes`, `isOfferAvailable`, `isOfferStale`, `getOfferQuantityLimit`). |
+| `@misebako/sdk/rich-text` | Safe TipTap/ProseMirror JSON validation schema (`richTextSchema`) and plain-text summary extractor (`richTextSummary`). |
+| `@misebako/sdk/hero` | Localized storefront hero schemas, sanitization, and reseller-to-main fallback resolution (`resolveHeroConfig`, `pickHeroLocaleConfig`, `sanitizeHeroConfigByLocale`). |
+| `@misebako/sdk/social-links` | Strict allowlisted social link schemas (`telegram`, `discord`, `x`, `github`, `youtube`), parser, and `mailtoHref`. |
+| `@misebako/sdk/calling-codes` | International dialing code metadata (`INTERNATIONAL_CALLING_CODES`) and localized label formatter (`callingCodeLabel`). |
+
+## Development
+
+```sh
+pnpm install --frozen-lockfile
+pnpm typecheck
 pnpm build
 pnpm test
 ```
+
+## Related Open-Source Projects
+
+- [`noren`](https://github.com/misebako/noren) — Cloudflare Workers edge reseller storefront built on `@misebako/sdk` and `@misebako/ui`.
+- [`@misebako/ui`](https://github.com/misebako/ui) — Shared router-agnostic React 19 + Mantine 9 commerce UI components and themes.
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE).
