@@ -34,6 +34,7 @@ function inline(block: Extract<Block, { type: 'paragraph' | 'heading' }>) {
             rel={external ? 'noopener noreferrer nofollow' : undefined}
           >
             {value}
+            {external && <span aria-hidden="true"> ↗</span>}
           </a>
         )
       }
@@ -50,7 +51,7 @@ export interface RichContentProps {
 /** Render sanitized ProseMirror/TipTap rich text inside Mantine Typography styles. */
 export function RichContent({ value, lang }: RichContentProps) {
   return (
-    <Typography lang={lang} style={{ overflowWrap: 'anywhere' }}>
+    <Typography lang={lang} className="misebako-rich-text">
       {value.content.map((block, index) => {
         if (block.type === 'paragraph') return <p key={index}>{inline(block)}</p>
         if (block.type === 'heading') {

@@ -1,6 +1,6 @@
 'use client'
 
-import { createElement, useEffect, useRef, useState, type ComponentPropsWithoutRef } from 'react'
+import { useEffect, useRef, useState, type ComponentPropsWithoutRef, type FunctionComponent } from 'react'
 import { Anchor, AspectRatio, Box, Group, Image, Paper, Stack } from '@mantine/core'
 import type { ResellerProductImage } from '@misebako/sdk/schemas'
 import { DefaultStoreLink, type StoreLinkComponent, type StoreLinkProps } from '../primitives/link.js'
@@ -111,7 +111,7 @@ export function ProductGallery({
   const minRatio = images.length && !isBroken ? Math.min(...images.map(image => image.width / image.height)) : ratio
   const stageRatio = Math.min(Math.max(minRatio, 4 / 5), 21 / 9)
   const frameWidth = ratio >= stageRatio ? '100%' : `calc((100% - 2px) * ${ratio / stageRatio} + 2px)`
-  const NavLink = ({ href, ...rest }: StoreLinkProps) => createElement(LinkComponent ?? DefaultStoreLink, { href, ...rest })
+  const NavLink = (LinkComponent ?? DefaultStoreLink) as FunctionComponent<StoreLinkProps>
 
   return (
     <Stack gap="xs">
@@ -120,7 +120,7 @@ export function ProductGallery({
           <Box style={{ width: '100%', aspectRatio: String(stageRatio) }} />
         </Box>
         <Paper data-gallery-frame withBorder radius="md" style={{ gridArea: '1 / 1', justifySelf: 'center', alignSelf: 'center', overflow: 'hidden', width: frameWidth }}>
-          <Box style={{ width: '100%', aspectRatio: `${width} / ${height}` }}>
+          <Box className="misebako-media" style={{ width: '100%', aspectRatio: `${width} / ${height}` }}>
             <StoreImage
               key={current?.url ?? placeholderSrc}
               src={current ? current.url : placeholderSrc}
@@ -158,18 +158,24 @@ export function ProductGallery({
                   p={2}
                   bdrs="md"
                   style={{
-                    border: `2px solid ${active ? 'var(--mantine-primary-color-filled)' : 'var(--mantine-color-default-border)'}`,
+                    border: `2px solid ${
+                      active
+                        ? 'var(--misebako-focus-border, var(--mantine-primary-color-filled))'
+                        : 'var(--mantine-color-default-border)'
+                    }`,
                   }}
                 >
-                  <StoreImage
-                    src={image.thumbnail || image.url}
-                    placeholderSrc={placeholderSrc}
-                    w={60}
-                    h={40}
-                    fit="cover"
-                    alt=""
-                    style={{ borderRadius: 4, display: 'block' }}
-                  />
+                  <Box className="misebako-media" style={{ borderRadius: 4, overflow: 'hidden' }}>
+                    <StoreImage
+                      src={image.thumbnail || image.url}
+                      placeholderSrc={placeholderSrc}
+                      w={60}
+                      h={40}
+                      fit="cover"
+                      alt=""
+                      style={{ display: 'block' }}
+                    />
+                  </Box>
                 </Box>
               </Anchor>
             )

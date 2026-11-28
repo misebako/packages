@@ -14,6 +14,15 @@ export interface QuoteFormFieldsProps {
     stepRange?: (min: string, max: string, step: string) => string
     invalidStep?: string
     toggleSecret?: string
+    selectPlaceholder?: string
+  }
+}
+
+function groupSeparator(locale: string): string {
+  try {
+    return new Intl.NumberFormat(locale).formatToParts(1000).find(part => part.type === 'group')?.value ?? ','
+  } catch {
+    return ','
   }
 }
 
@@ -27,6 +36,7 @@ export function QuoteFormFields({
   labels,
 }: QuoteFormFieldsProps) {
   if (fields.length === 0) return null
+  const thousandSeparator = groupSeparator(locale)
 
   return (
     <Stack gap="sm">
@@ -43,7 +53,7 @@ export function QuoteFormFields({
               disabled={disabled}
               value={value}
               data={[
-                { value: '', label: '', disabled: true },
+                { value: '', label: labels?.selectPlaceholder ?? '—', disabled: true },
                 ...field.options.map(option => ({ value: option, label: option })),
               ]}
               onChange={event => onChange(field.key, event.currentTarget.value)}
@@ -53,13 +63,18 @@ export function QuoteFormFields({
 
         if (kind === 'integer_step') {
           const invalid = Boolean(value && !isIntegerStepValid(field, value))
+          const step = field.step ?? 1
           const description = field.min !== undefined && field.max !== undefined && labels?.stepRange
             ? labels.stepRange(
                 field.min.toLocaleString(locale),
                 field.max.toLocaleString(locale),
-                (field.step ?? 1).toLocaleString(locale),
+                step.toLocaleString(locale),
               )
             : undefined
+          const fallbackError = description
+            ?? (field.min !== undefined && field.max !== undefined
+              ? `${field.min.toLocaleString(locale)}–${field.max.toLocaleString(locale)} (×${step.toLocaleString(locale)})`
+              : 'Enter a valid whole number.')
 
           return (
             <NumberInput
@@ -68,14 +83,14 @@ export function QuoteFormFields({
               label={field.label}
               min={field.min}
               max={field.max}
-              step={field.step ?? 1}
+              step={step}
               value={value}
               allowDecimal={false}
               allowNegative={false}
-              thousandSeparator=","
+              thousandSeparator={thousandSeparator}
               styles={{ input: { fontVariantNumeric: 'tabular-nums' } }}
               description={description}
-              error={invalid ? (labels?.invalidStep ?? 'Invalid value') : undefined}
+              error={invalid ? (labels?.invalidStep ?? fallbackError) : undefined}
               disabled={disabled}
               onChange={next => onChange(field.key, next === '' ? '' : String(next))}
             />
@@ -93,7 +108,7 @@ export function QuoteFormFields({
               spellCheck={false}
               disabled={disabled}
               value={value}
-              visibilityToggleButtonProps={{ 'aria-label': labels?.toggleSecret ?? 'Toggle secret visibility' }}
+              visibilityToggleButtonProps={{ 'aria-label': labels?.toggleSecret ?? 'Show or hide value' }}
               onChange={event => onChange(field.key, event.currentTarget.value)}
             />
           )

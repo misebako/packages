@@ -1,6 +1,6 @@
 'use client'
 
-import { createElement, type ComponentType, type FormHTMLAttributes } from 'react'
+import { type ComponentType, type FormHTMLAttributes, type FunctionComponent } from 'react'
 import {
   Badge,
   Box,
@@ -39,6 +39,7 @@ export interface SharedHomeHeroProps {
   primaryCta: string
   secondaryCta: string
   panelTitle: string
+  searchLabel?: string
   searchPlaceholder: string
   searchButtonLabel: string
   searchFormAction?: string
@@ -59,6 +60,7 @@ export function HomeHero({
   primaryCta,
   secondaryCta,
   panelTitle,
+  searchLabel,
   searchPlaceholder,
   searchButtonLabel,
   searchFormAction = '/products',
@@ -66,7 +68,7 @@ export function HomeHero({
   allProductsChip,
   categories,
 }: SharedHomeHeroProps) {
-  const NavLink = ({ href, ...rest }: StoreLinkProps) => createElement(LinkComponent ?? DefaultStoreLink, { href, ...rest })
+  const NavLink = (LinkComponent ?? DefaultStoreLink) as FunctionComponent<StoreLinkProps>
   const FormEl = FormComponent ?? 'form'
   const visibleCategories = categories.slice(0, 6)
 
@@ -91,9 +93,8 @@ export function HomeHero({
               <Text
                 component="span"
                 display="block"
-                variant="gradient"
-                gradient={{ from: 'blue', to: 'cyan', deg: 120 }}
                 inherit
+                className="misebako-hero-highlight"
               >
                 {highlight}
               </Text>
@@ -110,7 +111,7 @@ export function HomeHero({
               center
               icon={
                 <ThemeIcon size={22} radius="xl" variant="light">
-                  <Check size={13} strokeWidth={2.5} aria-hidden="true" />
+                  <Check size={13} aria-hidden="true" />
                 </ThemeIcon>
               }
             >
@@ -150,7 +151,7 @@ export function HomeHero({
         <Grid.Col span={{ base: 12, md: 5 }}>
           <Paper withBorder radius="md" p="lg" className="misebako-hero-panel">
             <Stack gap="md">
-              <Text fw={600} size="sm">{panelTitle}</Text>
+              <Title order={2} fz="sm" fw={600}>{panelTitle}</Title>
 
               <FormEl action={searchFormAction} role="search">
                 <Group gap="xs" wrap="nowrap" align="stretch">
@@ -160,11 +161,11 @@ export function HomeHero({
                     maxLength={120}
                     flex={1}
                     miw={0}
-                    aria-label={searchPlaceholder}
+                    aria-label={searchLabel ?? panelTitle}
                     placeholder={searchPlaceholder}
                     leftSection={<Search size={15} aria-hidden="true" />}
                   />
-                  <Button type="submit" variant="light" px="md">
+                  <Button type="submit" variant="light" px="md" style={{ flexShrink: 0 }}>
                     {searchButtonLabel}
                   </Button>
                 </Group>
@@ -172,9 +173,9 @@ export function HomeHero({
 
               {visibleCategories.length > 0 && (
                 <Stack gap="xs">
-                  <Text size="xs" c="dimmed" fw={500}>{categoriesHeading}</Text>
-                  <Group gap={6} wrap="wrap">
-                    <Button component={NavLink} href="/products" size="compact-xs" variant="default" radius="xl">
+                  <Title order={3} fz="xs" c="dimmed" fw={500}>{categoriesHeading}</Title>
+                  <Group gap="xs" wrap="wrap">
+                    <Button component={NavLink} href="/products" size="xs" variant="default" radius="xl">
                       {allProductsChip}
                     </Button>
                     {visibleCategories.map(cat => (
@@ -182,7 +183,7 @@ export function HomeHero({
                         key={cat.slug}
                         component={NavLink}
                         href={`/products?category=${encodeURIComponent(cat.slug)}`}
-                        size="compact-xs"
+                        size="xs"
                         variant="light"
                         radius="xl"
                       >

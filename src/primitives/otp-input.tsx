@@ -17,6 +17,7 @@ export interface OtpCodeInputProps {
   onComplete?: (value: string) => void
   length?: number
   label?: string
+  digitLabel?: (index: number, length: number) => string
   description?: string
   error?: string
   name?: string
@@ -32,6 +33,7 @@ export function OtpCodeInput({
   onComplete,
   length = 6,
   label,
+  digitLabel,
   description,
   error,
   name,
@@ -130,7 +132,11 @@ export function OtpCodeInput({
             type="text"
             inputMode="numeric"
             autoComplete={index === 0 ? 'one-time-code' : 'off'}
-            aria-label={index === 0 ? undefined : (label ? `${label} (${index + 1}/${length})` : `Digit ${index + 1}`)}
+            aria-label={
+              index === 0
+                ? (label ? undefined : (digitLabel ? digitLabel(1, length) : `1/${length}`))
+                : (digitLabel ? digitLabel(index + 1, length) : (label ? `${label} (${index + 1}/${length})` : `${index + 1}/${length}`))
+            }
             value={char}
             disabled={disabled}
             required={required && index === 0}
@@ -140,7 +146,8 @@ export function OtpCodeInput({
             onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => handleKeyDown(index, event)}
             onFocus={(event: FocusEvent<HTMLInputElement>) => event.currentTarget.select()}
             style={{
-              width: '2.5rem',
+              width: '100%',
+              minWidth: 0,
               height: '2.75rem',
               flex: '1 1 0',
               maxWidth: '3.75rem',
@@ -149,12 +156,18 @@ export function OtpCodeInput({
               fontWeight: 600,
               fontFamily: 'var(--mantine-font-family-monospace)',
               fontVariantNumeric: 'tabular-nums',
-              borderRadius: 'var(--mantine-radius-sm)',
-              border: `1px solid ${error ? 'var(--mantine-color-error)' : char ? 'var(--mantine-primary-color-filled)' : 'var(--mantine-color-default-border)'}`,
-              backgroundColor: disabled ? 'var(--mantine-color-default-hover)' : 'var(--mantine-color-body)',
+              borderRadius: 'var(--mantine-radius-default)',
+              border: `1px solid ${
+                error
+                  ? 'var(--misebako-error-border, var(--mantine-color-error))'
+                  : char
+                    ? 'var(--misebako-focus-border, var(--mantine-primary-color-filled))'
+                    : 'var(--mantine-color-default-border)'
+              }`,
+              backgroundColor: disabled ? 'var(--mantine-color-disabled)' : 'var(--mantine-color-body)',
               color: 'var(--mantine-color-text)',
               outlineOffset: '2px',
-              transition: 'border-color 120ms ease, box-shadow 120ms ease',
+              transition: 'border-color 120ms ease',
             }}
           />
         ))}

@@ -10,7 +10,6 @@ export function orderStateColor(status: string): string {
     case 'DELIVERED':
       return 'teal'
     case 'REFUNDED':
-      return 'red'
     case 'RELEASED':
       return 'gray'
     default:
@@ -54,21 +53,17 @@ export function NeedsInputForm({
           <Text size="sm" style={{ overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>
             {needsInput.hint}
           </Text>
-          {needsInput.reason && (
-            <Text size="xs" c="red" style={{ overflowWrap: 'anywhere' }}>
-              {needsInput.reason}
-            </Text>
-          )}
           <PasswordInput
             label={labels.label}
             description={labels.note}
+            error={needsInput.reason || undefined}
             required
             maxLength={32768}
             autoComplete="off"
             spellCheck={false}
             value={value}
             disabled={busy}
-            visibilityToggleButtonProps={{ 'aria-label': labels.toggleSecret ?? 'Toggle visibility' }}
+            visibilityToggleButtonProps={{ 'aria-label': labels.toggleSecret ?? 'Show or hide value' }}
             onChange={event => onChange(event.currentTarget.value)}
           />
           <Group>

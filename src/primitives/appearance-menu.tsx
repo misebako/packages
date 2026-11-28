@@ -18,7 +18,7 @@ export function AppearanceMenu({ cookieName, labels }: AppearanceMenuProps) {
   const { colorScheme, setColorScheme } = useMantineColorScheme()
 
   return (
-    <Menu position="bottom-end" width={160} returnFocus>
+    <Menu position="bottom-end" width="max-content" styles={{ dropdown: { minWidth: 160 } }} returnFocus>
       <Menu.Target>
         <ActionIcon
           size="input-sm"
@@ -37,13 +37,7 @@ export function AppearanceMenu({ cookieName, labels }: AppearanceMenuProps) {
           onChange={value => {
             if (!isMantineColorScheme(value)) return
             document.cookie = `${cookieName}=${value}; Path=/; Max-Age=31536000; SameSite=Lax`
-            const root = document.documentElement
-            root.classList.add('theme-switching')
-            void root.offsetHeight
             setColorScheme(value)
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => root.classList.remove('theme-switching'))
-            })
           }}
         >
           {(['auto', 'light', 'dark'] as const).map(value => (

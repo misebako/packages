@@ -73,7 +73,7 @@ export function CheckoutAmounts({
         align="baseline"
         gap="xs"
         pt={calculator || discount ? 'sm' : undefined}
-        style={calculator || discount ? { borderTop: '1px solid var(--mantine-color-default-border)' } : undefined}
+        style={calculator || discount ? { borderBlockStart: '1px solid var(--mantine-color-default-border)' } : undefined}
       >
         <Text component="dt" fw={600}>{reviewed ? labels.holdAmount : labels.cartTotal}</Text>
         <Box component="dd" m={0} ms="auto" maw="100%" ta="end">
@@ -110,13 +110,13 @@ export function QuoteSummaryCard({
   labels,
 }: QuoteSummaryCardProps) {
   return (
-    <Paper withBorder p="md" radius="sm">
+    <Paper withBorder p="md" radius="md">
       <Stack gap="sm">
         {backorder && <Badge variant="light" color="gray" w="fit-content">{labels.backorderBadge}</Badge>}
         {cartLabel && <Text size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>{cartLabel}</Text>}
         {accountMask && (
-          <Group justify="space-between" align="baseline" gap="xs" wrap="nowrap">
-            <Text size="sm" c="dimmed" style={{ flexShrink: 0 }}>{labels.targetAccount}</Text>
+          <Group justify="space-between" align="baseline" gap="xs" wrap="wrap">
+            <Text size="sm" c="dimmed">{labels.targetAccount}</Text>
             <Text size="sm" fw={500} ta="end" miw={0} style={{ overflowWrap: 'anywhere' }}>{accountMask}</Text>
           </Group>
         )}

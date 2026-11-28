@@ -23,7 +23,7 @@ export function DeliveryCodeList({
   copiedAllLabel,
   downloadLabel,
   downloadFileName = 'codes.txt',
-  color = 'teal',
+  color,
 }: DeliveryCodeListProps) {
   if (items.length === 0) return null
 
@@ -75,22 +75,29 @@ export function DeliveryCodeList({
         </Group>
       )}
       {items.map((entry, idx) => (
-        <Paper key={`${idx}-${entry.slice(0, 12)}`} withBorder radius="sm" p="sm">
-          <Group justify="space-between" wrap="nowrap" align="center" gap="sm">
-            <Code block style={{ flex: 1, whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
+        <Paper key={`${idx}-${entry.slice(0, 12)}`} withBorder radius="md" p="sm">
+          <Group justify="space-between" wrap="wrap" align="center" gap="sm">
+            <Code block style={{ flex: '1 1 12rem', minWidth: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
               {entry}
             </Code>
             <CopyButton value={entry}>
               {({ copied, copy }) => (
-                <Button
-                  size="xs"
-                  variant={copied ? 'filled' : 'light'}
-                  color={color}
-                  leftSection={copied ? <Check size={14} /> : <Copy size={14} />}
-                  onClick={copy}
-                >
-                  {copied ? copiedLabel : copyLabel}
-                </Button>
+                <>
+                  <Button
+                    size="xs"
+                    radius="xs"
+                    variant={copied ? 'filled' : 'light'}
+                    color={color}
+                    leftSection={copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
+                    style={{ flexShrink: 0 }}
+                    onClick={copy}
+                  >
+                    {copied ? copiedLabel : copyLabel}
+                  </Button>
+                  <span className="mantine-visually-hidden" role="status" aria-live="polite">
+                    {copied ? copiedLabel : ''}
+                  </span>
+                </>
               )}
             </CopyButton>
           </Group>

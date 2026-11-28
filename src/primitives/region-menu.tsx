@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ActionIcon, Group, Menu, ScrollArea, Text } from '@mantine/core'
+import { ActionIcon, Button, CloseButton, Group, Menu, ScrollArea, Stack, Text } from '@mantine/core'
 import { currencySymbol } from '@misebako/sdk/money'
 import { ArrowLeft, Banknote, ChevronRight, Globe, Languages } from 'lucide-react'
 
@@ -16,9 +16,13 @@ export interface RegionMenuLabels {
   currency: string
   back: string
   search: string
+  clearSearch?: string
   noLanguage: string
+  noLanguageFor?: (query: string) => string
   noCurrency: string
+  noCurrencyFor?: (query: string) => string
   missingFx: string
+  regionAriaLabel?: (language: string, currency: string) => string
 }
 
 export interface RegionMenuProps {
@@ -157,7 +161,11 @@ export function RegionMenu({
           size="input-sm"
           variant="subtle"
           color="gray"
-          aria-label={`${labels.region}: ${selectedLocaleName}, ${selectedCurrencyName}`}
+          aria-label={
+            labels.regionAriaLabel
+              ? labels.regionAriaLabel(selectedLocaleName, selectedCurrencyName)
+              : `${labels.region}: ${selectedLocaleName}, ${selectedCurrencyName}`
+          }
         >
           <Globe size={20} aria-hidden="true" />
         </ActionIcon>
@@ -220,6 +228,19 @@ export function RegionMenu({
               autoComplete="off"
               value={search}
               onChange={event => setSearch(event.currentTarget.value)}
+              rightSectionPointerEvents="all"
+              rightSection={
+                search ? (
+                  <CloseButton
+                    size="sm"
+                    aria-label={labels.clearSearch ?? 'Clear search'}
+                    onClick={() => {
+                      setSearch('')
+                      searchField.current?.focus()
+                    }}
+                  />
+                ) : undefined
+              }
             />
             <ScrollArea.Autosize key={`${panel}:${query}`} mah="min(52dvh, 22rem)" type="auto">
               {panel === 'language' ? (
@@ -227,7 +248,13 @@ export function RegionMenu({
                   <Menu.RadioGroup value={locale} onChange={onLocaleChange}>
                     <div role="group" aria-label={labels.language}>
                       {matchingLanguages.map(({ code: value, name }) => (
-                        <Menu.RadioItem key={value} value={value} closeMenuOnClick>
+                        <Menu.RadioItem
+                          key={value}
+                          value={value}
+                          closeMenuOnClick
+                          bg={value === locale ? 'var(--mantine-primary-color-light)' : undefined}
+                          c={value === locale ? 'var(--mantine-primary-color-light-color)' : undefined}
+                        >
                           <Group component="span" gap="xs" wrap="nowrap">
                             <RegionMark locale={value} />
                             <span lang={value}>{name}</span>
@@ -237,9 +264,28 @@ export function RegionMenu({
                     </div>
                   </Menu.RadioGroup>
                   {!matchingLanguages.length && (
-                    <Text role="status" c="dimmed" size="sm" p="sm">
-                      {labels.noLanguage}
-                    </Text>
+                    <Stack gap="xs" p="sm">
+                      <Text role="status" c="dimmed" size="sm">
+                        {search.trim()
+                          ? (labels.noLanguageFor
+                              ? labels.noLanguageFor(search.trim())
+                              : `${labels.noLanguage}: “${search.trim()}”`)
+                          : labels.noLanguage}
+                      </Text>
+                      {search && (
+                        <Button
+                          size="xs"
+                          variant="default"
+                          w="fit-content"
+                          onClick={() => {
+                            setSearch('')
+                            searchField.current?.focus()
+                          }}
+                        >
+                          {labels.clearSearch ?? 'Clear search'}
+                        </Button>
+                      )}
+                    </Stack>
                   )}
                 </>
               ) : (
@@ -263,9 +309,28 @@ export function RegionMenu({
                     </div>
                   </Menu.RadioGroup>
                   {!results.length && (
-                    <Text role="status" c="dimmed" size="sm" p="sm">
-                      {labels.noCurrency}
-                    </Text>
+                    <Stack gap="xs" p="sm">
+                      <Text role="status" c="dimmed" size="sm">
+                        {search.trim()
+                          ? (labels.noCurrencyFor
+                              ? labels.noCurrencyFor(search.trim())
+                              : `${labels.noCurrency}: “${search.trim()}”`)
+                          : labels.noCurrency}
+                      </Text>
+                      {search && (
+                        <Button
+                          size="xs"
+                          variant="default"
+                          w="fit-content"
+                          onClick={() => {
+                            setSearch('')
+                            searchField.current?.focus()
+                          }}
+                        >
+                          {labels.clearSearch ?? 'Clear search'}
+                        </Button>
+                      )}
+                    </Stack>
                   )}
                   {results.length > 0 && results.every(option => !available.has(option.code)) && (
                     <Text role="status" c="dimmed" size="xs" p="xs">

@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Alert, Box, Button, Stack, useComputedColorScheme } from '@mantine/core'
+import { Alert, Box, Button, Skeleton, Stack, useComputedColorScheme } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import type { BotCheckScene, PublicBotCheck, RecaptchaMode } from '@misebako/sdk/schemas'
 
@@ -33,6 +33,7 @@ function useExternalScript(
   src: string | null,
   onLoad: () => void,
   onError: () => void,
+  attempt = 0,
 ) {
   const onLoadRef = useRef(onLoad)
   const onErrorRef = useRef(onError)
@@ -59,17 +60,22 @@ function useExternalScript(
         }
       }
       if (existing.dataset.errored === '1') {
-        handleError()
+        if (attempt > 0) {
+          existing.remove()
+        } else {
+          handleError()
+          return () => {
+            active = false
+          }
+        }
+      } else {
+        existing.addEventListener('load', handleLoad)
+        existing.addEventListener('error', handleError)
         return () => {
           active = false
+          existing.removeEventListener('load', handleLoad)
+          existing.removeEventListener('error', handleError)
         }
-      }
-      existing.addEventListener('load', handleLoad)
-      existing.addEventListener('error', handleError)
-      return () => {
-        active = false
-        existing.removeEventListener('load', handleLoad)
-        existing.removeEventListener('error', handleError)
       }
     }
 
@@ -91,7 +97,7 @@ function useExternalScript(
     return () => {
       active = false
     }
-  }, [id, src])
+  }, [id, src, attempt])
 }
 
 type TurnstileApi = {
@@ -167,6 +173,8 @@ export interface TurnstileWidgetProps {
   locale: string
   theme: 'light' | 'dark'
   compact: boolean
+  attempt?: number
+  failed?: boolean
   onToken: (token: string) => void
   onFailure: (kind: 'widget' | 'script') => void
   registerReset: (fn: (() => void) | null) => void
@@ -179,6 +187,8 @@ export function TurnstileWidget({
   locale,
   theme,
   compact,
+  attempt = 0,
+  failed = false,
   onToken,
   onFailure,
   registerReset,
@@ -196,6 +206,7 @@ export function TurnstileWidget({
     ready ? null : 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
     () => setReady(true),
     () => onFailureRef.current('script'),
+    attempt,
   )
 
   useEffect(() => {
@@ -257,7 +268,12 @@ export function TurnstileWidget({
     }
   }, [siteKey, scene, ready, locale, theme, compact])
 
-  return <Box ref={container} />
+  return (
+    <Box mih={!ready && !failed ? (compact ? 140 : 65) : undefined}>
+      {!ready && !failed && <Skeleton height={compact ? 140 : 65} radius="md" role="status" aria-busy="true" />}
+      <Box ref={container} />
+    </Box>
+  )
 }
 
 export interface HCaptchaWidgetProps {
@@ -265,6 +281,8 @@ export interface HCaptchaWidgetProps {
   locale: string
   theme: 'light' | 'dark'
   compact: boolean
+  attempt?: number
+  failed?: boolean
   onToken: (token: string) => void
   onFailure: (kind: 'widget' | 'script') => void
   registerReset: (fn: (() => void) | null) => void
@@ -276,6 +294,8 @@ export function HCaptchaWidget({
   locale,
   theme,
   compact,
+  attempt = 0,
+  failed = false,
   onToken,
   onFailure,
   registerReset,
@@ -295,6 +315,7 @@ export function HCaptchaWidget({
     ready ? null : `https://js.hcaptcha.com/1/api.js?render=explicit&hl=${hl}`,
     () => setReady(true),
     () => onFailureRef.current('script'),
+    attempt,
   )
 
   useEffect(() => {
@@ -347,7 +368,12 @@ export function HCaptchaWidget({
     }
   }, [siteKey, ready, hl, theme, compact])
 
-  return <Box ref={container} />
+  return (
+    <Box mih={!ready && !failed ? (compact ? 144 : 78) : undefined}>
+      {!ready && !failed && <Skeleton height={compact ? 144 : 78} radius="md" role="status" aria-busy="true" />}
+      <Box ref={container} />
+    </Box>
+  )
 }
 
 export interface RecaptchaWidgetProps {
@@ -357,6 +383,8 @@ export interface RecaptchaWidgetProps {
   locale: string
   theme: 'light' | 'dark'
   compact: boolean
+  attempt?: number
+  failed?: boolean
   onToken: (token: string) => void
   onFailure: (kind: 'widget' | 'script') => void
   registerReset: (fn: (() => void) | null) => void
@@ -371,6 +399,8 @@ export function RecaptchaWidget({
   locale,
   theme,
   compact,
+  attempt = 0,
+  failed = false,
   onToken,
   onFailure,
   registerReset,
@@ -394,6 +424,7 @@ export function RecaptchaWidget({
     ready ? null : src,
     () => setReady(true),
     () => onFailureRef.current('script'),
+    attempt,
   )
 
   useEffect(() => {
@@ -478,7 +509,13 @@ export function RecaptchaWidget({
     }
   }, [mode, siteKey, ready, theme, compact])
 
-  return mode === 'v2' ? <Box ref={container} /> : null
+  if (mode !== 'v2') return null
+  return (
+    <Box mih={!ready && !failed ? (compact ? 144 : 78) : undefined}>
+      {!ready && !failed && <Skeleton height={compact ? 144 : 78} radius="md" role="status" aria-busy="true" />}
+      <Box ref={container} />
+    </Box>
+  )
 }
 
 export interface UseBotCheckOptions {
@@ -506,6 +543,7 @@ export function useBotCheck(
 
   const [token, setToken] = useState('')
   const [failure, setFailure] = useState<'widget' | 'script' | null>(null)
+  const [scriptAttempt, setScriptAttempt] = useState(0)
   const tokenRef = useRef('')
   const resetWidgetRef = useRef<(() => void) | null>(null)
   const executeRef = useRef<(() => Promise<string>) | null>(null)
@@ -537,6 +575,13 @@ export function useBotCheck(
     resetWidgetRef.current?.()
   }, [])
 
+  const retryScript = useCallback(() => {
+    tokenRef.current = ''
+    setToken('')
+    setFailure(null)
+    setScriptAttempt(current => current + 1)
+  }, [])
+
   useEffect(() => {
     tokenRef.current = ''
     setToken('')
@@ -563,11 +608,14 @@ export function useBotCheck(
     ? config.provider === 'turnstile'
       ? (
         <TurnstileWidget
+          key={scriptAttempt}
           siteKey={siteKey}
           scene={scene}
           locale={locale}
           theme={theme}
           compact={compact}
+          attempt={scriptAttempt}
+          failed={failure !== null}
           onToken={handleToken}
           onFailure={handleFailure}
           registerReset={registerReset}
@@ -576,10 +624,13 @@ export function useBotCheck(
       : config.provider === 'hcaptcha'
         ? (
           <HCaptchaWidget
+            key={scriptAttempt}
             siteKey={siteKey}
             locale={locale}
             theme={theme}
             compact={compact}
+            attempt={scriptAttempt}
+            failed={failure !== null}
             onToken={handleToken}
             onFailure={handleFailure}
             registerReset={registerReset}
@@ -587,12 +638,15 @@ export function useBotCheck(
         )
         : (
           <RecaptchaWidget
+            key={scriptAttempt}
             siteKey={siteKey}
             mode={config.mode}
             scene={scene}
             locale={locale}
             theme={theme}
             compact={compact}
+            attempt={scriptAttempt}
+            failed={failure !== null}
             onToken={handleToken}
             onFailure={handleFailure}
             registerReset={registerReset}
@@ -610,7 +664,7 @@ export function useBotCheck(
         </Alert>
       )}
       {siteKey && failure && (
-        <Button type="button" variant="default" onClick={failure === 'widget' ? reset : () => location.reload()}>
+        <Button type="button" variant="default" onClick={failure === 'widget' ? reset : retryScript}>
           {failure === 'widget' ? labels.retry : labels.reload}
         </Button>
       )}

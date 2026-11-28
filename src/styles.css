@@ -6,18 +6,22 @@ html {
 html:root,
 html:root[data-mantine-color-scheme='light'] {
   --mantine-color-dimmed: #555e67;
-  --mantine-color-teal-light-color: #065f46;
-  --mantine-color-orange-light-color: #9a3412;
+  --misebako-hero-from: var(--mantine-color-blue-8);
+  --misebako-hero-to: var(--mantine-color-cyan-8);
+  --misebako-focus-border: var(--mantine-primary-color-filled);
+  --misebako-error-border: var(--mantine-color-error);
 }
 
 html:root[data-mantine-color-scheme='dark'] {
   --mantine-color-dimmed: #a6adb5;
+  --misebako-hero-from: var(--mantine-color-blue-4);
+  --misebako-hero-to: var(--mantine-color-cyan-4);
+  --misebako-focus-border: var(--mantine-primary-color-4);
+  --misebako-error-border: var(--mantine-color-red-4);
 }
 
-@media (prefers-color-scheme: dark) {
-  html:root:not([data-mantine-color-scheme='light']) {
-    --mantine-color-dimmed: #a6adb5;
-  }
+html:root[data-mantine-color-scheme='dark'] .mantine-focus-auto:focus-visible {
+  outline-color: var(--mantine-primary-color-4);
 }
 
 @media (max-width: 48em) {
@@ -30,7 +34,11 @@ html:root[data-mantine-color-scheme='dark'] {
 }
 
 body {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
@@ -45,6 +53,21 @@ p {
   text-wrap: pretty;
 }
 
+.mantine-Typography-root p {
+  text-wrap: auto;
+}
+
+.misebako-rich-text {
+  max-width: 70ch;
+}
+
+.misebako-rich-text a {
+  text-decoration: underline;
+  text-underline-position: from-font;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 0.14em;
+}
+
 .misebako-media {
   outline: 1px solid oklch(0 0 0 / 0.1);
   outline-offset: -1px;
@@ -52,12 +75,6 @@ p {
 
 html:root[data-mantine-color-scheme='dark'] .misebako-media {
   outline-color: oklch(1 0 0 / 0.1);
-}
-
-@media (prefers-color-scheme: dark) {
-  html:root:not([data-mantine-color-scheme='light']) .misebako-media {
-    outline-color: oklch(1 0 0 / 0.1);
-  }
 }
 
 .misebako-hero-wrapper {
@@ -76,6 +93,17 @@ html:root[data-mantine-color-scheme='dark'] .misebako-media {
   letter-spacing: -0.025em;
 }
 
+.misebako-hero-highlight {
+  background-image: linear-gradient(
+    120deg,
+    var(--misebako-hero-from) 0%,
+    var(--misebako-hero-to) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .misebako-hero-panel {
   background: color-mix(in srgb, var(--mantine-color-body) 86%, transparent);
   backdrop-filter: blur(8px);
@@ -83,12 +111,36 @@ html:root[data-mantine-color-scheme='dark'] .misebako-media {
 
 .catalog-card:hover,
 .catalog-card:focus-visible {
-  border-color: var(--mantine-primary-color-filled);
+  border-color: var(--misebako-focus-border);
 }
 
-.theme-switching,
-.theme-switching *,
-.theme-switching *::before,
-.theme-switching *::after {
-  transition: none !important;
+.skip-link {
+  position: absolute;
+  inset-block-start: var(--mantine-spacing-xs);
+  inset-inline-start: var(--mantine-spacing-md);
+  z-index: 10;
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+.skip-link:focus {
+  position: fixed;
+  z-index: 400;
+}
+
+.store-nav-links {
+  justify-content: flex-start;
+}
+
+@media (min-width: 48em) {
+  .store-nav-links {
+    justify-content: flex-end;
+  }
+}
+
+.promo-verified:focus-visible {
+  border-color: var(--mantine-color-green-text);
 }

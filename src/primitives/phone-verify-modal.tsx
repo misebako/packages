@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert, Badge, Button, Group, Loader, Modal, Select, Stack, Text, TextInput } from '@mantine/core'
 import { callingCodeLabel } from '@misebako/sdk/calling-codes'
 import type {
@@ -36,6 +36,9 @@ export interface PhoneVerifyModalLabels {
   verifyOldContinue: string
   verifyAndRebind: string
   codeSentHint: (mask: string) => string
+  retry?: string
+  loading?: string
+  close?: string
   botCheck: UseBotCheckOptions['labels']
 }
 
@@ -62,6 +65,20 @@ function extractErrorCode(cause: unknown): string {
   return 'network'
 }
 
+const PHONE_FIELD_ERROR_CODES = new Set([
+  'invalid_phone',
+  'phone_same_as_current',
+  'phone_already_in_use',
+  'sms_region_unsupported',
+])
+
+const CODE_FIELD_ERROR_CODES = new Set([
+  'phone_code_invalid',
+  'phone_challenge_expired',
+  'phone_challenge_locked',
+  'phone_challenge_invalid',
+])
+
 /** Shared SMS phone binding and two-step rebinding modal used across Misebako and Noren. */
 export function PhoneVerifyModal({
   opened,
@@ -78,6 +95,7 @@ export function PhoneVerifyModal({
 }: SharedPhoneVerifyModalProps) {
   const [config, setConfig] = useState<ResellerPhoneConfigResponse | null>(null)
   const [loadingConfig, setLoadingConfig] = useState(false)
+  const [configError, setConfigError] = useState('')
   const [step, setStep] = useState<'bind' | 'rebind_old' | 'rebind_new'>(mode === 'rebind' ? 'rebind_old' : 'bind')
   const [callingCode, setCallingCode] = useState('86')
   const [phoneNumber, setPhoneNumber] = useState('')
@@ -91,6 +109,7 @@ export function PhoneVerifyModal({
 
   const loadConfigRef = useRef(onLoadConfig)
   loadConfigRef.current = onLoadConfig
+  const configRequestRef = useRef(0)
 
   const needBotCheck = Boolean(opened && config?.enabled && config.botCheckRequired)
   const check = useBotCheck(botCheck, needBotCheck ? 'sms' : null, {
@@ -98,8 +117,34 @@ export function PhoneVerifyModal({
     labels: labels.botCheck,
   })
 
+  const loadConfig = useCallback(() => {
+    const requestId = ++configRequestRef.current
+    setConfigError('')
+    setLoadingConfig(true)
+    void loadConfigRef.current()
+      .then(res => {
+        if (configRequestRef.current !== requestId) return
+        setConfig(res)
+        setCallingCode(res.defaultCallingCode || '86')
+        if (mode === 'bind' && res.phone.verified) {
+          setStep('rebind_old')
+        }
+      })
+      .catch(cause => {
+        if (configRequestRef.current !== requestId) return
+        setConfig(null)
+        setConfigError(extractErrorCode(cause))
+      })
+      .finally(() => {
+        if (configRequestRef.current === requestId) setLoadingConfig(false)
+      })
+  }, [mode])
+
   useEffect(() => {
-    if (!opened) return
+    if (!opened) {
+      configRequestRef.current += 1
+      return
+    }
     setStep(mode === 'rebind' ? 'rebind_old' : 'bind')
     setChallenge(null)
     setCode('')
@@ -108,25 +153,11 @@ export function PhoneVerifyModal({
     setCooldown(0)
     setError('')
     setNotice('')
-    setLoadingConfig(true)
-    let active = true
-    void loadConfigRef.current()
-      .then(res => {
-        if (!active) return
-        setConfig(res)
-        setCallingCode(res.defaultCallingCode || '86')
-        if (mode === 'bind' && res.phone.verified) {
-          setStep('rebind_old')
-        }
-      })
-      .catch(cause => {
-        if (active) setError(extractErrorCode(cause))
-      })
-      .finally(() => {
-        if (active) setLoadingConfig(false)
-      })
-    return () => { active = false }
-  }, [opened, mode])
+    loadConfig()
+    return () => {
+      configRequestRef.current += 1
+    }
+  }, [opened, mode, loadConfig])
 
   useEffect(() => {
     if (cooldown <= 0) return
@@ -162,8 +193,19 @@ export function PhoneVerifyModal({
     }
   }
 
+  const callingCodeOptions = (config?.supportedCallingCodes ?? ['86']).map(cc => ({
+    value: cc,
+    label: callingCodeLabel(cc, locale),
+  }))
+
+  const title = mode === 'rebind' || step !== 'bind' ? labels.modalRebindTitle : labels.modalBindTitle
+  const codeLength = challenge?.codeLength ?? config?.codeLength ?? 6
+  const phoneFieldError = step !== 'rebind_old' && error && PHONE_FIELD_ERROR_CODES.has(error) ? formatError(error) : ''
+  const codeFieldError = Boolean(challenge) && error && CODE_FIELD_ERROR_CODES.has(error) ? formatError(error) : ''
+  const bannerError = error && !phoneFieldError && !codeFieldError ? formatError(error) : ''
+
   async function handleVerify() {
-    if (busy || !challenge || code.trim().length < 4) return
+    if (busy || !challenge || code.trim().length < codeLength) return
     setBusy(true)
     setError('')
     setNotice('')
@@ -190,22 +232,18 @@ export function PhoneVerifyModal({
     }
   }
 
-  const callingCodeOptions = (config?.supportedCallingCodes ?? ['86']).map(cc => ({
-    value: cc,
-    label: callingCodeLabel(cc, locale),
-  }))
-
-  const title = mode === 'rebind' || step !== 'bind' ? labels.modalRebindTitle : labels.modalBindTitle
-  const codeLength = challenge?.codeLength ?? config?.codeLength ?? 6
-
   return (
     <Modal
       opened={opened}
-      onClose={onClose}
+      onClose={() => { if (!busy) onClose() }}
+      closeButtonProps={{
+        disabled: busy,
+        'aria-label': labels.close ?? 'Close dialog',
+      }}
       title={
-        <Group gap="xs">
+        <Group component="span" gap="xs">
           <Smartphone size={18} aria-hidden />
-          <Text fw={600}>{title}</Text>
+          <span>{title}</span>
         </Group>
       }
       centered
@@ -213,18 +251,27 @@ export function PhoneVerifyModal({
     >
       <Stack gap="md">
         {loadingConfig ? (
-          <Group justify="center" py="lg">
+          <Group justify="center" py="lg" role="status" aria-live="polite" aria-label={labels.loading ?? title}>
             <Loader size="sm" />
           </Group>
+        ) : configError ? (
+          <Stack gap="sm">
+            <Alert color="red" role="alert">{formatError(configError)}</Alert>
+            <Group>
+              <Button variant="default" onClick={loadConfig}>
+                {labels.retry ?? labels.botCheck.retry}
+              </Button>
+            </Group>
+          </Stack>
         ) : !config?.enabled ? (
-          <Alert color="yellow">{labels.unavailableNotice}</Alert>
+          <Alert color="orange">{labels.unavailableNotice}</Alert>
         ) : (
           <>
             {step === 'rebind_old' && (
               <Alert color="blue" variant="light" title={labels.rebindStep1Title}>
                 <Stack gap={4}>
                   <Text size="sm">{labels.rebindStep1Desc(config.phone.mask ?? '')}</Text>
-                  <Text size="xs" c="dimmed">{labels.oldPhoneLostHint}</Text>
+                  <Text size="xs">{labels.oldPhoneLostHint}</Text>
                 </Stack>
               </Alert>
             )}
@@ -234,7 +281,7 @@ export function PhoneVerifyModal({
               </Alert>
             )}
 
-            {error && <Alert color="red" role="alert">{formatError(error)}</Alert>}
+            {bannerError && <Alert color="red" role="alert">{bannerError}</Alert>}
             {notice && <Alert color="teal" variant="light" role="status">{notice}</Alert>}
 
             {step !== 'rebind_old' && (
@@ -244,7 +291,12 @@ export function PhoneVerifyModal({
                     label={labels.callingCodeLabel}
                     data={callingCodeOptions}
                     value={callingCode}
-                    onChange={val => { if (val) setCallingCode(val) }}
+                    onChange={val => {
+                      if (val) {
+                        setCallingCode(val)
+                        if (PHONE_FIELD_ERROR_CODES.has(error)) setError('')
+                      }
+                    }}
                     searchable
                     allowDeselect={false}
                     disabled={busy}
@@ -259,7 +311,11 @@ export function PhoneVerifyModal({
                   label={labels.phoneNumberLabel}
                   placeholder={labels.phoneNumberPlaceholder}
                   value={phoneNumber}
-                  onChange={e => setPhoneNumber(e.currentTarget.value)}
+                  error={phoneFieldError || undefined}
+                  onChange={e => {
+                    setPhoneNumber(e.currentTarget.value)
+                    if (PHONE_FIELD_ERROR_CODES.has(error)) setError('')
+                  }}
                   inputMode="tel"
                   autoComplete="tel-national"
                   disabled={busy}
@@ -288,17 +344,21 @@ export function PhoneVerifyModal({
 
             {challenge && (
               <Stack gap="sm">
-                <Text size="sm" fw={500}>{labels.codeLabel}</Text>
                 <OtpCodeInput
+                  label={labels.codeLabel}
                   length={codeLength}
                   value={code}
-                  onChange={setCode}
+                  error={codeFieldError || undefined}
+                  onChange={next => {
+                    setCode(next)
+                    if (CODE_FIELD_ERROR_CODES.has(error)) setError('')
+                  }}
                   disabled={busy}
+                  autoFocus
                 />
                 <Button
-                  color="teal"
                   loading={busy}
-                  disabled={busy || code.trim().length < 4}
+                  disabled={busy || code.trim().length < codeLength}
                   onClick={() => void handleVerify()}
                 >
                   {step === 'rebind_old'

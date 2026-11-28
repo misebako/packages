@@ -41,7 +41,7 @@ describe('@misebako/ui', () => {
 
   it('computes consistent order colors and awaiting-input state', () => {
     expect(orderStateColor('DELIVERED')).toBe('teal')
-    expect(orderStateColor('REFUNDED')).toBe('red')
+    expect(orderStateColor('REFUNDED')).toBe('gray')
     expect(orderStateColor('RELEASED')).toBe('gray')
     expect(orderStateColor('WAITING')).toBe('orange')
     expect(isAwaitingInput({ status: 'WAITING', needsInput: { fieldKey: 'otp', hint: 'Code', reason: null } })).toBe(true)
@@ -88,9 +88,13 @@ describe('@misebako/ui', () => {
     expect(styles).toContain('--mantine-color-dimmed: #555e67;')
     expect(styles).toContain('font-size: max(16px, 1em);')
     expect(styles).toContain('outline: 1px solid oklch(0 0 0 / 0.1);')
+    expect(styles).toContain('overflow-wrap: break-word;')
     expect(styles).toContain('.misebako-hero-wrapper')
-    expect(styles).toContain('.theme-switching')
+    expect(styles).toContain('.misebako-hero-highlight')
+    expect(styles).toContain('.misebako-rich-text')
     expect(styles).toContain('.catalog-card:hover')
+    expect(styles).not.toContain('.theme-switching')
+    expect(styles).not.toContain('light-dark(')
 
     const codeListEl = DeliveryCodeList({
       items: ['CODE-1', 'CODE-2'],
