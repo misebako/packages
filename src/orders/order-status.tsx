@@ -1,7 +1,7 @@
 'use client'
 
 import { type FormEvent } from 'react'
-import { Alert, Button, Group, PasswordInput, Stack, Text } from '@mantine/core'
+import { Alert, Button, Group, Stack, Text, Textarea } from '@mantine/core'
 import type { ResellerOrderNeedsInput } from '@misebako/sdk/schemas'
 
 /** Map order states to consistent Mantine badge colors across Misebako and Noren. */
@@ -53,7 +53,7 @@ export function NeedsInputForm({
           <Text size="sm" style={{ overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>
             {needsInput.hint}
           </Text>
-          <PasswordInput
+          <Textarea
             label={labels.label}
             description={labels.note}
             error={needsInput.reason || undefined}
@@ -61,9 +61,12 @@ export function NeedsInputForm({
             maxLength={32768}
             autoComplete="off"
             spellCheck={false}
+            autosize
+            minRows={3}
+            maxRows={8}
+            styles={{ input: { fontFamily: 'var(--mantine-font-family-monospace)' } }}
             value={value}
             disabled={busy}
-            visibilityToggleButtonProps={{ 'aria-label': labels.toggleSecret ?? 'Show or hide value' }}
             onChange={event => onChange(event.currentTarget.value)}
           />
           <Group>

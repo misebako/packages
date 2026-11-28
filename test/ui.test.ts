@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { Textarea } from '@mantine/core'
 import { describe, expect, it } from 'vitest'
 import { createMisebakoTheme, misebakoColors, misebakoTheme, norenTheme } from '../src/theme/index.js'
 import { isSafeHref, RichContent } from '../src/primitives/rich-text.js'
-import { isAwaitingInput, orderStateColor } from '../src/orders/order-status.js'
+import { QuoteFormFields } from '../src/checkout/quote-fields.js'
+import { isAwaitingInput, NeedsInputForm, orderStateColor } from '../src/orders/order-status.js'
 import { DeliveryCodeList } from '../src/orders/delivery-codes.js'
 import { HomeHero } from '../src/storefront/home-hero.js'
 
@@ -108,5 +110,48 @@ describe('@misebako/ui', () => {
     const renderCopyAll = codeListEl.props.children[0].props.children[0].props.children
     expect(JSON.stringify(renderCopyAll({ copied: false, copy: () => undefined }))).toContain('Copy All')
     expect(JSON.stringify(renderCopyAll({ copied: true, copy: () => undefined }))).toContain('Copied All')
+  })
+
+  it('renders credential quote and needs-input fields as multiline Textarea without PasswordInput truncation', () => {
+    const multilineSession = '{\n  "accessToken": "tok-123",\n  "user": { "email": "a@example.com" }\n}'
+    const quoteEl = QuoteFormFields({
+      fields: [{ key: 'session', label: 'ChatGPT Session', type: 'credential' }],
+      values: { session: multilineSession },
+      onChange: () => undefined,
+    })
+    const stackChildren = quoteEl?.props?.children as Array<{ props: Record<string, unknown>; type: unknown }>
+    expect(stackChildren).toHaveLength(1)
+    expect(stackChildren[0].type).toBe(Textarea)
+    expect(stackChildren[0].props).toMatchObject({
+      label: 'ChatGPT Session',
+      autosize: true,
+      minRows: 3,
+      maxRows: 8,
+      maxLength: 32768,
+      value: multilineSession,
+    })
+
+    const needsInputEl = NeedsInputForm({
+      needsInput: { fieldKey: 'session', hint: 'Paste fresh session JSON', reason: null },
+      value: multilineSession,
+      onChange: () => undefined,
+      onSubmit: () => undefined,
+      labels: {
+        title: 'Action Needed',
+        label: 'Updated Details',
+        note: 'Paste complete JSON',
+        submit: 'Submit',
+      },
+    })
+    const stackKids = needsInputEl.props.children.props.children.props.children as Array<{ type: unknown; props: Record<string, unknown> }>
+    expect(stackKids[1].type).toBe(Textarea)
+    expect(stackKids[1].props).toMatchObject({
+      label: 'Updated Details',
+      autosize: true,
+      minRows: 3,
+      maxRows: 8,
+      maxLength: 32768,
+      value: multilineSession,
+    })
   })
 })

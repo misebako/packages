@@ -1,6 +1,6 @@
 'use client'
 
-import { NativeSelect, NumberInput, PasswordInput, Stack, TextInput } from '@mantine/core'
+import { NativeSelect, NumberInput, Stack, Textarea, TextInput } from '@mantine/core'
 import { isIntegerStepValid, resolvedQuoteFieldType } from '@misebako/sdk/quote-form'
 import type { ResellerQuoteField } from '@misebako/sdk/schemas'
 
@@ -99,16 +99,19 @@ export function QuoteFormFields({
 
         if (kind === 'credential') {
           return (
-            <PasswordInput
+            <Textarea
               key={field.key}
               required
               label={field.label}
               maxLength={32768}
               autoComplete="off"
               spellCheck={false}
+              autosize
+              minRows={3}
+              maxRows={8}
+              styles={{ input: { fontFamily: 'var(--mantine-font-family-monospace)' } }}
               disabled={disabled}
               value={value}
-              visibilityToggleButtonProps={{ 'aria-label': labels?.toggleSecret ?? 'Show or hide value' }}
               onChange={event => onChange(field.key, event.currentTarget.value)}
             />
           )
