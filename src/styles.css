@@ -299,9 +299,13 @@ html:root[data-mantine-color-scheme='dark'] .misebako-media {
   color: var(--mantine-color-dimmed);
 }
 
+/* The rule's size comes from `width`, not `flex-basis`: an empty box with only a
+   basis counts as 0 in the list's intrinsic width, so laying it out at 1.5rem
+   would take that space from the labels and truncate them with room to spare. */
 .misebako-checkout-steps > li + li::before {
   content: '';
-  flex: 0 1 1.5rem;
+  flex: 0 1 auto;
+  width: 1.5rem;
   min-width: 0.5rem;
   height: 1px;
   background-color: var(--mantine-color-default-border);
