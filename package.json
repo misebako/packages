@@ -107,7 +107,7 @@
     "prepublishOnly": "pnpm run build && pnpm run test"
   },
   "dependencies": {
-    "@misebako/sdk": "^0.2.1"
+    "@misebako/sdk": "^0.2.2"
   },
   "peerDependencies": {
     "@mantine/core": "^9.0.0",
