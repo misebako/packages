@@ -50,6 +50,7 @@ export {
   type StatusTone,
 } from './primitives/status-badge.js'
 export { DeliveryCodeList, type DeliveryCodeListProps } from './orders/delivery-codes.js'
+export { CheckoutLink, PendingCheckoutTable, type PendingCheckoutRow } from './orders/pending-checkout-table.js'
 export {
   isAwaitingInput,
   NeedsInputForm,
