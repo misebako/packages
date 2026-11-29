@@ -20,6 +20,7 @@ export {
 } from './primitives/bot-check.js'
 export { AppearanceMenu, type AppearanceMenuProps } from './primitives/appearance-menu.js'
 export { AppearanceProvider, type AppearanceProviderProps } from './primitives/appearance-provider.js'
+export { NavigationProgress, startNavigationProgress, type NavigationProgressProps } from './primitives/navigation-progress.js'
 export {
   RegionMark,
   RegionMenu,

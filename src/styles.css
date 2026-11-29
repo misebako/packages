@@ -10,6 +10,7 @@ html:root[data-mantine-color-scheme='light'] {
   --misebako-hero-to: var(--mantine-color-cyan-8);
   --misebako-focus-border: var(--mantine-primary-color-filled);
   --misebako-error-border: var(--mantine-color-error);
+  --misebako-navigation-progress-color: var(--mantine-primary-color-8);
 }
 
 html:root[data-mantine-color-scheme='dark'] {
@@ -18,6 +19,46 @@ html:root[data-mantine-color-scheme='dark'] {
   --misebako-hero-to: var(--mantine-color-cyan-4);
   --misebako-focus-border: var(--mantine-primary-color-4);
   --misebako-error-border: var(--mantine-color-red-4);
+  --misebako-navigation-progress-color: var(--mantine-primary-color-4);
+}
+
+.navigation-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--mantine-z-index-max);
+  height: 3px;
+  background-color: var(--misebako-navigation-progress-color);
+  box-shadow: 0 1px 0 var(--mantine-color-body);
+  pointer-events: none;
+  transform-origin: left center;
+  visibility: hidden;
+  opacity: 0;
+  transition: transform 120ms ease-out, opacity 120ms ease-out, visibility 0s linear 120ms;
+}
+
+.navigation-progress[data-pending] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 100ms ease-out;
+  animation: navigation-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) both;
+}
+
+@keyframes navigation-progress {
+  from { transform: scaleX(0.12); }
+  to { transform: scaleX(0.92); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navigation-progress { transition: none; }
+  .navigation-progress[data-pending] {
+    transform: scaleX(0.35);
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .navigation-progress { background-color: Highlight; forced-color-adjust: none; }
 }
 
 html:root[data-mantine-color-scheme='dark'] .mantine-focus-auto:focus-visible {
