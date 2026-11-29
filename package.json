@@ -90,6 +90,14 @@
     "./order-status": {
       "types": "./dist/orders/order-status.d.ts",
       "import": "./dist/orders/order-status.js"
+    },
+    "./status-badge": {
+      "types": "./dist/primitives/status-badge.d.ts",
+      "import": "./dist/primitives/status-badge.js"
+    },
+    "./checkout-steps": {
+      "types": "./dist/checkout/checkout-steps.d.ts",
+      "import": "./dist/checkout/checkout-steps.js"
     }
   },
   "scripts": {

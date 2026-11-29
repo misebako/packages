@@ -8,6 +8,8 @@ import { QuoteFormFields } from '../src/checkout/quote-fields.js'
 import { isAwaitingInput, NeedsInputForm, orderStateColor } from '../src/orders/order-status.js'
 import { DeliveryCodeList } from '../src/orders/delivery-codes.js'
 import { HomeHero } from '../src/storefront/home-hero.js'
+import { CheckoutSteps } from '../src/checkout/checkout-steps.js'
+import { orderStateTone, StatusBadge, statusToneColor } from '../src/primitives/status-badge.js'
 
 describe('@misebako/ui', () => {
   it('provides accessible theme presets for both Misebako and Noren', () => {
@@ -45,10 +47,25 @@ describe('@misebako/ui', () => {
     expect(orderStateColor('DELIVERED')).toBe('teal')
     expect(orderStateColor('REFUNDED')).toBe('gray')
     expect(orderStateColor('RELEASED')).toBe('gray')
-    expect(orderStateColor('WAITING')).toBe('orange')
+    expect(orderStateColor('WAITING')).toBe('blue')
+    expect(orderStateColor('PENDING')).toBe('blue')
     expect(isAwaitingInput({ status: 'WAITING', needsInput: { fieldKey: 'otp', hint: 'Code', reason: null } })).toBe(true)
     expect(isAwaitingInput({ status: 'DELIVERED', needsInput: { fieldKey: 'otp', hint: 'Code', reason: null } })).toBe(false)
     expect(isAwaitingInput({ status: 'WAITING', needsInput: null })).toBe(false)
+  })
+
+  it('maps every status tone to one color and marks the current checkout step', () => {
+    expect(new Set(Object.values(statusToneColor)).size).toBe(Object.keys(statusToneColor).length)
+    expect(orderStateTone('DELIVERED')).toBe('success')
+    expect(orderStateTone('RELEASED')).toBe('neutral')
+    const badge = StatusBadge({ tone: 'warning', children: 'Refund Pending' })
+    expect(badge.props.color).toBe('orange')
+    expect(badge.props['data-tone']).toBe('warning')
+    const steps = CheckoutSteps({ steps: ['Details', 'Payment', 'Done'], active: 1, labels: { progress: 'Checkout progress', completed: 'completed' } })
+    const items = steps.props.children as Array<{ props: { 'data-state': string; 'aria-current'?: string } }>
+    expect(items.map(item => item.props['data-state'])).toEqual(['complete', 'current', 'upcoming'])
+    expect(items[1].props['aria-current']).toBe('step')
+    expect(items[0].props['aria-current']).toBeUndefined()
   })
 
   it('preserves leading use client directive and emits accessible base and hero styles in dist', () => {

@@ -4,18 +4,11 @@ import { type FormEvent } from 'react'
 import { Alert, Button, Group, Stack, Text, Textarea } from '@mantine/core'
 import { credentialDefaultMaxChars } from '@misebako/sdk/quote-form'
 import type { ResellerOrderNeedsInput } from '@misebako/sdk/schemas'
+import { orderStateTone, statusToneColor } from '../primitives/status-badge.js'
 
 /** Map order states to consistent Mantine badge colors across Misebako and Noren. */
 export function orderStateColor(status: string): string {
-  switch (status) {
-    case 'DELIVERED':
-      return 'teal'
-    case 'REFUNDED':
-    case 'RELEASED':
-      return 'gray'
-    default:
-      return 'orange'
-  }
+  return statusToneColor[orderStateTone(status)]
 }
 
 /** Check whether an active in-progress order is waiting on buyer credential input. */

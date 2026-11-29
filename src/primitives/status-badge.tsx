@@ -1,0 +1,61 @@
+import type { ReactNode } from 'react'
+import { Badge, type BadgeProps } from '@mantine/core'
+
+/**
+ * Semantic meaning of a status. Each tone maps to exactly one color so a color
+ * means the same thing on every screen:
+ * - `success`: finished well (delivered, credited, active)
+ * - `progress`: moving forward, nothing to do yet (pending, awaiting payment)
+ * - `warning`: needs attention or a decision (refund requested, needs input)
+ * - `danger`: failed or blocked (declined, unknown, expired with loss)
+ * - `neutral`: closed or inactive (released, archived, disabled)
+ * - `info`: descriptive tag with no state meaning (source, channel)
+ */
+export type StatusTone = 'success' | 'progress' | 'warning' | 'danger' | 'neutral' | 'info'
+
+/** The Mantine color for each tone. Shared so tables, badges and dots agree. */
+export const statusToneColor: Record<StatusTone, string> = {
+  success: 'teal',
+  progress: 'blue',
+  warning: 'orange',
+  danger: 'red',
+  neutral: 'gray',
+  info: 'violet',
+}
+
+export interface StatusBadgeProps extends Omit<BadgeProps, 'color' | 'variant' | 'leftSection'> {
+  tone: StatusTone
+  children: ReactNode
+  /** Leading dot. On by default so state is never carried by color alone. */
+  withDot?: boolean
+}
+
+/** Status pill with a fixed tone-to-color mapping and a shape cue (dot) for non-color readers. */
+export function StatusBadge({ tone, children, withDot = true, size = 'sm', ...rest }: StatusBadgeProps) {
+  return (
+    <Badge
+      {...rest}
+      size={size}
+      variant="light"
+      color={statusToneColor[tone]}
+      data-tone={tone}
+      className={['misebako-status-badge', rest.className].filter(Boolean).join(' ')}
+      leftSection={withDot ? <span className="misebako-status-dot" aria-hidden="true" /> : undefined}
+    >
+      {children}
+    </Badge>
+  )
+}
+
+/** Map an order lifecycle state to a tone. */
+export function orderStateTone(status: string): StatusTone {
+  switch (status) {
+    case 'DELIVERED':
+      return 'success'
+    case 'REFUNDED':
+    case 'RELEASED':
+      return 'neutral'
+    default:
+      return 'progress'
+  }
+}
