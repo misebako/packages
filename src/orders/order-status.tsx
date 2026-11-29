@@ -56,7 +56,7 @@ export function NeedsInputForm({
           </Text>
           <Textarea
             label={labels.label}
-            description={`${labels.note} · ${value.length.toLocaleString()} / ${credentialDefaultMaxChars.toLocaleString()}`}
+            description={labels.note}
             error={needsInput.reason || undefined}
             required
             maxLength={credentialDefaultMaxChars}

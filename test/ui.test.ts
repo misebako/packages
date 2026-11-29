@@ -152,6 +152,7 @@ describe('@misebako/ui', () => {
     expect(stackKids[1].type).toBe(Textarea)
     expect(stackKids[1].props).toMatchObject({
       label: 'Updated Details',
+      description: 'Paste complete JSON',
       autosize: true,
       minRows: 3,
       maxRows: 8,
@@ -181,6 +182,7 @@ describe('@misebako/ui', () => {
     })
     const singleField = (singleLine?.props?.children as Array<{ type: unknown; props: Record<string, unknown> }>)[0]!
     expect(singleField.type).toBe(PasswordInput)
+    expect(singleField.props.description).toBeUndefined()
     expect(singleField.props).toMatchObject({
       maxLength: 2048,
       value: 'abc123',
@@ -194,6 +196,7 @@ describe('@misebako/ui', () => {
     })
     const multilineField = (multiline?.props?.children as Array<{ type: unknown; props: Record<string, unknown> }>)[0]!
     expect(multilineField.type).toBe(Textarea)
+    expect(multilineField.props.description).toBeUndefined()
     expect(multilineField.props).toMatchObject({ maxLength: 65536 })
   })
 })

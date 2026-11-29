@@ -99,7 +99,6 @@ export function QuoteFormFields({
 
         if (kind === 'credential') {
           const maxLength = field.maxLength ?? credentialDefaultMaxChars
-          const lengthLabel = `${value.length.toLocaleString(locale)} / ${maxLength.toLocaleString(locale)}`
           if (field.control === 'text') {
             return (
               <PasswordInput
@@ -107,7 +106,6 @@ export function QuoteFormFields({
                 required
                 label={field.label}
                 maxLength={maxLength}
-                description={lengthLabel}
                 autoComplete="off"
                 spellCheck={false}
                 disabled={disabled}
@@ -123,7 +121,6 @@ export function QuoteFormFields({
               required
               label={field.label}
               maxLength={maxLength}
-              description={lengthLabel}
               autoComplete="off"
               spellCheck={false}
               autosize
