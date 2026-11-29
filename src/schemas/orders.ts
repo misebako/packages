@@ -62,3 +62,20 @@ export const resellerOrderMutationResponseSchema = z.object({
   order: resellerOrderSummarySchema,
 })
 export type ResellerOrderMutationResponse = z.infer<typeof resellerOrderMutationResponseSchema>
+
+const minorAmount = z.string().regex(/^\d+$/)
+export const resellerOriginalRefundInputSchema = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('request'), amountMinor: z.string().regex(/^[1-9]\d{0,18}$/).optional(), previousCase: z.uuid().optional() }),
+  z.strictObject({ action: z.literal('withdraw'), caseId: z.uuid() }),
+])
+export type ResellerOriginalRefundInput = z.infer<typeof resellerOriginalRefundInputSchema>
+
+export const resellerOriginalRefundResponseSchema = z.object({
+  details: z.object({
+    state: z.enum(['AVAILABLE', 'PENDING', 'APPROVED', 'PROCESSING', 'SUCCEEDED', 'FAILED', 'REJECTED', 'WITHDRAWN']),
+    caseId: z.uuid().optional(), closesOrder: z.boolean().optional(), currency: z.string().length(3), wireCurrency: z.string().length(3),
+    available: minorAmount, principal: minorAmount, gross: minorAmount, paid: minorAmount, minimum: minorAmount.optional(),
+    amount: minorAmount.optional(), wireAmount: minorAmount.optional(),
+  }).nullable(),
+})
+export type ResellerOriginalRefundResponse = z.infer<typeof resellerOriginalRefundResponseSchema>

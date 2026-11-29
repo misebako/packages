@@ -38,6 +38,10 @@ const minor = exactMinor('19.99', 'USD')
 console.log(formatPrice(minor, 'USD', 'en-US')) // "$19.99"
 ```
 
+## Reviewed Original Refunds
+
+For reviewed refunds to the original payment method, `getBuyerOriginalRefund(orderId, buyerToken)` returns the available store-currency amount and the payment currency, or `details: null` if no refund is available. `updateBuyerOriginalRefund` accepts `{ action: 'request', amountMinor }` or `{ action: 'withdraw', caseId }`. To request another refund after a case closes, send its `caseId` as `previousCase`. A request reserves funds for review; it does not submit a payout.
+
 ## Subpath Exports
 
 Import directly from subpath entry points for minimal bundle size, or from `@misebako/sdk` for all exports:

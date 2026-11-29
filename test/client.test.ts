@@ -3,6 +3,25 @@ import { callingCodeLabel } from '../src/core/calling-codes.js'
 import { createResellerClient, ResellerClientError } from '../src/client/index.js'
 
 describe('@misebako/sdk client', () => {
+  it('scopes original-refund requests to the buyer and distinguishes the order from the reviewed case', async () => {
+    const orderId = '11111111-1111-4111-8111-111111111111', caseId = '22222222-2222-4222-8222-222222222222'
+    const requests: unknown[] = []
+    const client = createResellerClient({ upstreamOrigin: 'https://store.example.com', apiKey: 'fixture', fetcher: async (url, init) => {
+      expect(String(url)).toBe(`https://store.example.com/api/v1/reseller-edge/orders/${orderId}/original-refund`)
+      expect(new Headers(init?.headers).get('X-Reseller-Buyer-Token')).toBe('buyer-session')
+      if (init?.method === 'GET') return Response.json({ details: null })
+      requests.push(JSON.parse(String(init?.body)))
+      return Response.json({ details: { state: 'PENDING', caseId, currency: 'USD', wireCurrency: 'CNY',
+        available: '0', principal: '1000', gross: '7000', paid: '250', amount: '100', wireAmount: '700' } })
+    } })
+    expect(await client.getBuyerOriginalRefund(orderId, 'buyer-session')).toEqual({ details: null })
+    const requested = await client.updateBuyerOriginalRefund(orderId, { action: 'request', amountMinor: '100', previousCase: orderId }, 'buyer-session')
+    expect(requested.details?.wireAmount).toBe('700')
+    await client.updateBuyerOriginalRefund(orderId, { action: 'withdraw', caseId: requested.details!.caseId! }, 'buyer-session')
+    await expect(client.updateBuyerOriginalRefund(orderId, { action: 'request', amountMinor: '0' }, 'buyer-session')).rejects.toThrow()
+    expect(requests).toEqual([{ action: 'request', amountMinor: '100', previousCase: orderId }, { action: 'withdraw', caseId }])
+  })
+
   it('handles catalog 304/503, structured errors, dynamic quotes, configured cart, and order actions', async () => {
     const calls: Array<{ url: string; method: string; headers: Headers; body?: string }> = []
     const client = createResellerClient({

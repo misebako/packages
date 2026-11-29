@@ -18,6 +18,8 @@ import {
   resellerOrderCredentialInputSchema,
   resellerOrderDetailResponseSchema,
   resellerOrderMutationResponseSchema,
+  resellerOriginalRefundInputSchema,
+  resellerOriginalRefundResponseSchema,
   resellerPhoneConfigResponseSchema,
   resellerPhoneSendInputSchema,
   resellerPhoneSendResponseSchema,
@@ -48,6 +50,8 @@ import {
   type ResellerOrderCredentialInput,
   type ResellerOrderDetailResponse,
   type ResellerOrderMutationResponse,
+  type ResellerOriginalRefundInput,
+  type ResellerOriginalRefundResponse,
   type ResellerPhoneConfigResponse,
   type ResellerPhoneSendInput,
   type ResellerPhoneSendResponse,
@@ -342,6 +346,17 @@ export function createResellerClient(options: ResellerClientOptions) {
         buyerToken,
       })
       return parseJsonOrThrow(res, resellerOrderMutationResponseSchema)
+    },
+
+    async getBuyerOriginalRefund(orderId: string, buyerToken: string): Promise<ResellerOriginalRefundResponse> {
+      const res = await requestRaw(`/orders/${encodeURIComponent(orderId)}/original-refund`, { method: 'GET', buyerToken })
+      return parseJsonOrThrow(res, resellerOriginalRefundResponseSchema)
+    },
+
+    async updateBuyerOriginalRefund(orderId: string, input: ResellerOriginalRefundInput, buyerToken: string): Promise<ResellerOriginalRefundResponse> {
+      const body = resellerOriginalRefundInputSchema.parse(input)
+      const res = await requestRaw(`/orders/${encodeURIComponent(orderId)}/original-refund`, { method: 'POST', body, buyerToken })
+      return parseJsonOrThrow(res, resellerOriginalRefundResponseSchema)
     },
   }
 }
