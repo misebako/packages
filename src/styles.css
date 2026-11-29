@@ -125,6 +125,44 @@ html:root[data-mantine-color-scheme='dark'] .misebako-media {
 .misebako-hero-inner {
   position: relative;
   z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mantine-spacing-md);
+}
+
+.misebako-hero-highlights-wide {
+  display: none;
+}
+
+.misebako-hero-disclosure {
+  width: 100%;
+}
+
+.misebako-hero-disclosure summary {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 2.75rem;
+  align-content: center;
+  padding-inline: var(--mantine-spacing-sm);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-default);
+  cursor: pointer;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+@media (min-width: 62em) {
+  .misebako-hero-inner {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: 'heading search' 'copy search';
+    column-gap: 2.5rem;
+  }
+
+  .misebako-hero-heading { grid-area: heading; align-self: end; }
+  .misebako-hero-copy { grid-area: copy; align-self: start; }
+  .misebako-hero-panel { grid-area: search; align-self: center; }
+  .misebako-hero-highlights-wide { display: block; }
+  .misebako-hero-disclosure { display: none; }
 }
 
 .misebako-hero-title {

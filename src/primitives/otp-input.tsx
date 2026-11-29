@@ -4,6 +4,7 @@ import {
   useEffect,
   useId,
   useRef,
+  useState,
   type ChangeEvent,
   type ClipboardEvent,
   type FocusEvent,
@@ -44,7 +45,11 @@ export function OtpCodeInput({
   const id = useId()
   const refs = useRef<Array<HTMLInputElement | null>>([])
   const clean = value.replace(/\D/g, '').slice(0, length)
-  const chars = Array.from({ length }, (_, index) => clean[index] ?? '')
+  const [edited, setEdited] = useState<string[] | null>(null)
+  const matchesValue = edited?.length === length && edited.join('') === clean
+  if (edited && !matchesValue) setEdited(null)
+  const chars = matchesValue ? edited : Array.from({ length }, (_, index) => clean[index] ?? '')
+  const describedBy = [description && `${id}-description`, error && `${id}-error`].filter(Boolean).join(' ') || undefined
 
   useEffect(() => {
     if (autoFocus && !disabled) {
@@ -52,14 +57,15 @@ export function OtpCodeInput({
     }
   }, [autoFocus, disabled])
 
-  function emit(next: string, focusIndex?: number) {
-    const normalized = next.replace(/\D/g, '').slice(0, length)
-    onChange(normalized)
+  function emit(next: string[], focusIndex?: number) {
+    const digits = next.join('')
+    setEdited(next)
+    onChange(digits)
     if (typeof focusIndex === 'number') {
       const clamped = Math.max(0, Math.min(length - 1, focusIndex))
       requestAnimationFrame(() => refs.current[clamped]?.focus())
     }
-    if (normalized.length === length) onComplete?.(normalized)
+    if (digits.length === length) onComplete?.(digits)
   }
 
   function handleChange(index: number, raw: string) {
@@ -67,34 +73,20 @@ export function OtpCodeInput({
     if (!digits) {
       const next = chars.slice()
       next[index] = ''
-      emit(next.join(''))
+      emit(next)
       return
     }
-    if (digits.length > 1) {
-      const next = chars.slice()
-      const start = digits.length >= length ? 0 : index
-      for (let i = 0; i < digits.length && start + i < length; i++) {
-        next[start + i] = digits[i]
-      }
-      const joined = next.join('')
-      emit(joined, Math.min(length - 1, start + digits.length))
-      return
-    }
+    const start = digits.length >= length ? 0 : index
     const next = chars.slice()
-    next[index] = digits[0]
-    emit(next.join(''), index < length - 1 ? index + 1 : index)
+    next.splice(start, Math.min(digits.length, length - start), ...digits.slice(0, length - start))
+    emit(next, start + digits.length)
   }
 
   function handlePaste(index: number, event: ClipboardEvent<HTMLInputElement>) {
     const pasted = event.clipboardData.getData('text').replace(/\D/g, '')
     if (!pasted) return
     event.preventDefault()
-    const next = chars.slice()
-    const start = pasted.length >= length ? 0 : index
-    for (let i = 0; i < pasted.length && start + i < length; i++) {
-      next[start + i] = pasted[i]
-    }
-    emit(next.join(''), Math.min(length - 1, start + pasted.length))
+    handleChange(index, pasted)
   }
 
   function handleKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
@@ -103,12 +95,12 @@ export function OtpCodeInput({
         event.preventDefault()
         const next = chars.slice()
         next[index] = ''
-        emit(next.join(''), index)
+        emit(next, index)
       } else if (index > 0) {
         event.preventDefault()
         const next = chars.slice()
         next[index - 1] = ''
-        emit(next.join(''), index - 1)
+        emit(next, index - 1)
       }
     } else if (event.key === 'ArrowLeft' && index > 0) {
       event.preventDefault()
@@ -132,6 +124,8 @@ export function OtpCodeInput({
             type="text"
             inputMode="numeric"
             autoComplete={index === 0 ? 'one-time-code' : 'off'}
+            aria-describedby={describedBy}
+            aria-invalid={error ? true : undefined}
             aria-label={
               index === 0
                 ? (label ? undefined : (digitLabel ? digitLabel(1, length) : `1/${length}`))

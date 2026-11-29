@@ -1,12 +1,11 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { Alert, Badge, Button, Group, Loader, Modal, Select, Stack, Text, TextInput } from '@mantine/core'
 import { callingCodeLabel } from '@misebako/sdk/calling-codes'
 import type {
   PublicBotCheck,
   ResellerLocale,
-  ResellerPhoneChallengePurpose,
   ResellerPhoneConfigResponse,
   ResellerPhoneSendInput,
   ResellerPhoneSendResponse,
@@ -16,6 +15,7 @@ import type {
 import { ShieldCheck, Smartphone } from 'lucide-react'
 import { BotCheckError, useBotCheck, type UseBotCheckOptions } from './bot-check.js'
 import { OtpCodeInput } from './otp-input.js'
+import { initialPhoneVerification, reducePhoneVerification } from './phone-verification-state.js'
 
 export interface PhoneVerifyModalLabels {
   modalBindTitle: string
@@ -36,6 +36,8 @@ export interface PhoneVerifyModalLabels {
   verifyOldContinue: string
   verifyAndRebind: string
   codeSentHint: (mask: string) => string
+  changeNumber?: string
+  cancel?: string
   retry?: string
   loading?: string
   close?: string
@@ -96,16 +98,11 @@ export function PhoneVerifyModal({
   const [config, setConfig] = useState<ResellerPhoneConfigResponse | null>(null)
   const [loadingConfig, setLoadingConfig] = useState(false)
   const [configError, setConfigError] = useState('')
-  const [step, setStep] = useState<'bind' | 'rebind_old' | 'rebind_new'>(mode === 'rebind' ? 'rebind_old' : 'bind')
-  const [callingCode, setCallingCode] = useState('86')
-  const [phoneNumber, setPhoneNumber] = useState('')
-  const [challenge, setChallenge] = useState<ResellerPhoneSendResponse | null>(null)
-  const [code, setCode] = useState('')
-  const [rebindTicket, setRebindTicket] = useState<string | null>(null)
-  const [cooldown, setCooldown] = useState(0)
+  const [{ step, callingCode, phoneNumber, challenge, code, rebindTicket, cooldown }, dispatch] =
+    useReducer(reducePhoneVerification, mode, initialPhoneVerification)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const pendingRequest = useRef<symbol | null>(null)
 
   const loadConfigRef = useRef(onLoadConfig)
   loadConfigRef.current = onLoadConfig
@@ -125,10 +122,7 @@ export function PhoneVerifyModal({
       .then(res => {
         if (configRequestRef.current !== requestId) return
         setConfig(res)
-        setCallingCode(res.defaultCallingCode || '86')
-        if (mode === 'bind' && res.phone.verified) {
-          setStep('rebind_old')
-        }
+        dispatch({ type: 'configure', callingCode: res.defaultCallingCode || '86', verified: res.phone.verified })
       })
       .catch(cause => {
         if (configRequestRef.current !== requestId) return
@@ -138,58 +132,58 @@ export function PhoneVerifyModal({
       .finally(() => {
         if (configRequestRef.current === requestId) setLoadingConfig(false)
       })
-  }, [mode])
+  }, [])
 
   useEffect(() => {
+    pendingRequest.current = null
+    setBusy(false)
     if (!opened) {
       configRequestRef.current += 1
       return
     }
-    setStep(mode === 'rebind' ? 'rebind_old' : 'bind')
-    setChallenge(null)
-    setCode('')
-    setRebindTicket(null)
-    setPhoneNumber('')
-    setCooldown(0)
+    dispatch({ type: 'reset', mode })
     setError('')
-    setNotice('')
     loadConfig()
     return () => {
       configRequestRef.current += 1
+      pendingRequest.current = null
     }
   }, [opened, mode, loadConfig])
 
   useEffect(() => {
     if (cooldown <= 0) return
-    const timer = setTimeout(() => setCooldown(c => Math.max(0, c - 1)), 1000)
+    const timer = setTimeout(() => dispatch({ type: 'tick' }), 1000)
     return () => clearTimeout(timer)
   }, [cooldown])
 
   async function handleSend() {
-    if (busy || cooldown > 0 || !config?.enabled) return
+    if (pendingRequest.current || cooldown > 0 || !config?.enabled) return
+    const request = Symbol()
+    pendingRequest.current = request
     setBusy(true)
     setError('')
-    setNotice('')
     let usedBotToken = false
     try {
       const botCheckToken = needBotCheck ? await check.verify() : undefined
+      if (pendingRequest.current !== request) return
       usedBotToken = Boolean(botCheckToken)
       const payload: ResellerPhoneSendInput = {
-        purpose: step as ResellerPhoneChallengePurpose,
+        purpose: step,
         ...(step !== 'rebind_old' ? { callingCode, phoneNumber: phoneNumber.trim() } : {}),
         ...(step === 'rebind_new' && rebindTicket ? { rebindTicket } : {}),
         ...(botCheckToken ? { botCheckToken } : {}),
       }
       const res = await onSendCode(payload)
-      setChallenge(res)
-      setCode('')
-      setCooldown(res.cooldownSeconds || 60)
-      setNotice(labels.codeSentHint(res.phoneMask))
+      if (pendingRequest.current !== request) return
+      dispatch({ type: 'sent', challenge: res })
     } catch (cause) {
-      setError(extractErrorCode(cause))
+      if (pendingRequest.current === request) setError(extractErrorCode(cause))
     } finally {
-      if (usedBotToken || check.response) check.reset()
-      setBusy(false)
+      if (pendingRequest.current === request) {
+        pendingRequest.current = null
+        if (usedBotToken || check.response) check.reset()
+        setBusy(false)
+      }
     }
   }
 
@@ -205,37 +199,37 @@ export function PhoneVerifyModal({
   const bannerError = error && !phoneFieldError && !codeFieldError ? formatError(error) : ''
 
   async function handleVerify() {
-    if (busy || !challenge || code.trim().length < codeLength) return
+    if (pendingRequest.current || !challenge || code.trim().length !== codeLength) return
+    const request = Symbol()
+    pendingRequest.current = request
     setBusy(true)
     setError('')
-    setNotice('')
     try {
       const res = await onVerifyCode({
         challengeId: challenge.challengeId,
         code: code.trim(),
         ...(step === 'rebind_new' && rebindTicket ? { rebindTicket } : {}),
       })
+      if (pendingRequest.current !== request) return
       if (res.purpose === 'rebind_old' && res.rebindTicket) {
-        setRebindTicket(res.rebindTicket)
-        setStep('rebind_new')
-        setChallenge(null)
-        setCode('')
-        setCooldown(0)
-        setNotice('')
+        dispatch({ type: 'verifiedOld', ticket: res.rebindTicket })
         return
       }
       onVerified(res)
     } catch (cause) {
-      setError(extractErrorCode(cause))
+      if (pendingRequest.current === request) setError(extractErrorCode(cause))
     } finally {
-      setBusy(false)
+      if (pendingRequest.current === request) {
+        pendingRequest.current = null
+        setBusy(false)
+      }
     }
   }
 
   return (
     <Modal
       opened={opened}
-      onClose={() => { if (!busy) onClose() }}
+      onClose={() => { if (!pendingRequest.current) onClose() }}
       closeButtonProps={{
         disabled: busy,
         'aria-label': labels.close ?? 'Close Dialog',
@@ -282,9 +276,22 @@ export function PhoneVerifyModal({
             )}
 
             {bannerError && <Alert color="red" role="alert">{bannerError}</Alert>}
-            {notice && <Alert color="teal" variant="light" role="status">{notice}</Alert>}
+            {challenge && (
+              <Stack gap="xs" align="start">
+                <Alert color="teal" variant="light" role="status" w="100%">{labels.codeSentHint(challenge.phoneMask)}</Alert>
+                {step !== 'rebind_old' && (
+                  <Button size="xs" variant="default" disabled={busy} onClick={() => {
+                    if (pendingRequest.current) return
+                    dispatch({ type: 'changeNumber' })
+                    setError('')
+                  }}>
+                    {labels.changeNumber ?? labels.modalRebindTitle}
+                  </Button>
+                )}
+              </Stack>
+            )}
 
-            {step !== 'rebind_old' && (
+            {step !== 'rebind_old' && !challenge && (
               <Stack gap="xs">
                 {callingCodeOptions.length > 1 ? (
                   <Select
@@ -292,8 +299,8 @@ export function PhoneVerifyModal({
                     data={callingCodeOptions}
                     value={callingCode}
                     onChange={val => {
-                      if (val) {
-                        setCallingCode(val)
+                      if (val && !pendingRequest.current) {
+                        dispatch({ type: 'callingCode', value: val })
                         if (PHONE_FIELD_ERROR_CODES.has(error)) setError('')
                       }
                     }}
@@ -313,7 +320,8 @@ export function PhoneVerifyModal({
                   value={phoneNumber}
                   error={phoneFieldError || undefined}
                   onChange={e => {
-                    setPhoneNumber(e.currentTarget.value)
+                    if (pendingRequest.current) return
+                    dispatch({ type: 'phoneNumber', value: e.currentTarget.value })
                     if (PHONE_FIELD_ERROR_CODES.has(error)) setError('')
                   }}
                   inputMode="tel"
@@ -350,7 +358,7 @@ export function PhoneVerifyModal({
                   value={code}
                   error={codeFieldError || undefined}
                   onChange={next => {
-                    setCode(next)
+                    dispatch({ type: 'code', value: next })
                     if (CODE_FIELD_ERROR_CODES.has(error)) setError('')
                   }}
                   disabled={busy}
@@ -369,6 +377,7 @@ export function PhoneVerifyModal({
                 </Button>
               </Stack>
             )}
+            {labels.cancel && <Button variant="default" disabled={busy} onClick={() => { if (!pendingRequest.current) onClose() }}>{labels.cancel}</Button>}
           </>
         )}
       </Stack>
