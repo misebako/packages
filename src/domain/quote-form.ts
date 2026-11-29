@@ -25,6 +25,7 @@ export const textMaxChars = 256
 export const publicQuoteFieldSchema = z.object({
   key: z.string(),
   label: z.string(),
+  description: z.string().optional(),
   type: z.enum(quoteFieldTypes).optional(),
   options: z.array(z.string()).optional(),
   min: z.int().optional(),
