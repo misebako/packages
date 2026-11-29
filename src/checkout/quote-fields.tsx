@@ -1,6 +1,7 @@
 'use client'
 
-import { NativeSelect, NumberInput, PasswordInput, Stack, Textarea, TextInput } from '@mantine/core'
+import type { ReactNode } from 'react'
+import { Anchor, NativeSelect, NumberInput, PasswordInput, Stack, Textarea, TextInput } from '@mantine/core'
 import { credentialDefaultMaxChars, isIntegerStepValid, resolvedQuoteFieldType, textMaxChars } from '@misebako/sdk/quote-form'
 import type { ResellerQuoteField } from '@misebako/sdk/schemas'
 
@@ -26,6 +27,39 @@ function groupSeparator(locale: string): string {
   }
 }
 
+// Stops at whitespace and CJK punctuation so a URL embedded in Chinese copy ends where the URL does.
+const urlPattern = /https:\/\/[A-Za-z0-9\-._~:/?#[\]@!$&'*+,;=%]+/g
+
+function trimUrl(url: string): string {
+  return url.replace(/[.,;:!?'\]]+$/, '')
+}
+
+/** Description text with https links made clickable, so instructions like "open this page" are one tap away. */
+function FieldDescription({ text }: { text: string }) {
+  const parts: ReactNode[] = []
+  let last = 0
+  for (const match of text.matchAll(urlPattern)) {
+    const url = trimUrl(match[0])
+    const start = match.index
+    if (start > last) parts.push(text.slice(last, start))
+    parts.push(
+      <Anchor key={start} href={url} target="_blank" rel="noopener noreferrer" inherit style={{ overflowWrap: 'anywhere' }}>
+        {url}
+      </Anchor>,
+    )
+    last = start + url.length
+  }
+  if (last === 0) return text
+  if (last < text.length) parts.push(text.slice(last))
+  return <>{parts}</>
+}
+
+function describe(text: string | undefined, extra?: string): ReactNode {
+  if (!text) return extra
+  if (!extra) return <FieldDescription text={text} />
+  return <><FieldDescription text={text} /><br />{extra}</>
+}
+
 /** Render dynamic fulfillment / quote input fields declared by a product SKU matching Misebako's storefront modal. */
 export function QuoteFormFields({
   fields,
@@ -49,7 +83,7 @@ export function QuoteFormFields({
             <NativeSelect
               key={field.key}
               label={field.label}
-              description={field.description}
+              description={describe(field.description)}
               required
               disabled={disabled}
               value={value}
@@ -90,7 +124,7 @@ export function QuoteFormFields({
               allowNegative={false}
               thousandSeparator={thousandSeparator}
               styles={{ input: { fontVariantNumeric: 'tabular-nums' } }}
-              description={field.description ?? rangeDescription}
+              description={describe(field.description, rangeDescription)}
               error={invalid ? (labels?.invalidStep ?? fallbackError) : undefined}
               disabled={disabled}
               onChange={next => onChange(field.key, next === '' ? '' : String(next))}
@@ -106,7 +140,7 @@ export function QuoteFormFields({
                 key={field.key}
                 required
                 label={field.label}
-                description={field.description}
+                description={describe(field.description)}
                 maxLength={maxLength}
                 autoComplete="off"
                 spellCheck={false}
@@ -122,7 +156,7 @@ export function QuoteFormFields({
               key={field.key}
               required
               label={field.label}
-              description={field.description}
+              description={describe(field.description)}
               maxLength={maxLength}
               autoComplete="off"
               spellCheck={false}
@@ -142,7 +176,7 @@ export function QuoteFormFields({
             key={field.key}
             required
             label={field.label}
-            description={field.description}
+            description={describe(field.description)}
             maxLength={field.maxLength ?? textMaxChars}
             autoComplete="off"
             disabled={disabled}
