@@ -140,6 +140,7 @@ describe('@misebako/sdk schemas', () => {
         eyebrow: '分站标签',
         bullets: [{ strong: '亮点1', detail: '说明1' }],
       },
+      'en-US': { bullets: [] },
     })
 
     const mainHero = {
@@ -181,13 +182,16 @@ describe('@misebako/sdk schemas', () => {
     // en-US has no reseller entry -> falls back completely to main en-US
     expect(resolveHeroConfig(resellerHero, mainHero, 'en-US')).toEqual(mainHero['en-US'])
 
-    // Empty reseller bullets falls back to main bullets
     expect(resolveHeroConfig({ 'zh-CN': { eyebrow: '仅标签', bullets: [] } }, mainHero, 'zh-CN')).toEqual({
       eyebrow: '仅标签',
       highlight: '主站高亮',
       description: '主站简介',
-      bullets: [{ strong: '主站亮点', detail: '主站说明' }],
+      bullets: [],
     })
+    expect(resolveHeroConfig({ 'zh-CN': { eyebrow: '仅标签' } }, mainHero, 'zh-CN')?.bullets).toEqual(mainHero['zh-CN'].bullets)
+    expect(resolveHeroConfig({}, { 'zh-CN': { bullets: [] } }, 'zh-HK')).toEqual({ bullets: [] })
+    expect(resolveHeroConfig({ 'zh-CN': { bullets: [] } }, {}, 'zh-CN')).toEqual({ bullets: [] })
+    expect(resolveHeroConfig({}, { ...mainHero, 'zh-HK': { bullets: [] } }, 'zh-HK')).toEqual({ ...mainHero['zh-CN'], bullets: [] })
 
     // Both empty -> null (Noren uses built-in copy)
     expect(resolveHeroConfig({}, {}, 'zh-CN')).toBeNull()

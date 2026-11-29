@@ -34,7 +34,7 @@ export function hasHeroLocaleContent(entry?: HeroLocaleConfig | null): entry is 
       && (entry.eyebrow?.trim()
         || entry.highlight?.trim()
         || entry.description?.trim()
-        || (entry.bullets && entry.bullets.length > 0)),
+        || entry.bullets !== undefined),
   )
 }
 
@@ -53,12 +53,12 @@ export function sanitizeHeroConfigByLocale(raw?: HeroConfigByLocale | null): Her
     if (entry.eyebrow?.trim()) clean.eyebrow = entry.eyebrow.trim()
     if (entry.highlight?.trim()) clean.highlight = entry.highlight.trim()
     if (entry.description?.trim()) clean.description = entry.description.trim()
-    if (entry.bullets?.length) {
+    if (entry.bullets !== undefined) {
       const bullets = entry.bullets
         .map(b => ({ strong: b.strong.trim(), detail: b.detail.trim() }))
         .filter(b => b.strong && b.detail)
         .slice(0, 5)
-      if (bullets.length) clean.bullets = bullets
+      if (bullets.length || entry.bullets.length === 0) clean.bullets = bullets
     }
     if (Object.keys(clean).length) out[code] = clean
   }
@@ -70,11 +70,17 @@ export function pickHeroLocaleConfig(
   locale: HeroLocale,
 ): HeroLocaleConfig | null {
   if (!map) return null
+  let hideBullets = false
   for (const tag of heroLocaleFallbacks(locale)) {
     const entry = map[tag]
-    if (hasHeroLocaleContent(entry)) return entry
+    if (!hasHeroLocaleContent(entry)) continue
+    if (entry.bullets?.length === 0 && !entry.eyebrow?.trim() && !entry.highlight?.trim() && !entry.description?.trim()) {
+      hideBullets = true
+      continue
+    }
+    return hideBullets ? { ...entry, bullets: [] } : entry
   }
-  return null
+  return hideBullets ? { bullets: [] } : null
 }
 
 /**
@@ -95,16 +101,12 @@ export function resolveHeroConfig(
   const eyebrow = resellerEntry?.eyebrow?.trim() || mainEntry?.eyebrow?.trim()
   const highlight = resellerEntry?.highlight?.trim() || mainEntry?.highlight?.trim()
   const description = resellerEntry?.description?.trim() || mainEntry?.description?.trim()
-  const bullets = resellerEntry?.bullets?.length
-    ? resellerEntry.bullets
-    : mainEntry?.bullets?.length
-      ? mainEntry.bullets
-      : undefined
+  const bullets = resellerEntry?.bullets ?? mainEntry?.bullets
 
   if (eyebrow) out.eyebrow = eyebrow
   if (highlight) out.highlight = highlight
   if (description) out.description = description
-  if (bullets) out.bullets = bullets
+  if (bullets !== undefined) out.bullets = bullets
 
   return Object.keys(out).length ? out : null
 }
