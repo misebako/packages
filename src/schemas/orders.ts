@@ -36,11 +36,23 @@ export const resellerOrderSummarySchema = z.object({
 })
 export type ResellerOrderSummary = z.infer<typeof resellerOrderSummarySchema>
 
+export const resellerPendingCheckoutSchema = z.object({
+  id: z.uuid(),
+  state: z.enum(['OPEN', 'AWAITING_PAYMENT']),
+  createdAt: z.iso.datetime(),
+  totalMinor: z.string().regex(/^\d+$/),
+  currency: z.string().length(3),
+  items: z.array(z.object({ title: z.string(), quantity: z.int().positive() })).min(1),
+  checkoutUrl: z.httpUrl(),
+})
+export type ResellerPendingCheckout = z.infer<typeof resellerPendingCheckoutSchema>
+
 export const resellerBuyerOrdersResponseSchema = z.object({
   email: z.email(),
   walletAvailableMinor: z.string().regex(/^\d+$/).nullable(),
   currency: z.string().length(3),
   orders: z.array(resellerOrderSummarySchema),
+  pendingCheckouts: z.array(resellerPendingCheckoutSchema).optional(),
 })
 export type ResellerBuyerOrdersResponse = z.infer<typeof resellerBuyerOrdersResponseSchema>
 

@@ -11,6 +11,7 @@ import {
   resellerAuthSendCodeInputSchema,
   resellerAuthSendCodeResponseSchema,
   resellerBuyerProfileResponseSchema,
+  resellerBuyerOrdersResponseSchema,
   resellerCatalogItemSchema,
   resellerCheckoutCreateInputSchema,
   resellerHelpDetailResponseSchema,
@@ -23,6 +24,16 @@ import {
 } from '../src/schemas/index.js'
 
 describe('@misebako/sdk schemas', () => {
+  it('reads legacy order lists and validates resumable checkout links', () => {
+    const orders = { email: 'buyer@example.com', walletAvailableMinor: null, currency: 'USD', orders: [] }
+    expect(resellerBuyerOrdersResponseSchema.parse(orders)).toEqual(orders)
+    const checkout = {
+      id: '550e8400-e29b-41d4-a716-446655440000', state: 'AWAITING_PAYMENT', createdAt: '2026-01-01T00:00:00Z',
+      totalMinor: '3000', currency: 'USD', items: [{ title: 'Voucher', quantity: 1 }], checkoutUrl: 'https://store.example/c/token',
+    }
+    expect(resellerBuyerOrdersResponseSchema.parse({ ...orders, pendingCheckouts: [checkout] }).pendingCheckouts).toEqual([checkout])
+    expect(resellerBuyerOrdersResponseSchema.safeParse({ ...orders, pendingCheckouts: [{ ...checkout, checkoutUrl: 'javascript:void(0)' }] }).success).toBe(false)
+  })
   it('validates publicBotCheckSchema across providers', () => {
     expect(publicBotCheckSchema.parse({ enabled: false })).toEqual({ enabled: false })
     expect(
