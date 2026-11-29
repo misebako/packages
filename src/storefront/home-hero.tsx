@@ -103,7 +103,7 @@ export function HomeHero({
                   <Button component={NavLink} href="/products" size="xs" variant="default" radius="xl">{allProductsChip}</Button>
                   {visibleCategories.map(category => (
                     <Button key={category.slug} component={NavLink} href={`/products?category=${encodeURIComponent(category.slug)}`}
-                      size="xs" variant="light" radius="xl">{category.name}</Button>
+                      size="xs" variant="default" radius="xl">{category.name}</Button>
                   ))}
                 </Group>
               </Stack>

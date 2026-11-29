@@ -40,9 +40,10 @@ export function CheckoutAmounts({
   const converted = total !== null && rate ? `≈ ${formatConversion(total, currency, rate, locale)}` : null
   const primary = total === null ? '—' : reviewed ? exact : converted ?? formatPrice(total, currency, locale)
   const secondary = converted && rate && (reviewed ? `${converted} ${rate.currency}` : exact)
-  const breakdown = (amount: bigint) => (!reviewed && rate
-    ? `≈ ${formatConversion(amount, currency, rate, locale)}`
-    : formatMoney(amount, currency, locale))
+  // Format every row the same way as the total row, so a subtotal never reads "USD 30.00" above a "$30.00" total.
+  const breakdown = (amount: bigint) => reviewed
+    ? formatMoney(amount, currency, locale)
+    : rate ? `≈ ${formatConversion(amount, currency, rate, locale)}` : formatPrice(amount, currency, locale)
 
   return (
     <Stack component="dl" m={0} gap="xs" aria-live="polite" aria-atomic="true">

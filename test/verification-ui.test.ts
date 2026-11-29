@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { OtpCodeInput } from '../src/primitives/otp-input.js'
 import { initialPhoneVerification, reducePhoneVerification } from '../src/primitives/phone-verification-state.js'
 import { HomeHero, type SharedHomeHeroProps } from '../src/storefront/home-hero.js'
+import { CheckoutAmounts } from '../src/checkout/checkout-amounts.js'
 
 interface Digit {
   value: string
@@ -122,5 +123,30 @@ describe('storefront hero', () => {
     expect(html).not.toContain('<details')
     expect(html).not.toContain('misebako-hero-highlights-wide')
     expect(html).toContain('role="search"')
+  })
+})
+
+describe('CheckoutAmounts', () => {
+  const render = (reviewed: boolean) => renderToStaticMarkup(createElement(MantineProvider, null, createElement(CheckoutAmounts, {
+    total: 3000n, currency: 'USD', locale: 'en-US', reviewed, calculator: true, discount: { code: 'SAVE', savings: 300n },
+    labels: { subtotal: 'Subtotal', savings: 'Promo Discount', holdAmount: 'Order Total', cartTotal: 'Order Total' },
+  })))
+
+  it('formats the subtotal and discount the same way as the total', () => {
+    for (const reviewed of [false, true]) {
+      const amounts = [...render(reviewed).matchAll(/<dd[^>]*>(?:<[^>]+>)*([^<]+)/g)].map(match => match[1])
+      const style = (value: string) => value.includes('$') ? 'symbol' : 'code'
+      expect(new Set(amounts.map(style)).size, `${reviewed}: ${amounts.join(' | ')}`).toBe(1)
+    }
+  })
+})
+
+describe('HomeHero category chips', () => {
+  it('styles every chip as a neutral link, not a selected filter', () => {
+    const html = renderToStaticMarkup(createElement(MantineProvider, null, createElement(HomeHero, {
+      eyebrow: 'Store', title: 'Catalog', highlight: 'Featured', description: 'Introduction', bullets: [],
+      categories: [{ slug: 'passes', name: 'Passes' }], categoriesHeading: 'Categories', allProductsChip: 'All',
+    } as unknown as SharedHomeHeroProps)))
+    expect(html).toMatch(/href="\/products\?category=passes"[^>]*data-variant="default"|data-variant="default"[^>]*href="\/products\?category=passes"/)
   })
 })
