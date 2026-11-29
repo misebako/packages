@@ -49,6 +49,7 @@ export function QuoteFormFields({
             <NativeSelect
               key={field.key}
               label={field.label}
+              description={field.description}
               required
               disabled={disabled}
               value={value}
@@ -64,14 +65,14 @@ export function QuoteFormFields({
         if (kind === 'integer_step') {
           const invalid = Boolean(value && !isIntegerStepValid(field, value))
           const step = field.step ?? 1
-          const description = field.min !== undefined && field.max !== undefined && labels?.stepRange
+          const rangeDescription = field.min !== undefined && field.max !== undefined && labels?.stepRange
             ? labels.stepRange(
                 field.min.toLocaleString(locale),
                 field.max.toLocaleString(locale),
                 step.toLocaleString(locale),
               )
             : undefined
-          const fallbackError = description
+          const fallbackError = rangeDescription
             ?? (field.min !== undefined && field.max !== undefined
               ? `${field.min.toLocaleString(locale)}–${field.max.toLocaleString(locale)} (×${step.toLocaleString(locale)})`
               : 'Enter a valid whole number.')
@@ -89,7 +90,7 @@ export function QuoteFormFields({
               allowNegative={false}
               thousandSeparator={thousandSeparator}
               styles={{ input: { fontVariantNumeric: 'tabular-nums' } }}
-              description={description}
+              description={field.description ?? rangeDescription}
               error={invalid ? (labels?.invalidStep ?? fallbackError) : undefined}
               disabled={disabled}
               onChange={next => onChange(field.key, next === '' ? '' : String(next))}
@@ -105,6 +106,7 @@ export function QuoteFormFields({
                 key={field.key}
                 required
                 label={field.label}
+                description={field.description}
                 maxLength={maxLength}
                 autoComplete="off"
                 spellCheck={false}
@@ -120,6 +122,7 @@ export function QuoteFormFields({
               key={field.key}
               required
               label={field.label}
+              description={field.description}
               maxLength={maxLength}
               autoComplete="off"
               spellCheck={false}
@@ -139,6 +142,7 @@ export function QuoteFormFields({
             key={field.key}
             required
             label={field.label}
+            description={field.description}
             maxLength={field.maxLength ?? textMaxChars}
             autoComplete="off"
             disabled={disabled}
