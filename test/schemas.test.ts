@@ -32,6 +32,10 @@ describe('@misebako/sdk schemas', () => {
       totalMinor: '3000', currency: 'USD', items: [{ title: 'Voucher', quantity: 1 }], checkoutUrl: 'https://store.example/c/token',
     }
     expect(resellerBuyerOrdersResponseSchema.parse({ ...orders, pendingCheckouts: [checkout] }).pendingCheckouts).toEqual([checkout])
+    for (const checkoutUrl of ['http://localhost:3000/c/token', 'https://192.0.2.1/c/token', 'http://[::1]:3000/c/token']) {
+      const localCheckout = { ...checkout, checkoutUrl }
+      expect(resellerBuyerOrdersResponseSchema.parse({ ...orders, pendingCheckouts: [localCheckout] }).pendingCheckouts).toEqual([localCheckout])
+    }
     expect(resellerBuyerOrdersResponseSchema.safeParse({ ...orders, pendingCheckouts: [{ ...checkout, checkoutUrl: 'javascript:void(0)' }] }).success).toBe(false)
   })
   it('validates publicBotCheckSchema across providers', () => {

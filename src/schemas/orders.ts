@@ -43,7 +43,7 @@ export const resellerPendingCheckoutSchema = z.object({
   totalMinor: z.string().regex(/^\d+$/),
   currency: z.string().length(3),
   items: z.array(z.object({ title: z.string(), quantity: z.int().positive() })).min(1),
-  checkoutUrl: z.httpUrl(),
+  checkoutUrl: z.url({ protocol: /^https?$/ }),
 })
 export type ResellerPendingCheckout = z.infer<typeof resellerPendingCheckoutSchema>
 
