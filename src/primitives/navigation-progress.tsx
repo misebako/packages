@@ -28,7 +28,9 @@ export function NavigationProgress({ label, routeKey }: NavigationProgressProps)
       window.clearTimeout(revealTimer)
       window.clearTimeout(safetyTimer)
       revealTimer = undefined
-      setPending(false)
+      // The Next.js router calls history.pushState from useInsertionEffect, and the Navigation API dispatches
+      // `navigate` synchronously inside it. Defer the update until React has finished committing.
+      queueMicrotask(() => { if (!signal.aborted) setPending(false) })
     }
     function begin() {
       revealTimer ??= window.setTimeout(() => setPending(true), 120)
