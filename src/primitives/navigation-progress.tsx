@@ -42,7 +42,12 @@ export function NavigationProgress({ label, routeKey }: NavigationProgressProps)
       else begin()
     }, { signal })
     window.navigation?.addEventListener('navigate', event => {
-      if (event.destination.sameDocument || event.downloadRequest !== null || event.defaultPrevented) return
+      // Client routers write history when a navigation commits, even when it lands on the URL it started from.
+      if (event.destination.sameDocument) {
+        if (event.navigationType !== 'traverse') finish()
+        return
+      }
+      if (event.downloadRequest !== null || event.defaultPrevented) return
       const url = new URL(event.destination.url)
       if (url.origin !== window.location.origin || url.protocol !== window.location.protocol) return
       begin()
