@@ -287,11 +287,16 @@ describe('@misebako/sdk schemas', () => {
           { skuId: 'sku-1', quantity: 1 },
           { skuId: 'sku-dyn', quantity: 1, priceRequestId: 'pr-123' },
         ],
-        policy: 'WAIT',
         promoCode: 'SAVE10',
         returnUrl: 'https://noren.example.com/orders',
       }).success,
     ).toBe(true)
+
+    expect(resellerCheckoutCreateInputSchema.safeParse({
+      items: [{ skuId: 'sku-1', quantity: 1 }],
+      policy: 'REFUND',
+      returnUrl: 'https://noren.example.com/orders',
+    }).success).toBe(false)
 
     expect(
       resellerCheckoutCreateInputSchema.safeParse({

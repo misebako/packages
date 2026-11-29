@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { resellerLocales, resellerShortagePolicies } from './common.js'
+import { resellerLocales } from './common.js'
 
 export const resellerPriceRequestCreateInputSchema = z.strictObject({
   skuId: z.string().min(1).max(128),
@@ -71,7 +71,6 @@ export const resellerCheckoutCreateInputSchema = z.strictObject({
   items: z.array(resellerCheckoutLineInputSchema).min(1).max(10),
   email: z.email().max(254).optional(),
   buyerToken: z.string().min(10).max(512).optional(),
-  policy: z.enum(resellerShortagePolicies).optional(),
   promoCode: z.string().trim().min(1).max(48).optional(),
   referralCode: z.string().trim().min(1).max(64).optional(),
   locale: z.enum(resellerLocales).optional(),
