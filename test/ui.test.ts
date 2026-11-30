@@ -224,16 +224,16 @@ describe('@misebako/ui', () => {
     const el = QuoteFormFields({
       fields: [
         { key: 'session', label: 'ChatGPT Session', type: 'credential' },
-        { key: 'bill_name', label: 'Billing Name', optional: true, maxLength: 64 },
+        { key: 'gift_note', label: 'Gift Note', optional: true, maxLength: 64 },
       ],
       values: {},
       onChange: () => undefined,
       labels: { optional: '选填' },
     })
-    const [session, billName] = el?.props?.children as Array<{ type: unknown; props: Record<string, unknown> }>
+    const [session, giftNote] = el?.props?.children as Array<{ type: unknown; props: Record<string, unknown> }>
     expect(session!.props.required).toBe(true)
-    expect(billName!.type).toBe(TextInput)
-    expect(billName!.props).toMatchObject({ required: false, maxLength: 64, value: '' })
-    expect(JSON.stringify(billName!.props.label)).toContain('选填')
+    expect(giftNote!.type).toBe(TextInput)
+    expect(giftNote!.props).toMatchObject({ required: false, maxLength: 64, value: '' })
+    expect(JSON.stringify(giftNote!.props.label)).toContain('选填')
   })
 })
