@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { Anchor, NativeSelect, NumberInput, PasswordInput, Stack, Textarea, TextInput } from '@mantine/core'
+import { Anchor, NativeSelect, NumberInput, PasswordInput, Stack, Text, Textarea, TextInput } from '@mantine/core'
 import { credentialDefaultMaxChars, isIntegerStepValid, resolvedQuoteFieldType, textMaxChars } from '@misebako/sdk/quote-form'
 import type { ResellerQuoteField } from '@misebako/sdk/schemas'
 
@@ -16,6 +16,8 @@ export interface QuoteFormFieldsProps {
     invalidStep?: string
     toggleSecret?: string
     selectPlaceholder?: string
+    /** Shown beside the label of a field the buyer may leave blank. Defaults to "Optional". */
+    optional?: string
   }
 }
 
@@ -60,6 +62,11 @@ function describe(text: string | undefined, extra?: string): ReactNode {
   return <><FieldDescription text={text} /><br />{extra}</>
 }
 
+function fieldLabel(field: ResellerQuoteField, optional: string | undefined): ReactNode {
+  if (field.optional !== true) return field.label
+  return <>{field.label} <Text component="span" inherit c="dimmed" fw={400}>({optional ?? 'Optional'})</Text></>
+}
+
 /** Render dynamic fulfillment / quote input fields declared by a product SKU matching Misebako's storefront modal. */
 export function QuoteFormFields({
   fields,
@@ -77,18 +84,20 @@ export function QuoteFormFields({
       {fields.map(field => {
         const kind = resolvedQuoteFieldType(field)
         const value = values[field.key] ?? ''
+        const required = field.optional !== true
+        const label = fieldLabel(field, labels?.optional)
 
         if (kind === 'select' && field.options?.length) {
           return (
             <NativeSelect
               key={field.key}
-              label={field.label}
+              label={label}
               description={describe(field.description)}
-              required
+              required={required}
               disabled={disabled}
               value={value}
               data={[
-                { value: '', label: labels?.selectPlaceholder ?? '—', disabled: true },
+                { value: '', label: labels?.selectPlaceholder ?? '—', disabled: required },
                 ...field.options.map(option => ({ value: option, label: option })),
               ]}
               onChange={event => onChange(field.key, event.currentTarget.value)}
@@ -114,8 +123,8 @@ export function QuoteFormFields({
           return (
             <NumberInput
               key={field.key}
-              required
-              label={field.label}
+              required={required}
+              label={label}
               min={field.min}
               max={field.max}
               step={step}
@@ -138,8 +147,8 @@ export function QuoteFormFields({
             return (
               <PasswordInput
                 key={field.key}
-                required
-                label={field.label}
+                required={required}
+                label={label}
                 description={describe(field.description)}
                 maxLength={maxLength}
                 autoComplete="off"
@@ -154,8 +163,8 @@ export function QuoteFormFields({
           return (
             <Textarea
               key={field.key}
-              required
-              label={field.label}
+              required={required}
+              label={label}
               description={describe(field.description)}
               maxLength={maxLength}
               autoComplete="off"
@@ -174,8 +183,8 @@ export function QuoteFormFields({
         return (
           <TextInput
             key={field.key}
-            required
-            label={field.label}
+            required={required}
+            label={label}
             description={describe(field.description)}
             maxLength={field.maxLength ?? textMaxChars}
             autoComplete="off"

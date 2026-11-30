@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { PasswordInput, Textarea } from '@mantine/core'
+import { PasswordInput, Textarea, TextInput } from '@mantine/core'
 import { describe, expect, it } from 'vitest'
 import { createMisebakoTheme, misebakoColors, misebakoTheme, norenTheme } from '../src/theme/index.js'
 import { isSafeHref, RichContent } from '../src/primitives/rich-text.js'
@@ -218,5 +218,22 @@ describe('@misebako/ui', () => {
     expect(multilineField.type).toBe(Textarea)
     expect(multilineField.props.description).toBeUndefined()
     expect(multilineField.props).toMatchObject({ maxLength: 65536 })
+  })
+
+  it('marks an optional field as optional instead of required', () => {
+    const el = QuoteFormFields({
+      fields: [
+        { key: 'session', label: 'ChatGPT Session', type: 'credential' },
+        { key: 'bill_name', label: 'Billing Name', optional: true, maxLength: 64 },
+      ],
+      values: {},
+      onChange: () => undefined,
+      labels: { optional: '选填' },
+    })
+    const [session, billName] = el?.props?.children as Array<{ type: unknown; props: Record<string, unknown> }>
+    expect(session!.props.required).toBe(true)
+    expect(billName!.type).toBe(TextInput)
+    expect(billName!.props).toMatchObject({ required: false, maxLength: 64, value: '' })
+    expect(JSON.stringify(billName!.props.label)).toContain('选填')
   })
 })
