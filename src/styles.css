@@ -120,6 +120,22 @@ html:root[data-mantine-color-scheme='dark'] .misebako-media {
 
 .misebako-hero-wrapper {
   position: relative;
+  isolation: isolate;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+  background: linear-gradient(110deg, var(--mantine-color-body) 20%, var(--mantine-primary-color-light));
+}
+
+.misebako-hero-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image: radial-gradient(var(--mantine-color-default-border) 1px, transparent 1px);
+  background-size: 12px 12px;
+  mask-image: linear-gradient(105deg, transparent 45%, black);
 }
 
 .misebako-hero-inner {
@@ -191,6 +207,95 @@ html:root[data-mantine-color-scheme='dark'] .misebako-media {
 .catalog-card:hover,
 .catalog-card:focus-visible {
   border-color: var(--misebako-focus-border);
+}
+
+/* Storefront catalog: product cards, directory header, category list and buy panel. */
+.misebako-product-card {
+  overflow-wrap: anywhere;
+}
+
+.misebako-product-card-cover {
+  position: relative;
+}
+
+.misebako-product-card-stock {
+  position: absolute;
+  inset-inline-start: var(--mantine-spacing-sm);
+  inset-block-end: var(--mantine-spacing-sm);
+  max-inline-size: calc(100% - 2 * var(--mantine-spacing-sm));
+  display: flex;
+  background: var(--mantine-color-body);
+  border-radius: var(--mantine-radius-xl);
+}
+
+.misebako-product-card-arrow {
+  flex-shrink: 0;
+  margin-block-start: 0.3em;
+  color: var(--mantine-color-dimmed);
+}
+
+.misebako-product-card:is(:hover, :focus-visible) .misebako-product-card-arrow {
+  color: var(--misebako-focus-border);
+}
+
+.misebako-product-card-price {
+  margin-block-start: auto;
+  padding-block-start: var(--mantine-spacing-sm);
+  border-block-start: 1px solid var(--mantine-color-default-border);
+}
+
+.misebako-catalog-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-md);
+  padding-block-end: var(--mantine-spacing-md);
+  border-block-end: 1px solid var(--mantine-color-default-border);
+}
+
+.misebako-catalog-header h1 {
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.misebako-catalog-search {
+  flex: 0 1 17rem;
+  min-width: 0;
+}
+
+.misebako-category-nav {
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 2px;
+}
+
+.misebako-category-link {
+  flex-shrink: 0;
+  overflow-wrap: anywhere;
+}
+
+.misebako-category-link[aria-current='page'] {
+  font-weight: 650;
+}
+
+.misebako-delivery-note {
+  color: var(--mantine-color-text);
+}
+
+.misebako-delivery-note-icon {
+  flex-shrink: 0;
+  margin-block-start: 0.15em;
+  color: var(--mantine-primary-color-light-color);
+}
+
+.misebako-buy-panel {
+  background: color-mix(in srgb, var(--mantine-primary-color-light) 35%, var(--mantine-color-body));
+}
+
+@media (max-width: 47.99em) {
+  .misebako-catalog-search { flex-basis: 100%; }
+  .misebako-category-link { max-inline-size: 85%; }
 }
 
 .skip-link {
@@ -423,4 +528,56 @@ html:root[data-mantine-color-scheme='dark'] .misebako-media {
 
 @media (prefers-reduced-motion: reduce) {
   .misebako-locked-method { transition: none; }
+}
+
+/* Loading buttons: hide the label so only the spinner shows, without the label sliding away. */
+.mantine-Button-root[data-loading] .mantine-Button-inner,
+.mantine-Button-root:has(> .mantine-Button-loader) .mantine-Button-inner {
+  opacity: 0;
+  color: transparent;
+  transform: translateY(100%);
+  transition: none;
+}
+
+.mantine-Button-root[data-loading] .mantine-Button-label,
+.mantine-Button-label[data-loading] {
+  opacity: 0;
+  color: transparent;
+}
+
+.mantine-Button-loader {
+  transform: translate(-50%, calc(-50% + calc(0.0625rem * var(--mantine-scale))));
+}
+
+/* Dialogs: classNames set by `misebakoComponents` in the shared theme. */
+.misebako-modal-content {
+  box-shadow: 0 24px 56px -16px oklch(0 0 0 / 0.28), 0 0 0 1px oklch(0 0 0 / 0.05);
+}
+
+html:root[data-mantine-color-scheme='dark'] .misebako-modal-content {
+  box-shadow: 0 24px 56px -16px oklch(0 0 0 / 0.6), 0 0 0 1px oklch(1 0 0 / 0.08);
+}
+
+.misebako-modal-header {
+  align-items: flex-start;
+  gap: var(--mantine-spacing-md);
+}
+
+.misebako-modal-title {
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.misebako-modal-header .mantine-Modal-close {
+  margin-block-start: calc(-0.125rem * var(--mantine-scale));
+  margin-inline-end: calc(-0.375rem * var(--mantine-scale));
+}
+
+/* Action rows that end a dialog: keep them visually separated from the fields above. */
+.misebako-modal-body form > .mantine-Stack-root > .mantine-Group-root:last-child[style*='flex-end'],
+.misebako-modal-body > .mantine-Stack-root > .mantine-Group-root:last-child[style*='flex-end'] {
+  margin-block-start: calc(0.25rem * var(--mantine-scale));
 }

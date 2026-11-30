@@ -22,10 +22,10 @@ import '@mantine/core/styles.css'
 import '@misebako/ui/styles.css'
 
 import { AppearanceProvider } from '@misebako/ui/appearance-provider'
-import { norenTheme } from '@misebako/ui/theme'
+import { misebakoTheme } from '@misebako/ui/theme'
 
 export function App({ children }: { children: React.ReactNode }) {
-  return <AppearanceProvider theme={norenTheme}>{children}</AppearanceProvider>
+  return <AppearanceProvider theme={misebakoTheme}>{children}</AppearanceProvider>
 }
 ```
 
@@ -38,8 +38,8 @@ Import individual subpaths to avoid pulling unused client modules, or import fro
 | Entry Point | Exports & Purpose |
 | --- | --- |
 | `@misebako/ui` | Root barrel re-exporting all components, hooks, and theme presets. |
-| `@misebako/ui/styles.css` | Accessible light/dark contrast tokens, mobile `16px` input zoom guard, `tabular-nums`, font smoothing, hero layout styles, and `.misebako-media` image outlines. |
-| `@misebako/ui/theme` | High-contrast palettes and Mantine theme presets (`misebakoColors`, `createMisebakoTheme`, `misebakoTheme`, `norenTheme`). |
+| `@misebako/ui/styles.css` | Accessible light/dark contrast tokens, mobile `16px` input zoom guard, `tabular-nums`, font smoothing, hero layout styles, shared dialog chrome (`.misebako-modal-*`), loading-button spinners, and `.misebako-media` image outlines. |
+| `@misebako/ui/theme` | High-contrast palettes, shared dialog/tooltip defaults (`misebakoComponents`), and the Mantine theme preset used by both Misebako and Noren (`createMisebakoTheme`, `misebakoTheme`; `norenTheme` is an alias kept for existing imports). |
 | `@misebako/ui/rich-text` | Safe ProseMirror/TipTap JSON renderer (`RichContent`, `isSafeHref`) usable in both Server and Client Components. |
 | `@misebako/ui/otp-input` | Accessible 6-digit `OtpCodeInput` with clipboard paste, `one-time-code` autofill, and keyboard navigation (`'use client'`). |
 | `@misebako/ui/email-code-sign-in` | Compact email-code sign-in (`EmailCodeSignIn`) for dialogs and cards: email, 6-digit code, optional passkey or account creation. Stronger credentials (password, authenticator) are handed to the full sign-in page through `onRedirect` (`'use client'`). |
@@ -51,12 +51,18 @@ Import individual subpaths to avoid pulling unused client modules, or import fro
 | `@misebako/ui/appearance-provider` | `AppearanceProvider` persists the preference in browser local storage and synchronizes it across tabs. System appearance changes never overwrite the selected preference (`'use client'`). |
 | `@misebako/ui/navigation-progress` | Theme-aware top bar for slow navigations. Mount `NavigationProgress` once with a localized accessible `label` and committed `routeKey` (pathname plus serialized query, without hash). Re-export `startNavigationProgress` as `onRouterTransitionStart` from the host's `instrumentation-client.ts`. Same-origin document navigations are also observed where the browser supports the Navigation API; there, the router's history write on commit also clears the bar, so a navigation that ends on the current URL (such as a redirect back) does not leave it running. |
 | `@misebako/ui/region-menu` | Searchable language and display-currency picker (`RegionMenu`, `RegionMark`) (`'use client'`). |
+| `@misebako/ui/store-chrome` | Storefront chrome: `StoreHeader` (store name, nav and tools, nav wraps on phones), `StoreFooter`, `StoreNotice`, `SkipLink`, and `navCurrent` for `aria-current`. Server-renderable; pass the framework link as `LinkComponent`. |
 | `@misebako/ui/product-gallery` | Product cover and multi-image gallery with broken-image placeholder fallback (`ProductCover`, `ProductGallery`) (`'use client'`). |
+| `@misebako/ui/delivery-note` | `DeliveryNote`: one line with an icon telling the buyer how an item is delivered (`instant`, `manual`, `supplier`, `backorder`). |
+| `@misebako/ui/catalog` | Catalog building blocks: `ProductCard`, `ProductCardGrid`, `ProductCardPrice` (reserves the reference line so prices align), `StockBadge`, `CatalogLayout`, `CategorySidebar`, `CatalogHeader`, `CatalogSearchInput`, `FeaturedSection`, `HelpArticleCards`, and `EmptyStatePanel`. Server-renderable. |
 | `@misebako/ui/home-hero` | Responsive storefront hero with highlights, category shortcuts, and search form (`HomeHero`) (`'use client'`). |
 | `@misebako/ui/quote-fields` | Dynamic fulfillment parameter inputs (`QuoteFormFields`) driven by `@misebako/sdk/schemas` (`'use client'`). |
 | `@misebako/ui/checkout-amounts` | Order/cart pricing breakdown with promo savings and display FX conversion (`CheckoutAmounts`, `QuoteSummaryCard`) (`'use client'`). |
+| `@misebako/ui/cart` | Cart page layout and controls: `CartLayout`, `CartItemList`, `CartLine`, `CartRemoveButton` (asks before removing configured items), `CartUndoNotice`, `CartSummary`, and `PromoCodeInput`. The app keeps cart state and pricing. Server-renderable. |
 | `@misebako/ui/delivery-codes` | Delivered redeem-code / voucher viewer with one-click copy feedback (`DeliveryCodeList`) (`'use client'`). |
+| `@misebako/ui/order-table` | Order list table (`OrderTable`) with an accessible name; amount and status fold under the title on phones. Server-renderable. |
 | `@misebako/ui/order-status` | Order status badge color mapping, paused-order credential submission, and action confirmation modals (`orderStateColor`, `isAwaitingInput`, `NeedsInputForm`, `OrderActionConfirm`) (`'use client'`). |
+| `@misebako/ui/status-page` | Not-found and error page message (`StatusPage`) with the title as the page `h1`. Server-renderable. |
 
 ## Design Principles
 

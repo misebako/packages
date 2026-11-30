@@ -15,10 +15,12 @@ describe('@misebako/ui', () => {
   it('provides accessible theme presets for both Misebako and Noren', () => {
     expect(misebakoColors.teal).toHaveLength(10)
     expect(misebakoTheme.defaultRadius).toBe('md')
-    expect(norenTheme.primaryColor).toBe('teal')
+    expect(norenTheme).toBe(misebakoTheme)
+    expect(misebakoTheme.components?.Modal?.defaultProps).toMatchObject({ centered: true, radius: 'lg' })
     const custom = createMisebakoTheme({ primaryColor: 'orange' })
     expect(custom.primaryColor).toBe('orange')
     expect(custom.colors?.teal).toEqual(misebakoColors.teal)
+    expect(createMisebakoTheme({ components: { Tooltip: { defaultProps: { withArrow: false } } } }).components?.Modal).toBeDefined()
   })
 
   it('validates safe URLs and builds RichContent elements', () => {

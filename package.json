@@ -1,6 +1,6 @@
 {
   "name": "@misebako/ui",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "description": "Shared React 19 + Mantine 9 commerce UI components and theme for Misebako and Noren reseller stores.",
   "license": "Apache-2.0",
   "packageManager": "pnpm@12.18.0",
@@ -59,6 +59,10 @@
       "types": "./dist/primitives/appearance-provider.d.ts",
       "import": "./dist/primitives/appearance-provider.js"
     },
+    "./store-chrome": {
+      "types": "./dist/layout/store-chrome.d.ts",
+      "import": "./dist/layout/store-chrome.js"
+    },
     "./navigation-progress": {
       "types": "./dist/primitives/navigation-progress.d.ts",
       "import": "./dist/primitives/navigation-progress.js"
@@ -71,6 +75,14 @@
       "types": "./dist/storefront/product-gallery.d.ts",
       "import": "./dist/storefront/product-gallery.js"
     },
+    "./delivery-note": {
+      "types": "./dist/storefront/delivery-note.d.ts",
+      "import": "./dist/storefront/delivery-note.js"
+    },
+    "./catalog": {
+      "types": "./dist/storefront/catalog.d.ts",
+      "import": "./dist/storefront/catalog.js"
+    },
     "./home-hero": {
       "types": "./dist/storefront/home-hero.d.ts",
       "import": "./dist/storefront/home-hero.js"
@@ -78,6 +90,10 @@
     "./quote-fields": {
       "types": "./dist/checkout/quote-fields.d.ts",
       "import": "./dist/checkout/quote-fields.js"
+    },
+    "./cart": {
+      "types": "./dist/checkout/cart.d.ts",
+      "import": "./dist/checkout/cart.js"
     },
     "./checkout-amounts": {
       "types": "./dist/checkout/checkout-amounts.d.ts",
@@ -87,6 +103,10 @@
       "types": "./dist/orders/delivery-codes.d.ts",
       "import": "./dist/orders/delivery-codes.js"
     },
+    "./order-table": {
+      "types": "./dist/orders/order-table.d.ts",
+      "import": "./dist/orders/order-table.js"
+    },
     "./order-status": {
       "types": "./dist/orders/order-status.d.ts",
       "import": "./dist/orders/order-status.js"
@@ -94,6 +114,10 @@
     "./pending-checkout-table": {
       "types": "./dist/orders/pending-checkout-table.d.ts",
       "import": "./dist/orders/pending-checkout-table.js"
+    },
+    "./status-page": {
+      "types": "./dist/primitives/status-page.d.ts",
+      "import": "./dist/primitives/status-page.js"
     },
     "./status-badge": {
       "types": "./dist/primitives/status-badge.d.ts",

@@ -74,7 +74,7 @@ export function HomeHero({
   )
 
   return (
-    <Box component="section" aria-labelledby="home-hero-title" className="misebako-hero-wrapper" py={{ base: 'md', md: 'xl' }}>
+    <Box component="section" aria-labelledby="home-hero-title" className="misebako-hero-wrapper">
       <div className="misebako-hero-inner">
         <Stack gap="md" align="flex-start" className="misebako-hero-heading">
           <Badge variant="light" radius="xl" size="md" leftSection={<Sparkles size={13} aria-hidden="true" />}>{eyebrow}</Badge>
