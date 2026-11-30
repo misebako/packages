@@ -359,6 +359,10 @@ describe('@misebako/sdk schemas', () => {
       partialRefundCount: 0,
     })
 
+    expect(defaultOrder).not.toHaveProperty('sessionUpdate')
+    expect(resellerOrderSummarySchema.parse({ ...defaultOrder, needsInput: null, sessionUpdate: { reason: null } })).toMatchObject({
+      sessionUpdate: { reason: null }, needsInput: null,
+    })
     const discountedOrder = resellerOrderSummarySchema.parse({
       id: '22222222-2222-4222-8222-222222222222',
       skuId: 'sku-1',

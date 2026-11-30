@@ -33,6 +33,7 @@ export const resellerOrderSummarySchema = z.object({
   partialRefundedMinor: z.string().regex(/^\d+$/),
   partialRefundCount: z.int().min(0),
   needsInput: resellerOrderNeedsInputSchema.nullable(),
+  sessionUpdate: z.object({ reason: z.string().nullable() }).optional(),
 })
 export type ResellerOrderSummary = z.infer<typeof resellerOrderSummarySchema>
 

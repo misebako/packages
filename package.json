@@ -1,6 +1,6 @@
 {
   "name": "@misebako/sdk",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Shared Zod contracts, money helpers, quote-form validators, catalog helpers, HMAC verification, and typed client for Misebako reseller stores (Noren).",
   "license": "Apache-2.0",
   "packageManager": "pnpm@12.18.0",
