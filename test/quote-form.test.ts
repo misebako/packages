@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  compactQuoteFieldAnswers,
   credentialDefaultMaxChars,
   isIntegerStepValid,
   publicQuoteFieldSchema,
@@ -61,5 +62,25 @@ describe('@misebako/sdk quote-form helpers', () => {
     expect(validateQuoteFieldAnswers(narrow, { session: 'x'.repeat(13) })).toBe(false)
     expect(validateQuoteFieldAnswers([{ ...declared, maxLength: 8 }], { session: 'x'.repeat(9) })).toBe(false)
     expect(publicQuoteFieldSchema.safeParse({ key: 'session', label: 'x', control: 'text', maxLength: 200_000 }).success).toBe(true)
+  })
+
+  it('lets the buyer leave an optional field blank and drops it before sending', () => {
+    const form = [
+      { key: 'session', label: 'Session', type: 'credential' as const },
+      { key: 'bill_name', label: 'Billing Name', optional: true, maxLength: 64 },
+    ]
+    expect(publicQuoteFieldSchema.parse(form[1]).optional).toBe(true)
+    expect(validateQuoteFieldAnswers(form, { session: '{}' })).toBe(true)
+    expect(validateQuoteFieldAnswers(form, { session: '{}', bill_name: '   ' })).toBe(true)
+    expect(validateQuoteFieldAnswers(form, { session: '{}', bill_name: 'Kaede Akino' })).toBe(true)
+    expect(validateQuoteFieldAnswers(form, { session: '{}', bill_name: 'x'.repeat(65) })).toBe(false)
+    expect(validateQuoteFieldAnswers(form, { session: '{}', bill_name: 'line\nbreak' })).toBe(false)
+    // Optional does not excuse the required field, nor allow keys the form does not have.
+    expect(validateQuoteFieldAnswers(form, { bill_name: 'Kaede' })).toBe(false)
+    expect(validateQuoteFieldAnswers(form, { session: '{}', other: 'x' })).toBe(false)
+    expect(validateQuoteFieldAnswers(form, { session: '' })).toBe(false)
+
+    expect(compactQuoteFieldAnswers(form, { session: ' ', bill_name: ' ' })).toEqual({ session: ' ' })
+    expect(compactQuoteFieldAnswers(form, { session: '{}', bill_name: 'Kaede' })).toEqual({ session: '{}', bill_name: 'Kaede' })
   })
 })

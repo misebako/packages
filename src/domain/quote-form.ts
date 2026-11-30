@@ -33,6 +33,8 @@ export const publicQuoteFieldSchema = z.object({
   step: z.int().optional(),
   control: z.enum(quoteFieldControls).optional(),
   maxLength: z.int().min(1).optional(),
+  /** The buyer may leave this field blank. A blank answer is dropped rather than sent. */
+  optional: z.boolean().optional(),
 })
 
 export type QuoteFieldLike = z.infer<typeof publicQuoteFieldSchema>
@@ -58,16 +60,45 @@ export function isIntegerStepValid(
   return Number.isSafeInteger(n) && n >= min && n <= max && (n - min) % step === 0
 }
 
-/** Validate buyer-supplied answers against a SKU quote form definition (runtime-agnostic). */
+function isBlank(raw: unknown): boolean {
+  return typeof raw !== 'string' || raw.trim().length === 0
+}
+
+/**
+ * Drop blank answers to `optional` fields, so a field the buyer left empty is not sent at all.
+ * Answers to required fields, and unknown keys, are kept for {@link validateQuoteFieldAnswers} to judge.
+ */
+export function compactQuoteFieldAnswers(
+  fields: readonly Pick<QuoteFieldLike, 'key' | 'optional'>[],
+  inputs: Record<string, string>,
+): Record<string, string> {
+  const optional = new Set(fields.filter(f => f.optional === true).map(f => f.key))
+  const kept: Record<string, string> = {}
+  for (const [k, v] of Object.entries(inputs)) {
+    if (!(optional.has(k) && isBlank(v))) kept[k] = v
+  }
+  return kept
+}
+
+/**
+ * Validate buyer-supplied answers against a SKU quote form definition (runtime-agnostic).
+ * Every required field needs an answer; an `optional` field may be absent or blank.
+ * Keys that are not fields of the form are rejected.
+ */
 export function validateQuoteFieldAnswers(
   fields: readonly QuoteFieldLike[],
   inputs: Record<string, string>,
 ): boolean {
-  if (Object.keys(inputs).length !== fields.length) return false
+  const keys = new Set(fields.map(f => f.key))
+  if (Object.keys(inputs).some(k => !keys.has(k))) return false
   for (const field of fields) {
-    if (!Object.hasOwn(inputs, field.key)) return false
+    if (!Object.hasOwn(inputs, field.key)) {
+      if (field.optional === true) continue
+      return false
+    }
     const raw = inputs[field.key]
     if (typeof raw !== 'string') return false
+    if (field.optional === true && isBlank(raw)) continue
     const kind = resolvedQuoteFieldType(field)
     if (kind === 'select') {
       if (!field.options?.includes(raw)) return false
