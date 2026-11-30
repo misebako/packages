@@ -359,10 +359,13 @@ describe('@misebako/sdk schemas', () => {
       partialRefundCount: 0,
     })
 
-    expect(defaultOrder).not.toHaveProperty('sessionUpdate')
-    expect(resellerOrderSummarySchema.parse({ ...defaultOrder, needsInput: null, sessionUpdate: { reason: null } })).toMatchObject({
-      sessionUpdate: { reason: null }, needsInput: null,
-    })
+    expect(defaultOrder).not.toHaveProperty('inputUpdate')
+    expect(resellerOrderSummarySchema.parse({ ...defaultOrder, needsInput: { fieldKey: 'otp', hint: 'Enter it', reason: 'credential_invalid', label: 'Code' } }).needsInput)
+      .toEqual({ fieldKey: 'otp', hint: 'Enter it', reason: 'credential_invalid', label: 'Code' })
+    const update = { fieldKey: 'token', reason: 'account_mismatch', label: 'Access Token', hint: 'Use the original account.' }
+    expect(resellerOrderSummarySchema.parse({ ...defaultOrder, needsInput: null, inputUpdate: update })).toMatchObject({ inputUpdate: update, needsInput: null })
+    expect(resellerOrderSummarySchema.parse({ ...defaultOrder, needsInput: null, inputUpdate: { fieldKey: 'token', reason: null } }).inputUpdate)
+      .toEqual({ fieldKey: 'token', reason: null })
     const discountedOrder = resellerOrderSummarySchema.parse({
       id: '22222222-2222-4222-8222-222222222222',
       skuId: 'sku-1',

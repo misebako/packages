@@ -5,8 +5,19 @@ export const resellerOrderNeedsInputSchema = z.object({
   fieldKey: z.string(),
   hint: z.string(),
   reason: z.string().nullable(),
+  /** The supplier's name for the field, in the buyer's language, when it has one. */
+  label: z.string().optional(),
 })
 export type ResellerOrderNeedsInput = z.infer<typeof resellerOrderNeedsInputSchema>
+
+export const resellerOrderInputUpdateSchema = z.object({
+  fieldKey: z.string(),
+  /** Why the last replacement was rejected, or null when none was. */
+  reason: z.string().nullable(),
+  label: z.string().optional(),
+  hint: z.string().optional(),
+})
+export type ResellerOrderInputUpdate = z.infer<typeof resellerOrderInputUpdateSchema>
 
 export const resellerOrderSummarySchema = z.object({
   id: z.uuid(),
@@ -33,7 +44,8 @@ export const resellerOrderSummarySchema = z.object({
   partialRefundedMinor: z.string().regex(/^\d+$/),
   partialRefundCount: z.int().min(0),
   needsInput: resellerOrderNeedsInputSchema.nullable(),
-  sessionUpdate: z.object({ reason: z.string().nullable() }).optional(),
+  /** An optional replacement the supplier accepts while the order keeps processing; never set while `needsInput` is. */
+  inputUpdate: resellerOrderInputUpdateSchema.optional(),
 })
 export type ResellerOrderSummary = z.infer<typeof resellerOrderSummarySchema>
 
