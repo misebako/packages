@@ -67,20 +67,20 @@ describe('@misebako/sdk quote-form helpers', () => {
   it('lets the buyer leave an optional field blank and drops it before sending', () => {
     const form = [
       { key: 'session', label: 'Session', type: 'credential' as const },
-      { key: 'bill_name', label: 'Billing Name', optional: true, maxLength: 64 },
+      { key: 'gift_note', label: 'Gift Note', optional: true, maxLength: 64 },
     ]
     expect(publicQuoteFieldSchema.parse(form[1]).optional).toBe(true)
     expect(validateQuoteFieldAnswers(form, { session: '{}' })).toBe(true)
-    expect(validateQuoteFieldAnswers(form, { session: '{}', bill_name: '   ' })).toBe(true)
-    expect(validateQuoteFieldAnswers(form, { session: '{}', bill_name: 'Kaede Akino' })).toBe(true)
-    expect(validateQuoteFieldAnswers(form, { session: '{}', bill_name: 'x'.repeat(65) })).toBe(false)
-    expect(validateQuoteFieldAnswers(form, { session: '{}', bill_name: 'line\nbreak' })).toBe(false)
+    expect(validateQuoteFieldAnswers(form, { session: '{}', gift_note: '   ' })).toBe(true)
+    expect(validateQuoteFieldAnswers(form, { session: '{}', gift_note: 'Surprise!' })).toBe(true)
+    expect(validateQuoteFieldAnswers(form, { session: '{}', gift_note: 'x'.repeat(65) })).toBe(false)
+    expect(validateQuoteFieldAnswers(form, { session: '{}', gift_note: 'line\nbreak' })).toBe(false)
     // Optional does not excuse the required field, nor allow keys the form does not have.
-    expect(validateQuoteFieldAnswers(form, { bill_name: 'Kaede' })).toBe(false)
+    expect(validateQuoteFieldAnswers(form, { gift_note: 'Surprise!' })).toBe(false)
     expect(validateQuoteFieldAnswers(form, { session: '{}', other: 'x' })).toBe(false)
     expect(validateQuoteFieldAnswers(form, { session: '' })).toBe(false)
 
-    expect(compactQuoteFieldAnswers(form, { session: ' ', bill_name: ' ' })).toEqual({ session: ' ' })
-    expect(compactQuoteFieldAnswers(form, { session: '{}', bill_name: 'Kaede' })).toEqual({ session: '{}', bill_name: 'Kaede' })
+    expect(compactQuoteFieldAnswers(form, { session: ' ', gift_note: ' ' })).toEqual({ session: ' ' })
+    expect(compactQuoteFieldAnswers(form, { session: '{}', gift_note: 'Surprise!' })).toEqual({ session: '{}', gift_note: 'Surprise!' })
   })
 })
