@@ -59,3 +59,20 @@ export {
   type NeedsInputFormProps,
   type OrderActionConfirmProps,
 } from './orders/order-status.js'
+export {
+  LockedPaymentMethodCard,
+  UnlockMethodDialog,
+  type LockedPaymentMethodCardProps,
+  type PaymentUnlockReason,
+  type UnlockMethodAlternative,
+  type UnlockMethodDialogProps,
+} from './checkout/payment-unlock.js'
+export { clearUnlockMethod, consumeUnlockMethod, readUnlockMethod, rememberUnlockMethod } from './checkout/unlock-intent.js'
+export {
+  EmailCodeSignIn,
+  type EmailCodeSignInLabels,
+  type EmailCodeSignInProps,
+  type EmailSignInStartResult,
+  type EmailSignInStep,
+  type EmailSignInVerifyResult,
+} from './primitives/email-code-sign-in.js'

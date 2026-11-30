@@ -371,3 +371,56 @@ html:root[data-mantine-color-scheme='dark'] .misebako-media {
     border-color: Highlight;
   }
 }
+
+/* Locked payment method: a full-size, tappable card that starts the unlock step. */
+.misebako-locked-method {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  width: 100%;
+  min-height: 3.5rem;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--mantine-color-body);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.misebako-locked-method:where(:not(:disabled, [data-static])):hover {
+  border-color: var(--mantine-color-dimmed);
+  background-color: var(--mantine-color-default-hover);
+}
+
+.misebako-locked-method:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+.misebako-locked-method:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.misebako-locked-method[data-static] {
+  cursor: default;
+  border-style: dashed;
+}
+
+.misebako-locked-method-chevron {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--mantine-color-dimmed);
+}
+
+.misebako-unlock-alternatives {
+  padding-top: var(--mantine-spacing-sm);
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .misebako-locked-method { transition: none; }
+}

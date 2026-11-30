@@ -42,6 +42,9 @@ Import individual subpaths to avoid pulling unused client modules, or import fro
 | `@misebako/ui/theme` | High-contrast palettes and Mantine theme presets (`misebakoColors`, `createMisebakoTheme`, `misebakoTheme`, `norenTheme`). |
 | `@misebako/ui/rich-text` | Safe ProseMirror/TipTap JSON renderer (`RichContent`, `isSafeHref`) usable in both Server and Client Components. |
 | `@misebako/ui/otp-input` | Accessible 6-digit `OtpCodeInput` with clipboard paste, `one-time-code` autofill, and keyboard navigation (`'use client'`). |
+| `@misebako/ui/email-code-sign-in` | Compact email-code sign-in (`EmailCodeSignIn`) for dialogs and cards: email, 6-digit code, optional passkey or account creation. Stronger credentials (password, authenticator) are handed to the full sign-in page through `onRedirect` (`'use client'`). |
+| `@misebako/ui/payment-unlock` | `LockedPaymentMethodCard` (a payment method that needs sign-in or a verified phone, shown as a button that starts the fix) and `UnlockMethodDialog` (explains the lock, hosts the unlock step and offers available methods) (`'use client'`). |
+| `@misebako/ui/unlock-intent` | Remembers the payment method a buyer was unlocking across a sign-in round trip (`rememberUnlockMethod`, `readUnlockMethod`, `consumeUnlockMethod`, `clearUnlockMethod`), in session storage, expiring after 30 minutes. |
 | `@misebako/ui/phone-verify-modal` | In-site phone binding and two-step rebinding modal (`PhoneVerifyModal`) with international calling codes and Bot Check integration (`'use client'`). |
 | `@misebako/ui/bot-check` | Multi-provider human verification hook and widgets (`useBotCheck`, `TurnstileWidget`, `HCaptchaWidget`, `RecaptchaWidget`, `BotCheckError`) (`'use client'`). |
 | `@misebako/ui/appearance-menu` | Color-scheme switcher (`AppearanceMenu`: `auto` / `light` / `dark`). Changes the provider preference without writing a cookie (`'use client'`). |

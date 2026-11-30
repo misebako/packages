@@ -102,6 +102,18 @@
     "./checkout-steps": {
       "types": "./dist/checkout/checkout-steps.d.ts",
       "import": "./dist/checkout/checkout-steps.js"
+    },
+    "./payment-unlock": {
+      "types": "./dist/checkout/payment-unlock.d.ts",
+      "import": "./dist/checkout/payment-unlock.js"
+    },
+    "./unlock-intent": {
+      "types": "./dist/checkout/unlock-intent.d.ts",
+      "import": "./dist/checkout/unlock-intent.js"
+    },
+    "./email-code-sign-in": {
+      "types": "./dist/primitives/email-code-sign-in.d.ts",
+      "import": "./dist/primitives/email-code-sign-in.js"
     }
   },
   "scripts": {
