@@ -50,17 +50,25 @@ export const resellerOrderSummarySchema = z.object({
 })
 export type ResellerOrderSummary = z.infer<typeof resellerOrderSummarySchema>
 
-export const resellerPendingCheckoutSchema = z.object({
+const checkoutSummarySchema = z.object({
   id: z.uuid(),
-  orderId: z.uuid().optional(),
-  state: z.enum(['OPEN', 'AWAITING_PAYMENT']),
   createdAt: z.iso.datetime(),
   totalMinor: z.string().regex(/^\d+$/),
   currency: z.string().length(3),
   items: z.array(z.object({ skuId: z.string().optional(), title: z.string(), quantity: z.int().positive() })).min(1),
+})
+export const resellerPendingCheckoutSchema = checkoutSummarySchema.extend({
+  orderId: z.uuid().optional(),
+  state: z.enum(['OPEN', 'AWAITING_PAYMENT']),
   checkoutUrl: z.url({ protocol: /^https?$/ }),
 })
 export type ResellerPendingCheckout = z.infer<typeof resellerPendingCheckoutSchema>
+
+export const resellerCheckoutRecordSchema = checkoutSummarySchema.extend({
+  orderId: z.uuid(),
+  state: z.enum(['AWAITING_PAYMENT', 'EXPIRED', 'CANCELLED', 'FALLBACK_WALLET']),
+})
+export type ResellerCheckoutRecord = z.infer<typeof resellerCheckoutRecordSchema>
 
 export const resellerOrderGroupSchema = z.object({
   id: z.uuid(),
@@ -78,6 +86,7 @@ export const resellerBuyerOrdersResponseSchema = z.object({
   orders: z.array(resellerOrderSummarySchema),
   orderGroups: z.array(resellerOrderGroupSchema).optional(),
   pendingCheckouts: z.array(resellerPendingCheckoutSchema).optional(),
+  checkoutHistory: z.array(resellerCheckoutRecordSchema).optional(),
 })
 export type ResellerBuyerOrdersResponse = z.infer<typeof resellerBuyerOrdersResponseSchema>
 
