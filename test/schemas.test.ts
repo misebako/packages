@@ -5,6 +5,8 @@ import {
   mailtoHref,
   parseHeroConfigByLocale,
   parseSocialLinks,
+  pickFaqLocale,
+  pickInfoPageLocale,
   publicBotCheckSchema,
   resellerAuthLogoutInputSchema,
   resellerAuthLogoutResponseSchema,
@@ -14,8 +16,10 @@ import {
   resellerBuyerOrdersResponseSchema,
   resellerCatalogItemSchema,
   resellerCheckoutCreateInputSchema,
+  resellerFaqSchema,
   resellerHelpDetailResponseSchema,
   resellerHelpListResponseSchema,
+  resellerInfoPageSchema,
   resellerOrderSummarySchema,
   resellerOriginalRefundResponseSchema,
   resellerPublicInfoSchema,
@@ -499,5 +503,72 @@ describe('@misebako/sdk schemas', () => {
       related: [],
     })
     expect(helpDetail.article.body.type).toBe('doc')
+  })
+
+  it('validates optional storefront iconUrl, info pages, FAQ groups, and locale pickers', () => {
+    const doc = {
+      type: 'doc' as const,
+      content: [{ type: 'paragraph' as const, content: [{ type: 'text' as const, text: 'Custom body copy.' }] }],
+    }
+    const aboutPage = resellerInfoPageSchema.parse({
+      locale: 'zh-CN',
+      title: '关于我们',
+      intro: '数字商品即时交付',
+      body: doc,
+    })
+    expect(aboutPage.title).toBe('关于我们')
+
+    const faq = resellerFaqSchema.parse({
+      locale: 'en-US',
+      groups: [{ title: 'Orders', items: [{ question: 'How fast?', answer: 'Instantly.' }] }],
+    })
+    expect(faq.groups).toHaveLength(1)
+
+    // Locale fallback helpers: zh-HK -> zh-CN -> en-US
+    expect(pickInfoPageLocale({ 'zh-CN': { title: '关于' }, 'en-US': { title: 'About' } }, 'zh-HK')).toEqual({
+      locale: 'zh-CN',
+      title: '关于',
+    })
+    expect(pickInfoPageLocale({ 'en-US': {} }, 'en-US')).toBeNull()
+    expect(pickFaqLocale({ 'zh-CN': [{ title: '订单', items: [{ question: '快吗？', answer: '秒发' }] }] }, 'zh-HK')).toEqual({
+      locale: 'zh-CN',
+      groups: [{ title: '订单', items: [{ question: '快吗？', answer: '秒发' }] }],
+    })
+    expect(pickFaqLocale({ 'zh-CN': [] }, 'zh-HK')).toEqual({ locale: 'zh-CN', groups: [] })
+    expect(pickFaqLocale(null, 'en-US')).toBeNull()
+
+    const baseInfo = {
+      id: '11111111-1111-4111-8111-111111111111',
+      name: 'Noren Store',
+      notice: null,
+      supportEmail: null,
+      socialLinks: {},
+      hero: null,
+      domain: 'noren.example.com',
+      currency: 'USD',
+      displayRates: [],
+      botCheck: { enabled: false as const },
+      affiliateEnabled: false,
+      revision: 2,
+    }
+    // Backwards-compatible when omitted
+    const withoutExtras = resellerPublicInfoSchema.parse(baseInfo)
+    expect(withoutExtras.iconUrl).toBeUndefined()
+    expect(withoutExtras.aboutPage).toBeUndefined()
+    expect(withoutExtras.privacyPage).toBeUndefined()
+    expect(withoutExtras.faq).toBeUndefined()
+
+    // Populated storefront settings
+    const withExtras = resellerPublicInfoSchema.parse({
+      ...baseInfo,
+      iconUrl: 'https://main.example.com/store-icon?v=11111111-1111-4111-8111-111111111111',
+      aboutPage,
+      privacyPage: null,
+      faq,
+    })
+    expect(withExtras.iconUrl).toContain('/store-icon')
+    expect(withExtras.aboutPage?.body?.type).toBe('doc')
+    expect(withExtras.privacyPage).toBeNull()
+    expect(withExtras.faq?.groups[0]?.title).toBe('Orders')
   })
 })
