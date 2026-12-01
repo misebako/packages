@@ -299,8 +299,12 @@ export function createResellerClient(options: ResellerClientOptions) {
       return parseJsonOrThrow(res, resellerHelpDetailResponseSchema)
     },
 
-    async listBuyerOrders(buyerToken: string, opts?: { orderId?: string }): Promise<ResellerBuyerOrdersResponse> {
-      const qs = opts?.orderId ? `?orderId=${encodeURIComponent(opts.orderId)}` : ''
+    async listBuyerOrders(buyerToken: string, opts?: { orderId?: string; q?: string }): Promise<ResellerBuyerOrdersResponse> {
+      const query = new URLSearchParams()
+      if (opts?.q) query.set('q', opts.q)
+      const legacyId = opts?.q || opts?.orderId
+      if (legacyId) query.set('orderId', legacyId)
+      const qs = query.size ? `?${query}` : ''
       const res = await requestRaw(`/orders${qs}`, {
         method: 'GET',
         buyerToken,

@@ -69,3 +69,15 @@ export function exactMinor(decimal: string, currency: string) {
   if (/[1-9]/.test(fraction.slice(digits))) throw new RangeError(`Amount exceeds the precision of ${currency}`)
   return BigInt(whole) * scale(currency) + BigInt(fraction.slice(0, digits).padEnd(digits, '0') || '0')
 }
+
+export function refundPreview(input: string, details: {
+  currency: string; principal: string; gross: string; paid: string; available: string; minimum?: string
+}) {
+  const principal = BigInt(details.principal), gross = BigInt(details.gross), paid = BigInt(details.paid)
+  const available = BigInt(details.available), minimum = BigInt(details.minimum ?? 1)
+  let minor = 0n
+  try { minor = exactMinor(input, details.currency) } catch {}
+  const output = principal > 0n ? (paid + minor) * gross / principal - paid * gross / principal : 0n
+  const canRequest = principal > 0n && gross > 0n && available > 0n && available >= minimum
+  return { minor, output, canRequest, valid: canRequest && minor > 0n && minor >= minimum && minor <= available && output > 0n }
+}

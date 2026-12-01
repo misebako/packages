@@ -21,6 +21,7 @@ export type ResellerOrderInputUpdate = z.infer<typeof resellerOrderInputUpdateSc
 
 export const resellerOrderSummarySchema = z.object({
   id: z.uuid(),
+  orderId: z.uuid().optional(),
   skuId: z.string(),
   title: z.string(),
   quantity: z.int(),
@@ -51,20 +52,31 @@ export type ResellerOrderSummary = z.infer<typeof resellerOrderSummarySchema>
 
 export const resellerPendingCheckoutSchema = z.object({
   id: z.uuid(),
+  orderId: z.uuid().optional(),
   state: z.enum(['OPEN', 'AWAITING_PAYMENT']),
   createdAt: z.iso.datetime(),
   totalMinor: z.string().regex(/^\d+$/),
   currency: z.string().length(3),
-  items: z.array(z.object({ title: z.string(), quantity: z.int().positive() })).min(1),
+  items: z.array(z.object({ skuId: z.string().optional(), title: z.string(), quantity: z.int().positive() })).min(1),
   checkoutUrl: z.url({ protocol: /^https?$/ }),
 })
 export type ResellerPendingCheckout = z.infer<typeof resellerPendingCheckoutSchema>
+
+export const resellerOrderGroupSchema = z.object({
+  id: z.uuid(),
+  createdAt: z.iso.datetime(),
+  currency: z.string().length(3),
+  totalMinor: z.string().regex(/^\d+$/),
+  itemIds: z.array(z.uuid()).min(1),
+})
+export type ResellerOrderGroup = z.infer<typeof resellerOrderGroupSchema>
 
 export const resellerBuyerOrdersResponseSchema = z.object({
   email: z.email(),
   walletAvailableMinor: z.string().regex(/^\d+$/).nullable(),
   currency: z.string().length(3),
   orders: z.array(resellerOrderSummarySchema),
+  orderGroups: z.array(resellerOrderGroupSchema).optional(),
   pendingCheckouts: z.array(resellerPendingCheckoutSchema).optional(),
 })
 export type ResellerBuyerOrdersResponse = z.infer<typeof resellerBuyerOrdersResponseSchema>
@@ -89,6 +101,7 @@ export const resellerOrderMutationResponseSchema = z.object({
 export type ResellerOrderMutationResponse = z.infer<typeof resellerOrderMutationResponseSchema>
 
 const minorAmount = z.string().regex(/^\d+$/)
+const refundCurrency = z.string().regex(/^[A-Z]{3}$/)
 export const resellerOriginalRefundInputSchema = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('request'), amountMinor: z.string().regex(/^[1-9]\d{0,18}$/).optional(), previousCase: z.uuid().optional() }),
   z.strictObject({ action: z.literal('withdraw'), caseId: z.uuid() }),
@@ -98,7 +111,7 @@ export type ResellerOriginalRefundInput = z.infer<typeof resellerOriginalRefundI
 export const resellerOriginalRefundResponseSchema = z.object({
   details: z.object({
     state: z.enum(['AVAILABLE', 'PENDING', 'APPROVED', 'PROCESSING', 'SUCCEEDED', 'FAILED', 'REJECTED', 'WITHDRAWN']),
-    caseId: z.uuid().optional(), closesOrder: z.boolean().optional(), currency: z.string().length(3), wireCurrency: z.string().length(3),
+    caseId: z.uuid().optional(), closesOrder: z.boolean().optional(), currency: refundCurrency, wireCurrency: refundCurrency,
     available: minorAmount, principal: minorAmount, gross: minorAmount, paid: minorAmount, minimum: minorAmount.optional(),
     amount: minorAmount.optional(), wireAmount: minorAmount.optional(),
   }).nullable(),

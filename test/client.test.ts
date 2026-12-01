@@ -3,6 +3,19 @@ import { callingCodeLabel } from '../src/core/calling-codes.js'
 import { createResellerClient, ResellerClientError } from '../src/client/index.js'
 
 describe('@misebako/sdk client', () => {
+  it('searches by order number without changing legacy exact-item lookups', async () => {
+    const queries: URLSearchParams[] = []
+    const client = createResellerClient({ upstreamOrigin: 'https://store.example.com', apiKey: 'fixture', fetcher: async input => {
+      queries.push(new URL(String(input)).searchParams)
+      return Response.json({ email: 'buyer@example.com', walletAvailableMinor: null, currency: 'USD', orders: [] })
+    } })
+    await client.listBuyerOrders('buyer-session', { q: '#ABCDEF12' })
+    expect(Object.fromEntries(queries[0]!)).toEqual({ q: '#ABCDEF12', orderId: '#ABCDEF12' })
+    const itemId = '11111111-1111-4111-8111-111111111111'
+    await client.listBuyerOrders('buyer-session', { orderId: itemId })
+    expect(Object.fromEntries(queries[1]!)).toEqual({ orderId: itemId })
+  })
+
   it('scopes original-refund requests to the buyer and distinguishes the order from the reviewed case', async () => {
     const orderId = '11111111-1111-4111-8111-111111111111', caseId = '22222222-2222-4222-8222-222222222222'
     const requests: unknown[] = []

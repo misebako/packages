@@ -17,6 +17,7 @@ import {
   resellerHelpDetailResponseSchema,
   resellerHelpListResponseSchema,
   resellerOrderSummarySchema,
+  resellerOriginalRefundResponseSchema,
   resellerPublicInfoSchema,
   resolveHeroConfig,
   sanitizeHeroConfigByLocale,
@@ -24,6 +25,14 @@ import {
 } from '../src/schemas/index.js'
 
 describe('@misebako/sdk schemas', () => {
+  it('validates both currencies before a client formats a refund', () => {
+    const details = { state: 'AVAILABLE', currency: 'USD', wireCurrency: 'EUR', available: '50', principal: '50', gross: '40', paid: '0' }
+    expect(resellerOriginalRefundResponseSchema.safeParse({ details }).success).toBe(true)
+    for (const key of ['currency', 'wireCurrency']) {
+      expect(resellerOriginalRefundResponseSchema.safeParse({ details: { ...details, [key]: '0!?' } }).success).toBe(false)
+    }
+  })
+
   it('reads legacy order lists and validates resumable checkout links', () => {
     const orders = { email: 'buyer@example.com', walletAvailableMinor: null, currency: 'USD', orders: [] }
     expect(resellerBuyerOrdersResponseSchema.parse(orders)).toEqual(orders)
@@ -32,6 +41,10 @@ describe('@misebako/sdk schemas', () => {
       totalMinor: '3000', currency: 'USD', items: [{ title: 'Voucher', quantity: 1 }], checkoutUrl: 'https://store.example/c/token',
     }
     expect(resellerBuyerOrdersResponseSchema.parse({ ...orders, pendingCheckouts: [checkout] }).pendingCheckouts).toEqual([checkout])
+    const orderId = '11111111-1111-4111-8111-111111111111'
+    const group = { id: orderId, createdAt: checkout.createdAt, totalMinor: '3000', currency: 'USD', itemIds: [checkout.id] }
+    const grouped = { ...orders, orderGroups: [group], pendingCheckouts: [{ ...checkout, orderId, items: [{ ...checkout.items[0], skuId: 'voucher' }] }] }
+    expect(resellerBuyerOrdersResponseSchema.parse(grouped)).toEqual(grouped)
     for (const checkoutUrl of ['http://localhost:3000/c/token', 'https://192.0.2.1/c/token', 'http://[::1]:3000/c/token']) {
       const localCheckout = { ...checkout, checkoutUrl }
       expect(resellerBuyerOrdersResponseSchema.parse({ ...orders, pendingCheckouts: [localCheckout] }).pendingCheckouts).toEqual([localCheckout])
