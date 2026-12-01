@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
-import { Group, Paper, Stack, Table, TableTbody, TableTd, TableTh, TableThead, TableTr, Text } from '@mantine/core'
+import { Paper, Table, TableTbody, TableTh, TableThead, TableTr } from '@mantine/core'
+import { OrderGroupBody } from './order-group-body.js'
+import { renderOrderRows } from './order-rows.js'
 
 export interface OrderTableRow {
   key: string
@@ -19,15 +21,23 @@ export interface OrderTableRow {
   action: ReactNode
 }
 
-export interface OrderTableProps {
+export interface OrderTableGroup {
+  key: string
+  heading?: { title: string; date: string; count?: string; status?: ReactNode; totalLabel: string; total: string }
+  defaultExpanded?: boolean
+  rows: readonly OrderTableRow[]
+  empty?: ReactNode
+}
+
+export type OrderTableProps = {
   /** Accessible name for the table. */
   label: string
   headers: { product: string; amount: string; status: string; actions: string }
-  rows: readonly OrderTableRow[]
-}
+} & ({ rows: readonly OrderTableRow[]; groups?: never } | { groups: readonly OrderTableGroup[]; rows?: never })
 
 /** Order list table shared by the main store and reseller stores; amount and status fold under the title on phones. */
-export function OrderTable({ label, headers, rows }: OrderTableProps) {
+export function OrderTable({ label, headers, rows, groups }: OrderTableProps) {
+  const sections: readonly OrderTableGroup[] = groups ?? [{ key: 'items', rows: rows ?? [] }]
   return (
     <Paper withBorder radius="md" style={{ overflow: 'hidden' }}>
       <Table aria-label={label} horizontalSpacing="md" verticalSpacing="sm">
@@ -39,26 +49,9 @@ export function OrderTable({ label, headers, rows }: OrderTableProps) {
             <TableTh ta="end">{headers.actions}</TableTh>
           </TableTr>
         </TableThead>
-        <TableTbody>
-          {rows.map(row => (
-            <TableTr key={row.key}>
-              <TableTd style={{ overflowWrap: 'anywhere' }}>
-                <Stack gap={2}>
-                  <Group gap={6} wrap="wrap">
-                    {typeof row.title === 'string' ? <Text fw={600} size="sm">{row.title}</Text> : row.title}
-                    {row.badges}
-                  </Group>
-                  {row.meta && <Text size="xs" c="dimmed">{row.meta}</Text>}
-                  {row.compactSummary && <Group gap={6} wrap="wrap" hiddenFrom="sm">{row.compactSummary}</Group>}
-                  {row.note}
-                </Stack>
-              </TableTd>
-              <TableTd visibleFrom="sm">{row.amount}</TableTd>
-              <TableTd visibleFrom="sm"><Group gap={6} wrap="wrap">{row.status}</Group></TableTd>
-              <TableTd ta="end">{row.action}</TableTd>
-            </TableTr>
-          ))}
-        </TableTbody>
+        {sections.map(section => section.heading
+          ? <OrderGroupBody key={section.key} group={section} heading={section.heading} />
+          : <TableTbody key={section.key}>{renderOrderRows(section, !!groups)}</TableTbody>)}
       </Table>
     </Paper>
   )

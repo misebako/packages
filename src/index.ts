@@ -106,20 +106,23 @@ export {
   type StatusBadgeProps,
   type StatusTone,
 } from './primitives/status-badge.js'
-export { OrderTable, type OrderTableProps, type OrderTableRow } from './orders/order-table.js'
+export { OrderTable, type OrderTableGroup, type OrderTableProps, type OrderTableRow } from './orders/order-table.js'
 export { StatusPage, type StatusPageProps } from './primitives/status-page.js'
 export { DeliveryCodeList, type DeliveryCodeListProps } from './orders/delivery-codes.js'
 export { CheckoutLink, PendingCheckoutTable, type PendingCheckoutRow } from './orders/pending-checkout-table.js'
 export {
   isAwaitingInput,
+  orderItemDisplayState,
   NeedsInputForm,
   OrderActionConfirm,
   orderStateColor,
   type NeedsInputFormProps,
   type OrderActionConfirmProps,
+  type OrderItemDisplayState,
 } from './orders/order-status.js'
 export {
   LockedPaymentMethodCard,
+  PaymentMethodChoice,
   UnlockMethodDialog,
   type LockedPaymentMethodCardProps,
   type PaymentUnlockReason,

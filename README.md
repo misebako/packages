@@ -43,7 +43,7 @@ Import individual subpaths to avoid pulling unused client modules, or import fro
 | `@misebako/ui/rich-text` | Safe ProseMirror/TipTap JSON renderer (`RichContent`, `isSafeHref`) usable in both Server and Client Components. |
 | `@misebako/ui/otp-input` | Accessible 6-digit `OtpCodeInput` with clipboard paste, `one-time-code` autofill, and keyboard navigation (`'use client'`). |
 | `@misebako/ui/email-code-sign-in` | Compact email-code sign-in (`EmailCodeSignIn`) for dialogs and cards: email, 6-digit code, optional passkey or account creation. Stronger credentials (password, authenticator) are handed to the full sign-in page through `onRedirect` (`'use client'`). |
-| `@misebako/ui/payment-unlock` | `LockedPaymentMethodCard` (a payment method that needs sign-in or a verified phone, shown as a button that starts the fix) and `UnlockMethodDialog` (explains the lock, hosts the unlock step and offers available methods) (`'use client'`). |
+| `@misebako/ui/payment-unlock` | `PaymentMethodChoice` (a native radio) and `LockedPaymentMethodCard` (opens sign-in or verification) share a layout for the method name and buyer fee. `UnlockMethodDialog` hosts verification and offers available alternatives (`'use client'`). |
 | `@misebako/ui/unlock-intent` | Remembers the payment method a buyer was unlocking across a sign-in round trip (`rememberUnlockMethod`, `readUnlockMethod`, `consumeUnlockMethod`, `clearUnlockMethod`), in session storage, expiring after 30 minutes. |
 | `@misebako/ui/phone-verify-modal` | In-site phone binding and two-step rebinding modal (`PhoneVerifyModal`) with international calling codes and Bot Check integration (`'use client'`). |
 | `@misebako/ui/bot-check` | Multi-provider human verification hook and widgets (`useBotCheck`, `TurnstileWidget`, `HCaptchaWidget`, `RecaptchaWidget`, `BotCheckError`) (`'use client'`). |
@@ -60,7 +60,7 @@ Import individual subpaths to avoid pulling unused client modules, or import fro
 | `@misebako/ui/checkout-amounts` | Order/cart pricing breakdown with promo savings and display FX conversion (`CheckoutAmounts`, `QuoteSummaryCard`) (`'use client'`). |
 | `@misebako/ui/cart` | Cart page layout and controls: `CartLayout`, `CartItemList`, `CartLine`, `CartRemoveButton` (asks before removing configured items), `CartUndoNotice`, `CartSummary`, and `PromoCodeInput`. The app keeps cart state and pricing. Server-renderable. |
 | `@misebako/ui/delivery-codes` | Delivered redeem-code / voucher viewer with one-click copy feedback (`DeliveryCodeList`) (`'use client'`). |
-| `@misebako/ui/order-table` | Order list table (`OrderTable`) with an accessible name; amount and status fold under the title on phones. Server-renderable. |
+| `@misebako/ui/order-table` | Server-renderable `OrderTable`. Pass `rows` for a flat list or `groups` for expandable orders with their reference, date and total. Groups with headings start collapsed unless `defaultExpanded` is set. Item amounts and statuses fold under the title on phones. |
 | `@misebako/ui/order-status` | Order status badge color mapping, paused-order credential submission, and action confirmation modals (`orderStateColor`, `isAwaitingInput`, `NeedsInputForm`, `OrderActionConfirm`) (`'use client'`). |
 | `@misebako/ui/status-page` | Not-found and error page message (`StatusPage`) with the title as the page `h1`. Server-renderable. |
 

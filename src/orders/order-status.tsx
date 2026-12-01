@@ -16,6 +16,17 @@ export function isAwaitingInput(order: { needsInput?: ResellerOrderNeedsInput | 
   return Boolean(order.needsInput) && (order.status === 'PENDING' || order.status === 'WAITING')
 }
 
+export type OrderItemDisplayState<State extends string> = State | 'NEEDS_INPUT' | 'REFUND_REQUESTED' | 'CANCEL_REQUESTED'
+
+export function orderItemDisplayState<State extends string>(order: {
+  status: State; needsInput?: ResellerOrderNeedsInput | null; refundState?: string | null; cancelRequested?: boolean
+}): OrderItemDisplayState<State> {
+  if (order.refundState === 'REQUESTED') return 'REFUND_REQUESTED'
+  if (order.cancelRequested && (order.status === 'PENDING' || order.status === 'WAITING')) return 'CANCEL_REQUESTED'
+  if (isAwaitingInput(order)) return 'NEEDS_INPUT'
+  return order.status
+}
+
 export interface NeedsInputFormProps {
   needsInput: ResellerOrderNeedsInput
   value: string

@@ -50,6 +50,10 @@ export function StatusBadge({ tone, children, withDot = true, size = 'sm', ...re
 /** Map an order lifecycle state to a tone. */
 export function orderStateTone(status: string): StatusTone {
   switch (status) {
+    case 'NEEDS_INPUT':
+    case 'CANCEL_REQUESTED':
+    case 'REFUND_REQUESTED':
+      return 'warning'
     case 'DELIVERED':
       return 'success'
     case 'REFUNDED':

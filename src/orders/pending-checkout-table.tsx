@@ -4,8 +4,8 @@ import type { ReactNode } from 'react'
 import { Badge, Button, Group, Paper, Table, Text } from '@mantine/core'
 import { ExternalLink } from 'lucide-react'
 
-export function CheckoutLink({ href, children }: { href: string; children: ReactNode }) {
-  return <Button component="a" href={href} target="_blank" rel="noopener noreferrer" size="xs" variant="light"
+export function CheckoutLink({ href, children, description }: { href: string; children: ReactNode; description?: string }) {
+  return <Button component="a" href={href} aria-description={description} target="_blank" rel="noopener noreferrer" size="xs" variant="light"
     rightSection={<ExternalLink size={13} aria-hidden />}>{children}</Button>
 }
 

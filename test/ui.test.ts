@@ -228,12 +228,12 @@ describe('@misebako/ui', () => {
       ],
       values: {},
       onChange: () => undefined,
-      labels: { optional: '选填' },
+      labels: { optional: '可选' },
     })
     const [session, giftNote] = el?.props?.children as Array<{ type: unknown; props: Record<string, unknown> }>
     expect(session!.props.required).toBe(true)
     expect(giftNote!.type).toBe(TextInput)
     expect(giftNote!.props).toMatchObject({ required: false, maxLength: 64, value: '' })
-    expect(JSON.stringify(giftNote!.props.label)).toContain('选填')
+    expect(JSON.stringify(giftNote!.props.label)).toContain('可选')
   })
 })

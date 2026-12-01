@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MantineProvider } from '@mantine/core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { LockedPaymentMethodCard } from '../src/checkout/payment-unlock.js'
+import { LockedPaymentMethodCard, PaymentMethodChoice } from '../src/checkout/payment-unlock.js'
 import { EmailCodeSignIn, type EmailCodeSignInLabels } from '../src/primitives/email-code-sign-in.js'
 import { clearUnlockMethod, consumeUnlockMethod, readUnlockMethod, rememberUnlockMethod } from '../src/checkout/unlock-intent.js'
 
@@ -49,13 +49,29 @@ describe('unlock intent', () => {
   })
 })
 
+describe('PaymentMethodChoice', () => {
+  it('keeps the selected radio and its fee description when payment is busy', () => {
+    const html = render(createElement(PaymentMethodChoice, {
+      group: 'payment', value: 'crypto', name: 'Crypto', checked: true, disabled: true, onSelect: () => {},
+      fee: { label: 'No Fee', free: true }, detail: 'Payment Page',
+    }))
+    expect(html).toMatch(/<input [^>]*type="radio"[^>]*aria-label="Crypto"[^>]*checked=""/)
+    expect(html).toMatch(/<input [^>]*disabled=""/)
+    const description = html.match(/aria-describedby="([^"]+) ([^"]+)"/)
+    expect(description).not.toBeNull()
+    expect(html).toContain(`id="${description![1]}" class="misebako-method-fee" data-free="true">No Fee`)
+    expect(html).toContain(`id="${description![2]}" class="misebako-method-detail">Payment Page`)
+  })
+})
+
 describe('LockedPaymentMethodCard', () => {
   it('is a button that names the fix when it can be unlocked', () => {
     const html = render(createElement(LockedPaymentMethodCard, {
-      name: 'Alipay', detail: 'QR code', reason: 'login_required', reasonLabel: 'Sign in to use', onUnlock: () => {},
+      name: 'Alipay', fee: { label: 'Fee: 6%', free: false }, detail: 'QR code', reason: 'login_required', reasonLabel: 'Sign in to use', onUnlock: () => {},
     }))
     expect(html).toMatch(/<button type="button" class="misebako-locked-method"/)
     expect(html).toContain('data-reason="login_required"')
+    expect(html).toContain('class="misebako-method-fee">Fee: 6%')
     expect(html).toContain('Sign in to use')
     expect(html).toContain('misebako-locked-method-chevron')
   })

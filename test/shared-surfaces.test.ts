@@ -1,12 +1,33 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MantineProvider } from '@mantine/core'
 import { describe, expect, it } from 'vitest'
 import { HelpArticleCards, ProductCardPrice, StockBadge } from '../src/storefront/catalog.js'
 import { CartRemoveButton } from '../src/checkout/cart.js'
 import { navCurrent } from '../src/layout/store-chrome.js'
 import { OrderTable } from '../src/orders/order-table.js'
+import { orderItemDisplayState, orderStateColor } from '../src/orders/order-status.js'
+import { CheckoutLink } from '../src/orders/pending-checkout-table.js'
 
 describe('shared storefront surfaces', () => {
+  it('distinguishes buyer input and requests from waiting for stock', () => {
+    const waiting = { status: 'WAITING', needsInput: { fieldKey: 'otp', hint: 'Code', reason: null } }
+    expect(orderItemDisplayState(waiting)).toBe('NEEDS_INPUT')
+    expect(orderItemDisplayState({ ...waiting, needsInput: null })).toBe('WAITING')
+    expect(orderItemDisplayState({ ...waiting, cancelRequested: true })).toBe('CANCEL_REQUESTED')
+    expect(orderItemDisplayState({ ...waiting, cancelRequested: true, refundState: 'REQUESTED' })).toBe('REFUND_REQUESTED')
+    expect(orderItemDisplayState({ ...waiting, status: 'DELIVERED', cancelRequested: true })).toBe('DELIVERED')
+    expect(orderStateColor('NEEDS_INPUT')).toBe('orange')
+  })
+
+  it('describes a checkout link without lengthening its label', () => {
+    const link = CheckoutLink({ href: '/checkout', children: 'Pay', description: 'Amount due: $9' })
+    expect(link.props['aria-description']).toBe('Amount due: $9')
+    expect(link.props.children).toBe('Pay')
+  })
+
   it('keeps server-renderable modules free of a use client directive', () => {
     for (const file of ['storefront/catalog.js', 'checkout/cart.js', 'orders/order-table.js', 'layout/store-chrome.js', 'primitives/status-page.js']) {
       const code = readFileSync(resolve(import.meta.dirname, '..', 'dist', file), 'utf8')
@@ -76,5 +97,27 @@ describe('shared storefront surfaces', () => {
     const serialized = JSON.stringify(table)
     expect(serialized).toContain('"aria-label":"My Orders"')
     expect(serialized).toContain('"hiddenFrom":"sm"')
+  })
+
+  it('keeps items in their order and allows unpaid and ungrouped history', () => {
+    const table = OrderTable({
+      label: 'My Orders',
+      headers: { product: 'Product', amount: 'Amount', status: 'Status', actions: 'Actions' },
+      groups: [
+        { key: 'paid', heading: { title: 'Order #12345678', date: 'Dec 1', count: '2 Items', totalLabel: 'Total', total: '$9' },
+          rows: ['A', 'B'].map(title => ({ key: title, title, amount: '$4.50', status: 'Delivered', action: 'View' })) },
+        { key: 'expired', defaultExpanded: true, heading: { title: 'Order #87654321', date: 'Nov 30', totalLabel: 'Total', total: '$2' }, rows: [], empty: 'Expired' },
+        { key: 'legacy', rows: [{ key: 'C', title: 'Unlinked Item', amount: '$1', status: 'Delivered', action: 'View' }] },
+      ],
+    })
+    const markup = renderToStaticMarkup(createElement(MantineProvider, { children: table }))
+    const sections = [...markup.matchAll(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/g)].map(match => match[1])
+    expect(sections).toHaveLength(3)
+    expect(sections[0]).toContain('scope="rowgroup"')
+    expect(sections[0]).toMatch(/aria-label="Order #12345678" aria-expanded="false"/)
+    expect(sections[0].match(/hidden=""/g)).toHaveLength(2)
+    expect(sections[1]).toMatch(/aria-label="Order #87654321" aria-expanded="true"/)
+    expect(sections[1]).toContain('Expired')
+    expect(sections[2]).not.toContain('aria-expanded')
   })
 })

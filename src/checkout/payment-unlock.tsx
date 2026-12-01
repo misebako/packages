@@ -1,17 +1,43 @@
 'use client'
 
-import type { ReactNode } from 'react'
-import { Badge, Button, Group, Modal, Stack, Text } from '@mantine/core'
+import { useId, type ReactNode } from 'react'
+import { Button, Group, Modal, Stack, Text } from '@mantine/core'
 import { ChevronRight, Lock, Smartphone } from 'lucide-react'
 import { CheckoutSteps, type CheckoutStepsProps } from './checkout-steps.js'
 
 export type PaymentUnlockReason = 'login_required' | 'phone_required'
+
+type MethodFee = { label: string; free: boolean }
+type MethodContentProps = { name: string; detail?: ReactNode; fee?: MethodFee; extra?: ReactNode }
+
+function MethodContent({ name, detail, fee, extra, id }: MethodContentProps & { id?: string }) {
+  return <span className="misebako-method-content">
+    <span className="misebako-method-heading">
+      <span className="misebako-method-name">{name}</span>
+      {fee && <span id={id && `${id}-fee`} className="misebako-method-fee" data-free={fee.free || undefined}>{fee.label}</span>}
+    </span>
+    {(detail || extra) && <span id={id && `${id}-detail`} className="misebako-method-detail">{detail}{extra}</span>}
+  </span>
+}
+
+export function PaymentMethodChoice({ group, value, checked, disabled, onSelect, ...content }: MethodContentProps & {
+  group: string; value: string; checked: boolean; disabled?: boolean; onSelect: (value: string) => void
+}) {
+  const descriptionId = useId()
+  const describedBy = [content.fee && `${descriptionId}-fee`, (content.detail || content.extra) && `${descriptionId}-detail`].filter(Boolean).join(' ')
+  return <label className="misebako-method-choice" data-checked={checked || undefined} data-disabled={disabled || undefined}>
+    <input type="radio" name={group} value={value} checked={checked} disabled={disabled}
+      aria-label={content.name} aria-describedby={describedBy || undefined} onChange={() => onSelect(value)} />
+    <MethodContent id={descriptionId} {...content} />
+  </label>
+}
 
 export interface LockedPaymentMethodCardProps {
   /** Display name of the payment method. */
   name: string
   /** Secondary line, e.g. "QR code" or "Redirect". */
   detail?: ReactNode
+  fee?: MethodFee
   reason: PaymentUnlockReason
   /** Short tag that names the fix, e.g. "Sign in to use" or "Verify phone to use". */
   reasonLabel: string
@@ -30,6 +56,7 @@ export interface LockedPaymentMethodCardProps {
 export function LockedPaymentMethodCard({
   name,
   detail,
+  fee,
   reason,
   reasonLabel,
   extra,
@@ -40,23 +67,13 @@ export function LockedPaymentMethodCard({
   const Icon = reason === 'login_required' ? Lock : Smartphone
   const body = (
     <>
-      <Stack gap={2} miw={0} flex={1}>
-        <Text size="sm" fw={600} lh={1.3}>{name}</Text>
-        <Group gap={6} wrap="wrap">
-          {detail && <Text size="xs" c="dimmed" lh={1.3}>{detail}</Text>}
-          <Badge
-            size="xs"
-            variant="light"
-            color={reason === 'login_required' ? 'blue' : 'orange'}
-            radius="sm"
-            leftSection={<Icon size={10} aria-hidden="true" />}
-          >
-            {reasonLabel}
-          </Badge>
-          {extra}
-        </Group>
-      </Stack>
-      {onUnlock && <span className="misebako-locked-method-chevron"><ChevronRight size={18} aria-hidden="true" /></span>}
+      <Icon className="misebako-method-lock" size={16} aria-hidden="true" />
+      <MethodContent name={name} fee={fee} extra={extra} detail={<>
+        <span className="misebako-method-requirement">{reasonLabel}
+          {onUnlock && <ChevronRight className="misebako-locked-method-chevron" size={14} aria-hidden="true" />}
+        </span>
+        {detail}
+      </>} />
     </>
   )
   const classes = ['misebako-locked-method', className].filter(Boolean).join(' ')
