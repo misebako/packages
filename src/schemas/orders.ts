@@ -29,6 +29,8 @@ export const resellerOrderSummarySchema = z.object({
   currency: z.string().length(3),
   status: z.enum(resellerOrderStates),
   refundState: z.string(),
+  refundUntil: z.iso.datetime().optional(),
+  refundClosedAt: z.iso.datetime().optional(),
   reason: z.string().nullable(),
   createdAt: z.iso.datetime(),
   hasDelivery: z.boolean(),
