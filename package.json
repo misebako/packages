@@ -138,6 +138,26 @@
     "./email-code-sign-in": {
       "types": "./dist/primitives/email-code-sign-in.d.ts",
       "import": "./dist/primitives/email-code-sign-in.js"
+    },
+    "./original-refund": {
+      "types": "./dist/orders/original-refund.d.ts",
+      "import": "./dist/orders/original-refund.js"
+    },
+    "./offer-price": {
+      "types": "./dist/storefront/offer-price.d.ts",
+      "import": "./dist/storefront/offer-price.js"
+    },
+    "./product-detail": {
+      "types": "./dist/storefront/product-detail.d.ts",
+      "import": "./dist/storefront/product-detail.js"
+    },
+    "./display-currency": {
+      "types": "./dist/primitives/display-currency.d.ts",
+      "import": "./dist/primitives/display-currency.js"
+    },
+    "./info-page": {
+      "types": "./dist/storefront/info-page.d.ts",
+      "import": "./dist/storefront/info-page.js"
     }
   },
   "scripts": {
