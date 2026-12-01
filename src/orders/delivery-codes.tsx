@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, Code, CopyButton, Group, Paper, Stack } from '@mantine/core'
+import { Button, Code, CopyButton, Group, Paper, Stack, VisuallyHidden } from '@mantine/core'
 import { Check, Copy, Download } from 'lucide-react'
 
 export interface DeliveryCodeListProps {
@@ -94,9 +94,9 @@ export function DeliveryCodeList({
                   >
                     {copied ? copiedLabel : copyLabel}
                   </Button>
-                  <span className="mantine-visually-hidden" role="status" aria-live="polite">
+                  <VisuallyHidden role="status" aria-live="polite">
                     {copied ? copiedLabel : ''}
-                  </span>
+                  </VisuallyHidden>
                 </>
               )}
             </CopyButton>
