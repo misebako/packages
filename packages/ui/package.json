@@ -1,0 +1,194 @@
+{
+  "name": "@misebako/ui",
+  "version": "0.5.1",
+  "description": "Shared React 19 + Mantine 9 commerce UI components and theme for Misebako and Noren reseller stores.",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/misebako/ui.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": [
+    "./dist/styles.css"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./theme": {
+      "types": "./dist/theme/index.d.ts",
+      "import": "./dist/theme/index.js"
+    },
+    "./rich-text": {
+      "types": "./dist/primitives/rich-text.d.ts",
+      "import": "./dist/primitives/rich-text.js"
+    },
+    "./otp-input": {
+      "types": "./dist/primitives/otp-input.d.ts",
+      "import": "./dist/primitives/otp-input.js"
+    },
+    "./phone-verify-modal": {
+      "types": "./dist/primitives/phone-verify-modal.d.ts",
+      "import": "./dist/primitives/phone-verify-modal.js"
+    },
+    "./bot-check": {
+      "types": "./dist/primitives/bot-check.d.ts",
+      "import": "./dist/primitives/bot-check.js"
+    },
+    "./appearance-menu": {
+      "types": "./dist/primitives/appearance-menu.d.ts",
+      "import": "./dist/primitives/appearance-menu.js"
+    },
+    "./appearance-provider": {
+      "types": "./dist/primitives/appearance-provider.d.ts",
+      "import": "./dist/primitives/appearance-provider.js"
+    },
+    "./store-chrome": {
+      "types": "./dist/layout/store-chrome.d.ts",
+      "import": "./dist/layout/store-chrome.js"
+    },
+    "./navigation-progress": {
+      "types": "./dist/primitives/navigation-progress.d.ts",
+      "import": "./dist/primitives/navigation-progress.js"
+    },
+    "./region-menu": {
+      "types": "./dist/primitives/region-menu.d.ts",
+      "import": "./dist/primitives/region-menu.js"
+    },
+    "./currency-select": {
+      "types": "./dist/primitives/currency-select.d.ts",
+      "import": "./dist/primitives/currency-select.js"
+    },
+    "./product-gallery": {
+      "types": "./dist/storefront/product-gallery.d.ts",
+      "import": "./dist/storefront/product-gallery.js"
+    },
+    "./delivery-note": {
+      "types": "./dist/storefront/delivery-note.d.ts",
+      "import": "./dist/storefront/delivery-note.js"
+    },
+    "./catalog": {
+      "types": "./dist/storefront/catalog.d.ts",
+      "import": "./dist/storefront/catalog.js"
+    },
+    "./home-hero": {
+      "types": "./dist/storefront/home-hero.d.ts",
+      "import": "./dist/storefront/home-hero.js"
+    },
+    "./quote-fields": {
+      "types": "./dist/checkout/quote-fields.d.ts",
+      "import": "./dist/checkout/quote-fields.js"
+    },
+    "./cart": {
+      "types": "./dist/checkout/cart.d.ts",
+      "import": "./dist/checkout/cart.js"
+    },
+    "./checkout-amounts": {
+      "types": "./dist/checkout/checkout-amounts.d.ts",
+      "import": "./dist/checkout/checkout-amounts.js"
+    },
+    "./delivery-codes": {
+      "types": "./dist/orders/delivery-codes.d.ts",
+      "import": "./dist/orders/delivery-codes.js"
+    },
+    "./order-table": {
+      "types": "./dist/orders/order-table.d.ts",
+      "import": "./dist/orders/order-table.js"
+    },
+    "./order-status": {
+      "types": "./dist/orders/order-status.d.ts",
+      "import": "./dist/orders/order-status.js"
+    },
+    "./pending-checkout-table": {
+      "types": "./dist/orders/pending-checkout-table.d.ts",
+      "import": "./dist/orders/pending-checkout-table.js"
+    },
+    "./status-page": {
+      "types": "./dist/primitives/status-page.d.ts",
+      "import": "./dist/primitives/status-page.js"
+    },
+    "./status-badge": {
+      "types": "./dist/primitives/status-badge.d.ts",
+      "import": "./dist/primitives/status-badge.js"
+    },
+    "./checkout-steps": {
+      "types": "./dist/checkout/checkout-steps.d.ts",
+      "import": "./dist/checkout/checkout-steps.js"
+    },
+    "./payment-unlock": {
+      "types": "./dist/checkout/payment-unlock.d.ts",
+      "import": "./dist/checkout/payment-unlock.js"
+    },
+    "./unlock-intent": {
+      "types": "./dist/checkout/unlock-intent.d.ts",
+      "import": "./dist/checkout/unlock-intent.js"
+    },
+    "./email-code-sign-in": {
+      "types": "./dist/primitives/email-code-sign-in.d.ts",
+      "import": "./dist/primitives/email-code-sign-in.js"
+    },
+    "./original-refund": {
+      "types": "./dist/orders/original-refund.d.ts",
+      "import": "./dist/orders/original-refund.js"
+    },
+    "./offer-price": {
+      "types": "./dist/storefront/offer-price.d.ts",
+      "import": "./dist/storefront/offer-price.js"
+    },
+    "./product-detail": {
+      "types": "./dist/storefront/product-detail.d.ts",
+      "import": "./dist/storefront/product-detail.js"
+    },
+    "./display-currency": {
+      "types": "./dist/primitives/display-currency.d.ts",
+      "import": "./dist/primitives/display-currency.js"
+    },
+    "./info-page": {
+      "types": "./dist/storefront/info-page.d.ts",
+      "import": "./dist/storefront/info-page.js"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json && cp src/styles.css dist/styles.css",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "pnpm run build && pnpm run test"
+  },
+  "dependencies": {
+    "@misebako/sdk": "^0.2.7"
+  },
+  "peerDependencies": {
+    "@mantine/core": "^9.0.0",
+    "@mantine/hooks": "^9.0.0",
+    "lucide-react": ">=0.400.0 || ^1.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@mantine/core": "9.8.2",
+    "@mantine/hooks": "9.8.2",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "lucide-react": "1.78.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}

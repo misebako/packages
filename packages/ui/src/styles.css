@@ -1,0 +1,732 @@
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html:root,
+html:root[data-mantine-color-scheme='light'] {
+  --mantine-color-dimmed: #555e67;
+  --misebako-hero-from: var(--mantine-color-blue-8);
+  --misebako-hero-to: var(--mantine-color-cyan-8);
+  --misebako-focus-border: var(--mantine-primary-color-filled);
+  --misebako-error-border: var(--mantine-color-error);
+  --misebako-navigation-progress-color: var(--mantine-primary-color-8);
+}
+
+html:root[data-mantine-color-scheme='dark'] {
+  --mantine-color-dimmed: #a6adb5;
+  --misebako-hero-from: var(--mantine-color-blue-4);
+  --misebako-hero-to: var(--mantine-color-cyan-4);
+  --misebako-focus-border: var(--mantine-primary-color-4);
+  --misebako-error-border: var(--mantine-color-danger-4);
+  --misebako-navigation-progress-color: var(--mantine-primary-color-4);
+}
+
+.navigation-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--mantine-z-index-max);
+  height: 3px;
+  background-color: var(--misebako-navigation-progress-color);
+  box-shadow: 0 1px 0 var(--mantine-color-body);
+  pointer-events: none;
+  transform-origin: left center;
+  visibility: hidden;
+  opacity: 0;
+  transition: transform 120ms ease-out, opacity 120ms ease-out, visibility 0s linear 120ms;
+}
+
+.navigation-progress[data-pending] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 100ms ease-out;
+  animation: navigation-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) both;
+}
+
+@keyframes navigation-progress {
+  from { transform: scaleX(0.12); }
+  to { transform: scaleX(0.92); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navigation-progress { transition: none; }
+  .navigation-progress[data-pending] {
+    transform: scaleX(0.35);
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .navigation-progress { background-color: Highlight; forced-color-adjust: none; }
+}
+
+html:root[data-mantine-color-scheme='dark'] .mantine-focus-auto:focus-visible {
+  outline-color: var(--mantine-primary-color-4);
+}
+
+@media (max-width: 48em) {
+  .mantine-Input-input,
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+body {
+  overflow-wrap: break-word;
+}
+
+/* Equal-width digits only where numbers line up or change: prices, amounts, tables, number fields. */
+.tabular-nums,
+.mantine-Table-table,
+.mantine-NumberInput-input {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Badges read in the label's own Title Case, like status badges and the copy glossary. */
+.mantine-Badge-root {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/*
+ * Touch targets: on coarse pointers every control is at least 44px (Apple HIG 44x44pt).
+ * Mantine sizes stay as they are for mouse and trackpad; only the small steps grow here.
+ */
+@media (pointer: coarse) {
+  .mantine-Button-root {
+    --button-height-xs: 2.75rem;
+    --button-height-sm: 2.75rem;
+    --button-height-md: 2.75rem;
+    --button-height-compact-xs: 2.75rem;
+    --button-height-compact-sm: 2.75rem;
+    --button-height-compact-md: 2.75rem;
+    --button-height-compact-lg: 2.75rem;
+    --button-height-compact-xl: 2.75rem;
+  }
+
+  .mantine-ActionIcon-root {
+    --ai-size-xs: 2.75rem;
+    --ai-size-sm: 2.75rem;
+    --ai-size-md: 2.75rem;
+    --ai-size-lg: 2.75rem;
+    --ai-size-input-xs: 2.75rem;
+    --ai-size-input-sm: 2.75rem;
+    --ai-size-input-md: 2.75rem;
+  }
+
+  .mantine-CloseButton-root {
+    --cb-size-xs: 2.75rem;
+    --cb-size-sm: 2.75rem;
+    --cb-size-md: 2.75rem;
+    --cb-size-lg: 2.75rem;
+  }
+
+  .mantine-Input-wrapper {
+    --input-height-xs: 2.75rem;
+    --input-height-sm: 2.75rem;
+    --input-height-md: 2.75rem;
+  }
+
+  /* Stepper arrows can't reach 44px inside a field; the numeric keyboard replaces them. */
+  .mantine-NumberInput-controls {
+    display: none;
+  }
+
+  .misebako-touch-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+  }
+
+  /* Block-level so the store name can still truncate. */
+  .misebako-brand-link {
+    line-height: 2.75rem;
+  }
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.mantine-Typography-root p {
+  text-wrap: auto;
+}
+
+.misebako-rich-text {
+  max-width: 70ch;
+}
+
+.misebako-rich-text a {
+  text-decoration: underline;
+  text-underline-position: from-font;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 0.14em;
+}
+
+.misebako-media {
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
+
+html:root[data-mantine-color-scheme='dark'] .misebako-media {
+  outline-color: oklch(1 0 0 / 0.1);
+}
+
+.misebako-hero-wrapper {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+  background: linear-gradient(110deg, var(--mantine-color-body) 20%, var(--mantine-primary-color-light));
+}
+
+.misebako-hero-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image: radial-gradient(var(--mantine-color-default-border) 1px, transparent 1px);
+  background-size: 12px 12px;
+  mask-image: linear-gradient(105deg, transparent 45%, black);
+}
+
+.misebako-hero-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mantine-spacing-md);
+}
+
+.misebako-hero-highlights-wide {
+  display: none;
+}
+
+.misebako-hero-disclosure {
+  width: 100%;
+}
+
+.misebako-hero-disclosure summary {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 2.75rem;
+  align-content: center;
+  padding-inline: var(--mantine-spacing-sm);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-default);
+  cursor: pointer;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+@media (min-width: 62em) {
+  .misebako-hero-inner {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: 'heading search' 'copy search';
+    column-gap: 2.5rem;
+  }
+
+  .misebako-hero-heading { grid-area: heading; align-self: end; }
+  .misebako-hero-copy { grid-area: copy; align-self: start; }
+  .misebako-hero-panel { grid-area: search; align-self: center; }
+  .misebako-hero-highlights-wide { display: block; }
+  .misebako-hero-disclosure { display: none; }
+}
+
+.misebako-hero-title {
+  font-size: clamp(1.85rem, 4vw, 2.95rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.misebako-hero-highlight {
+  background-image: linear-gradient(
+    120deg,
+    var(--misebako-hero-from) 0%,
+    var(--misebako-hero-to) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.misebako-hero-panel {
+  background: color-mix(in srgb, var(--mantine-color-body) 86%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.catalog-card:hover,
+.catalog-card:focus-visible {
+  border-color: var(--misebako-focus-border);
+}
+
+/* Storefront catalog: product cards, directory header, category list and buy panel. */
+.misebako-product-card {
+  overflow-wrap: anywhere;
+}
+
+.misebako-product-card-cover {
+  position: relative;
+}
+
+.misebako-product-card-stock {
+  position: absolute;
+  inset-inline-start: var(--mantine-spacing-sm);
+  inset-block-end: var(--mantine-spacing-sm);
+  max-inline-size: calc(100% - 2 * var(--mantine-spacing-sm));
+  display: flex;
+  background: var(--mantine-color-body);
+  border-radius: var(--mantine-radius-xl);
+}
+
+.misebako-product-card-arrow {
+  flex-shrink: 0;
+  margin-block-start: 0.3em;
+  color: var(--mantine-color-dimmed);
+}
+
+.misebako-product-card:is(:hover, :focus-visible) .misebako-product-card-arrow {
+  color: var(--misebako-focus-border);
+}
+
+.misebako-product-card-price {
+  margin-block-start: auto;
+  padding-block-start: var(--mantine-spacing-sm);
+  border-block-start: 1px solid var(--mantine-color-default-border);
+}
+
+.misebako-catalog-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-md);
+  padding-block-end: var(--mantine-spacing-md);
+  border-block-end: 1px solid var(--mantine-color-default-border);
+}
+
+.misebako-catalog-header h1 {
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.misebako-catalog-search {
+  flex: 0 1 17rem;
+  min-width: 0;
+}
+
+.misebako-category-nav {
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 2px;
+}
+
+.misebako-category-link {
+  flex-shrink: 0;
+  overflow-wrap: anywhere;
+}
+
+.misebako-category-link[aria-current='page'] {
+  font-weight: 650;
+}
+
+.misebako-delivery-note {
+  color: var(--mantine-color-text);
+}
+
+.misebako-delivery-note-icon {
+  flex-shrink: 0;
+  margin-block-start: 0.15em;
+  color: var(--mantine-color-dimmed);
+}
+
+.misebako-buy-panel {
+  background: var(--mantine-color-gray-0);
+}
+
+html:root[data-mantine-color-scheme='dark'] .misebako-buy-panel {
+  background: var(--mantine-color-dark-6);
+}
+
+@media (max-width: 47.99em) {
+  .misebako-catalog-search { flex-basis: 100%; }
+  .misebako-category-link { max-inline-size: 85%; }
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: var(--mantine-spacing-xs);
+  inset-inline-start: var(--mantine-spacing-md);
+  z-index: 10;
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+.skip-link:focus {
+  position: fixed;
+  z-index: 400;
+}
+
+.store-nav-links {
+  justify-content: flex-start;
+}
+
+@media (min-width: 48em) {
+  .store-nav-links {
+    justify-content: flex-end;
+  }
+}
+
+.promo-verified:focus-visible {
+  border-color: var(--mantine-color-success-text);
+}
+
+.misebako-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Status badge: the dot gives every state a shape cue, not just a color. */
+.misebako-status-badge {
+  font-weight: 600;
+}
+
+.misebako-status-dot {
+  display: block;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.misebako-status-badge[data-tone='progress'] .misebako-status-dot {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+/* Checkout progress: numbered markers joined by a rule; the current step is filled. */
+.misebako-checkout-steps {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.misebako-checkout-steps > li {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  min-width: 0;
+  color: var(--mantine-color-dimmed);
+}
+
+/* The rule's size comes from `width`, not `flex-basis`: an empty box with only a
+   basis counts as 0 in the list's intrinsic width, so laying it out at 1.5rem
+   would take that space from the labels and truncate them with room to spare. */
+.misebako-checkout-steps > li + li::before {
+  content: '';
+  flex: 0 1 auto;
+  width: 1.5rem;
+  min-width: 0.5rem;
+  height: 1px;
+  background-color: var(--mantine-color-default-border);
+}
+
+.misebako-checkout-steps > li[data-state='current'] {
+  color: var(--mantine-color-text);
+  font-weight: 600;
+}
+
+.misebako-checkout-steps > li[data-state='complete'] + li::before {
+  background-color: var(--mantine-primary-color-filled);
+}
+
+.misebako-checkout-step-marker {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  border: 1px solid var(--mantine-color-default-border);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.misebako-checkout-steps > li[data-state='current'] .misebako-checkout-step-marker {
+  border-color: var(--mantine-primary-color-filled);
+  background-color: var(--mantine-primary-color-filled);
+  color: var(--mantine-primary-color-contrast);
+}
+
+.misebako-checkout-steps > li[data-state='complete'] .misebako-checkout-step-marker {
+  border-color: var(--mantine-primary-color-filled);
+  color: var(--mantine-primary-color-light-color);
+  background-color: var(--mantine-primary-color-light);
+}
+
+.misebako-checkout-step-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 30em) {
+  /* On narrow screens only the current step keeps its label. */
+  .misebako-checkout-steps > li:not([data-state='current']) .misebako-checkout-step-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (forced-colors: active) {
+  .misebako-checkout-steps > li[data-state='current'] .misebako-checkout-step-marker {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+}
+
+.misebako-locked-method,
+.misebako-method-choice {
+  container: payment-card / inline-size;
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+  width: 100%;
+  min-height: 3.75rem;
+  padding: var(--mantine-spacing-sm);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--mantine-color-body);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.misebako-locked-method:where(:not(:disabled, [data-static])):hover,
+.misebako-method-choice:where(:not([data-disabled], [data-checked])):hover {
+  border-color: var(--mantine-color-dimmed);
+  background-color: var(--mantine-color-default-hover);
+}
+
+.misebako-method-choice[data-checked] {
+  border-color: var(--mantine-primary-color-filled);
+  background-color: var(--mantine-primary-color-light);
+}
+
+.misebako-method-choice:has(input:focus-visible),
+.misebako-locked-method:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+.misebako-method-choice[data-disabled],
+.misebako-locked-method:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.misebako-locked-method[data-static] {
+  cursor: default;
+  border-style: dashed;
+}
+
+.misebako-method-choice input, .misebako-method-lock {
+  margin: 0;
+  margin-block-start: 0.125rem;
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--mantine-primary-color-filled);
+}
+
+.misebako-method-content {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.misebako-method-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(48%);
+  align-items: baseline;
+  column-gap: var(--mantine-spacing-xs);
+}
+
+.misebako-method-name {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.misebako-method-fee, .misebako-method-detail {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.4;
+}
+
+.misebako-method-fee {
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  font-weight: 550;
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--mantine-radius-sm);
+  background-color: var(--mantine-color-default-hover);
+  text-align: end;
+}
+
+.misebako-method-fee[data-free] {
+  color: var(--mantine-color-success-9);
+  background-color: var(--mantine-color-success-light);
+}
+
+html:root[data-mantine-color-scheme='dark'] .misebako-method-fee[data-free] {
+  color: var(--mantine-color-success-3);
+}
+
+.misebako-method-detail, .misebako-method-requirement {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem var(--mantine-spacing-xs);
+}
+
+.misebako-method-requirement { gap: 0.125rem; }
+button.misebako-locked-method .misebako-method-requirement { color: var(--mantine-primary-color-light-color); }
+.misebako-method-lock {
+  color: var(--mantine-color-dimmed);
+}
+
+@container payment-card (max-width: 11rem) {
+  .misebako-method-heading { display: contents; }
+  .misebako-method-fee { grid-row: 3; justify-self: start; text-align: start; }
+}
+
+.misebako-unlock-alternatives {
+  padding-top: var(--mantine-spacing-sm);
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .misebako-locked-method, .misebako-method-choice { transition: none; }
+}
+
+/* Loading buttons: hide the label so only the spinner shows, without the label sliding away. */
+.mantine-Button-root[data-loading] .mantine-Button-inner,
+.mantine-Button-root:has(> .mantine-Button-loader) .mantine-Button-inner {
+  opacity: 0;
+  color: transparent;
+  transform: translateY(100%);
+  transition: none;
+}
+
+.mantine-Button-root[data-loading] .mantine-Button-label,
+.mantine-Button-label[data-loading] {
+  opacity: 0;
+  color: transparent;
+}
+
+.mantine-Button-loader {
+  transform: translate(-50%, calc(-50% + calc(0.0625rem * var(--mantine-scale))));
+}
+
+/* CurrencySelect `fit`: the field is as wide as its widest option label, whichever is picked. */
+.misebako-currency-select {
+  display: inline-grid;
+  flex: none;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.misebako-currency-select > * {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+
+/* Matches the input's text size, its inline padding (a third of its height) and its chevron section. */
+.misebako-currency-select-sizer {
+  --misebako-sizer-height: var(--input-height-sm, 2.25rem);
+  block-size: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: nowrap;
+  font-size: var(--mantine-font-size-sm);
+  padding-inline: calc(var(--misebako-sizer-height) / 3) var(--misebako-sizer-height);
+  border-inline: 1px solid transparent;
+}
+
+@media (pointer: coarse) {
+  .misebako-currency-select-sizer { --misebako-sizer-height: 2.75rem; }
+}
+
+/* Dialogs: classNames set by `misebakoComponents` in the shared theme. */
+.misebako-modal-content {
+  box-shadow: 0 24px 56px -16px oklch(0 0 0 / 0.28), 0 0 0 1px oklch(0 0 0 / 0.05);
+}
+
+html:root[data-mantine-color-scheme='dark'] .misebako-modal-content {
+  box-shadow: 0 24px 56px -16px oklch(0 0 0 / 0.6), 0 0 0 1px oklch(1 0 0 / 0.08);
+}
+
+.misebako-modal-header {
+  align-items: flex-start;
+  gap: var(--mantine-spacing-md);
+}
+
+.misebako-modal-title {
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.misebako-modal-header .mantine-Modal-close {
+  margin-block-start: calc(-0.125rem * var(--mantine-scale));
+  margin-inline-end: calc(-0.375rem * var(--mantine-scale));
+}
+
+/* Action rows that end a dialog: keep them visually separated from the fields above. */
+.misebako-modal-body form > .mantine-Stack-root > .mantine-Group-root:last-child[style*='flex-end'],
+.misebako-modal-body > .mantine-Stack-root > .mantine-Group-root:last-child[style*='flex-end'] {
+  margin-block-start: calc(0.25rem * var(--mantine-scale));
+}

@@ -1,0 +1,123 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MantineProvider } from '@mantine/core'
+import { describe, expect, it } from 'vitest'
+import { HelpArticleCards, ProductCardPrice, StockBadge } from '../src/storefront/catalog.js'
+import { CartRemoveButton } from '../src/checkout/cart.js'
+import { navCurrent } from '../src/layout/store-chrome.js'
+import { OrderTable } from '../src/orders/order-table.js'
+import { orderItemDisplayState, orderStateColor } from '../src/orders/order-status.js'
+import { CheckoutLink } from '../src/orders/pending-checkout-table.js'
+
+describe('shared storefront surfaces', () => {
+  it('distinguishes buyer input and requests from waiting for stock', () => {
+    const waiting = { status: 'WAITING', needsInput: { fieldKey: 'otp', hint: 'Code', reason: null } }
+    expect(orderItemDisplayState(waiting)).toBe('NEEDS_INPUT')
+    expect(orderItemDisplayState({ ...waiting, needsInput: null })).toBe('WAITING')
+    expect(orderItemDisplayState({ ...waiting, cancelRequested: true })).toBe('CANCEL_REQUESTED')
+    expect(orderItemDisplayState({ ...waiting, cancelRequested: true, refundState: 'REQUESTED' })).toBe('REFUND_REQUESTED')
+    expect(orderItemDisplayState({ ...waiting, status: 'DELIVERED', cancelRequested: true })).toBe('DELIVERED')
+    expect(orderStateColor('NEEDS_INPUT')).toBe('warning')
+  })
+
+  it('describes a checkout link without lengthening its label', () => {
+    const link = CheckoutLink({ href: '/checkout', children: 'Pay', description: 'Amount due: $9' })
+    expect(link.props['aria-description']).toBe('Amount due: $9')
+    expect(link.props.children).toBe('Pay')
+  })
+
+  it('keeps server-renderable modules free of a use client directive', () => {
+    for (const file of ['storefront/catalog.js', 'checkout/cart.js', 'orders/order-table.js', 'layout/store-chrome.js', 'primitives/status-page.js']) {
+      const code = readFileSync(resolve(import.meta.dirname, '..', 'dist', file), 'utf8')
+      expect(code).not.toMatch(/^['"]use client['"]/)
+      // Dot-style compound parts (Card.Section) break when a server component renders them.
+      expect(code).not.toMatch(/_jsxs?\((Card|EmptyState|Grid|Table)\.[A-Z]/)
+    }
+  })
+
+  it('marks the current nav link and its section', () => {
+    expect(navCurrent('/', '/')).toBe('page')
+    expect(navCurrent('/products', '/products')).toBe('page')
+    expect(navCurrent('/products/abc', '/products')).toBe('location')
+    expect(navCurrent('/help/faq', '/help')).toBe('location')
+    expect(navCurrent('/about/team', '/about')).toBeUndefined()
+    expect(navCurrent('/productsx', '/products')).toBeUndefined()
+  })
+
+  it('renders stock badges as status badges with a tone', () => {
+    expect(StockBadge({ children: '3 Left' }).props.tone).toBe('success')
+    expect(StockBadge({ tone: 'unavailable', children: 'Sold Out' }).props.tone).toBe('neutral')
+    expect(StockBadge({ tone: 'stale', children: 'Price Expired' }).props.tone).toBe('warning')
+  })
+
+  it('reserves the price reference line so cards align', () => {
+    const [, empty] = ProductCardPrice({ children: '$1', reference: null }).props.children
+    expect(empty.props['aria-hidden']).toBe(true)
+    expect(empty.props.children).toBe(' ')
+    const [, filled] = ProductCardPrice({ children: '≈ ¥7', reference: '$1.00' }).props.children
+    expect(filled.props['aria-hidden']).toBeUndefined()
+    expect(filled.props.children).toBe('$1.00')
+  })
+
+  it('asks before removing configured cart items', () => {
+    const plain = CartRemoveButton({ label: 'Remove: Item', onRemove: () => undefined })
+    expect(plain.props['aria-label']).toBe('Remove: Item')
+    const asking = CartRemoveButton({
+      label: 'Remove: Item',
+      onRemove: () => undefined,
+      confirm: { confirming: true, onCancel: () => undefined, cancelLabel: 'Cancel', removeLabel: 'Remove', onConfirm: () => undefined },
+    })
+    const [cancel, remove] = asking.props.children
+    expect(cancel.props.children).toBe('Cancel')
+    expect(remove.props.color).toBe('danger')
+  })
+
+  it('renders help cards with encoded links and nothing for an empty list', () => {
+    const labels = { featuredBadge: 'Featured', readMore: 'Read Article' }
+    expect(HelpArticleCards({ articles: [], locale: 'en-US', labels })).toBeNull()
+    const grid = HelpArticleCards({
+      articles: [{ slug: 'a b', title: 'Guide', updatedAt: '2026-01-02T00:00:00Z', featuredRank: 1, category: { name: 'Basics' } }],
+      locale: 'en-US',
+      labels,
+    })
+    const serialized = JSON.stringify(grid)
+    expect(serialized).toContain('/help/a%20b')
+    expect(serialized).toContain('Featured')
+    expect(serialized).toContain('Read Article')
+  })
+
+  it('names the order table and folds amount and status under the title on phones', () => {
+    const table = OrderTable({
+      label: 'My Orders',
+      headers: { product: 'Product', amount: 'Amount', status: 'Status', actions: 'Actions' },
+      rows: [{ key: '1', title: 'Item', compactSummary: '$1 / Delivered', amount: '$1', status: 'Delivered', action: 'View' }],
+    })
+    const serialized = JSON.stringify(table)
+    expect(serialized).toContain('"aria-label":"My Orders"')
+    expect(serialized).toContain('"hiddenFrom":"sm"')
+  })
+
+  it('keeps items in their order and allows unpaid and ungrouped history', () => {
+    const table = OrderTable({
+      label: 'My Orders',
+      headers: { product: 'Product', amount: 'Amount', status: 'Status', actions: 'Actions' },
+      groups: [
+        { key: 'paid', heading: { title: 'Order #12345678', date: 'Dec 1', count: '2 Items', totalLabel: 'Total', total: '$9' },
+          rows: ['A', 'B'].map(title => ({ key: title, title, amount: '$4.50', status: 'Delivered', action: 'View' })) },
+        { key: 'expired', defaultExpanded: true, heading: { title: 'Order #87654321', date: 'Nov 30', totalLabel: 'Total', total: '$2' }, rows: [], empty: 'Expired' },
+        { key: 'legacy', rows: [{ key: 'C', title: 'Unlinked Item', amount: '$1', status: 'Delivered', action: 'View' }] },
+      ],
+    })
+    const markup = renderToStaticMarkup(createElement(MantineProvider, { children: table }))
+    const sections = [...markup.matchAll(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/g)].map(match => match[1])
+    expect(sections).toHaveLength(3)
+    expect(sections[0]).toContain('scope="rowgroup"')
+    expect(sections[0]).toMatch(/aria-label="Order #12345678" aria-expanded="false"/)
+    expect(sections[0].match(/hidden=""/g)).toHaveLength(2)
+    expect(sections[1]).toMatch(/aria-label="Order #87654321" aria-expanded="true"/)
+    expect(sections[1]).toContain('Expired')
+    expect(sections[2]).not.toContain('aria-expanded')
+  })
+})
