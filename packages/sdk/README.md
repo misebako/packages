@@ -78,7 +78,8 @@ pnpm test
 ## Related Open-Source Projects
 
 - [`noren`](https://github.com/misebako/noren) — Cloudflare Workers edge reseller storefront built on `@misebako/sdk` and `@misebako/ui`.
-- [`@misebako/ui`](https://github.com/misebako/ui) — Shared router-agnostic React 19 + Mantine 9 commerce UI components and themes.
+- [`@misebako/i18n`](https://github.com/misebako/packages/tree/main/packages/i18n) — Shared zero-React buyer translations, API error messages, and locale negotiation helpers.
+- [`@misebako/ui`](https://github.com/misebako/packages/tree/main/packages/ui) — Shared router-agnostic React 19 + Mantine 9 commerce UI components and themes.
 
 ## License
 

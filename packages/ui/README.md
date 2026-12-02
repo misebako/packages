@@ -81,7 +81,8 @@ pnpm test
 
 ## Related Open-Source Projects
 
-- [`@misebako/sdk`](https://github.com/misebako/sdk) — Shared TypeScript contracts, money helpers, HMAC verification, and typed reseller edge client.
+- [`@misebako/sdk`](https://github.com/misebako/packages/tree/main/packages/sdk) — Shared TypeScript contracts, money helpers, HMAC verification, and typed reseller edge client.
+- [`@misebako/i18n`](https://github.com/misebako/packages/tree/main/packages/i18n) — Shared zero-React buyer translations, API error messages, and locale negotiation helpers.
 - [`noren`](https://github.com/misebako/noren) — Cloudflare Workers edge reseller storefront built on `@misebako/sdk` and `@misebako/ui`.
 
 ## License
