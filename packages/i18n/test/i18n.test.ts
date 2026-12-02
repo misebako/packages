@@ -35,6 +35,9 @@ describe('@misebako/i18n locale parity', () => {
       for (const status of Object.values(m.orders.statusLabel)) {
         expect(status.endsWith('。')).toBe(false)
       }
+      for (const status of Object.values(m.orders.checkoutRecordState)) {
+        expect(status.endsWith('。')).toBe(false)
+      }
       for (const label of Object.values(m.appearance)) {
         expect(label.endsWith('。')).toBe(false)
       }

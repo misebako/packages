@@ -64,3 +64,20 @@ export function orderStateTone(status: string): StatusTone {
       return 'progress'
   }
 }
+
+/** Map a checkout / payment order state (`Order.state`) to a tone. */
+export function checkoutStateTone(state: string): StatusTone {
+  switch (state) {
+    case 'COMPLETED':
+      return 'success'
+    case 'FALLBACK_WALLET':
+      return 'warning'
+    case 'RESELLER_SETTLE_FAILED':
+      return 'danger'
+    case 'EXPIRED':
+    case 'CANCELLED':
+      return 'neutral'
+    default:
+      return 'progress'
+  }
+}

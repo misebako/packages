@@ -9,7 +9,7 @@ import { isAwaitingInput, NeedsInputForm, orderStateColor } from '../src/orders/
 import { DeliveryCodeList } from '../src/orders/delivery-codes.js'
 import { HomeHero } from '../src/storefront/home-hero.js'
 import { CheckoutSteps } from '../src/checkout/checkout-steps.js'
-import { orderStateTone, StatusBadge, statusToneColor } from '../src/primitives/status-badge.js'
+import { checkoutStateTone, orderStateTone, StatusBadge, statusToneColor } from '../src/primitives/status-badge.js'
 
 describe('@misebako/ui', () => {
   it('provides accessible theme presets for both Misebako and Noren', () => {
@@ -74,6 +74,11 @@ describe('@misebako/ui', () => {
     expect(new Set(Object.values(statusToneColor)).size).toBe(Object.keys(statusToneColor).length)
     expect(orderStateTone('DELIVERED')).toBe('success')
     expect(orderStateTone('RELEASED')).toBe('neutral')
+    expect(checkoutStateTone('COMPLETED')).toBe('success')
+    expect(checkoutStateTone('FALLBACK_WALLET')).toBe('warning')
+    expect(checkoutStateTone('RESELLER_SETTLE_FAILED')).toBe('danger')
+    expect(checkoutStateTone('EXPIRED')).toBe('neutral')
+    expect(checkoutStateTone('AWAITING_PAYMENT')).toBe('progress')
     const badge = StatusBadge({ tone: 'warning', children: 'Refund Pending' })
     expect(badge.props.color).toBe('warning')
     expect(badge.props['data-tone']).toBe('warning')

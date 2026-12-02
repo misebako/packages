@@ -112,6 +112,7 @@ export {
   type CheckoutStepsProps,
 } from './checkout/checkout-steps.js'
 export {
+  checkoutStateTone,
   orderStateTone,
   StatusBadge,
   statusToneColor,

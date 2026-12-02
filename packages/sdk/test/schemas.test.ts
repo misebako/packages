@@ -48,7 +48,8 @@ describe('@misebako/sdk schemas', () => {
     const orderId = '11111111-1111-4111-8111-111111111111'
     const { checkoutUrl, ...summary } = checkout
     const closed = { ...summary, orderId, state: 'EXPIRED' }
-    expect(resellerBuyerOrdersResponseSchema.parse({ ...orders, checkoutHistory: [{ ...closed, checkoutUrl }] }).checkoutHistory).toEqual([closed])
+    const settleFailed = { ...summary, orderId, state: 'RESELLER_SETTLE_FAILED' }
+    expect(resellerBuyerOrdersResponseSchema.parse({ ...orders, checkoutHistory: [{ ...closed, checkoutUrl }, settleFailed] }).checkoutHistory).toEqual([closed, settleFailed])
     expect(resellerBuyerOrdersResponseSchema.safeParse({ ...orders, pendingCheckouts: [{ ...closed, checkoutUrl }] }).success).toBe(false)
     const group = { id: orderId, createdAt: checkout.createdAt, totalMinor: '3000', currency: 'USD', itemIds: [checkout.id] }
     const grouped = { ...orders, orderGroups: [group], pendingCheckouts: [{ ...checkout, orderId, items: [{ ...checkout.items[0], skuId: 'voucher' }] }] }

@@ -143,6 +143,7 @@ export interface SharedOrderMessages {
   awaitingPayment: string
   checkoutOpen: string
   checkoutRecordState: Record<ResellerCheckoutRecord['state'], string>
+  resellerSettleFailedNote: string
   productColumn: string
   amountColumn: string
   statusColumn: string
