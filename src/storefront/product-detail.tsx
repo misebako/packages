@@ -76,7 +76,7 @@ export interface ProductDetailLayoutProps {
   descriptionLang?: string
   /** Optional variant and purchase-mode selectors (typically `VariantSelector` rows). */
   selectors?: ReactNode
-  /** Content rendered inside the highlighted `.misebako-buy-panel` Paper. */
+  /** Content rendered inside the `.misebako-buy-panel` Paper, stacked with a `md` gap (group price and note yourself to keep them tight). */
   buyPanel: ReactNode
   /** Optional content rendered below the grid and above the details section (e.g. missing FX rate note). */
   afterGrid?: ReactNode
@@ -118,7 +118,7 @@ export function ProductDetailLayout({
             )
           }
           return (
-            <Anchor key={`${crumb.href}-${index}`} component={LinkComp} href={crumb.href}>
+            <Anchor key={`${crumb.href}-${index}`} component={LinkComp} href={crumb.href} className="misebako-touch-link">
               {crumb.label}
             </Anchor>
           )
@@ -147,7 +147,7 @@ export function ProductDetailLayout({
             {selectors}
 
             <Paper withBorder radius="md" p={{ base: 'md', sm: 'lg' }} className="misebako-buy-panel">
-              {buyPanel}
+              <Stack gap="md">{buyPanel}</Stack>
             </Paper>
           </Stack>
         </GridCol>

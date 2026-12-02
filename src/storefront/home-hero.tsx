@@ -100,10 +100,10 @@ export function HomeHero({
               <Stack gap="xs">
                 <Title order={3} fz="xs" c="dimmed" fw={500}>{categoriesHeading}</Title>
                 <Group gap="xs" wrap="wrap">
-                  <Button component={NavLink} href="/products" size="xs" variant="default" radius="xl">{allProductsChip}</Button>
+                  <Button component={NavLink} href="/products" size="xs" variant="default">{allProductsChip}</Button>
                   {visibleCategories.map(category => (
                     <Button key={category.slug} component={NavLink} href={`/products?category=${encodeURIComponent(category.slug)}`}
-                      size="xs" variant="default" radius="xl">{category.name}</Button>
+                      size="xs" variant="default">{category.name}</Button>
                   ))}
                 </Group>
               </Stack>
@@ -121,8 +121,8 @@ export function HomeHero({
             </details>
           </>}
           <Group mt={{ base: 0, md: 'md' }} gap="sm" wrap="wrap">
-            <Button component={NavLink} href="/products" size="md" radius="xl" rightSection={<ArrowRight size={16} aria-hidden="true" />}>{primaryCta}</Button>
-            <Button component={NavLink} href="/help" size="md" radius="xl" variant="default" leftSection={<BookOpen size={16} aria-hidden="true" />}>{secondaryCta}</Button>
+            <Button component={NavLink} href="/products" rightSection={<ArrowRight size={16} aria-hidden="true" />}>{primaryCta}</Button>
+            <Button component={NavLink} href="/help" variant="default" leftSection={<BookOpen size={16} aria-hidden="true" />}>{secondaryCta}</Button>
           </Group>
         </Stack>
       </div>

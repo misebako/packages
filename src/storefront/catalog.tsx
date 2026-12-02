@@ -22,6 +22,7 @@ import {
 } from '@mantine/core'
 import { ArrowRight, LayoutGrid, Search, Star } from 'lucide-react'
 import type { StoreLinkComponent } from '../primitives/link.js'
+import { StatusBadge, type StatusTone } from '../primitives/status-badge.js'
 import { ProductCover, type ProductGalleryImage } from './product-gallery.js'
 
 /*
@@ -36,14 +37,16 @@ const linkOrAnchor = (LinkComponent?: StoreLinkComponent) => (LinkComponent ?? '
 export type StockBadgeTone = 'available' | 'unavailable' | 'stale'
 
 export interface StockBadgeProps {
-  /** `available` uses the primary color, `unavailable` gray (sold out, backorder) and `stale` orange (price expired). */
+  /** `available` reads as success, `unavailable` as neutral (sold out, backorder) and `stale` as a warning (price expired). */
   tone?: StockBadgeTone
   children: ReactNode
 }
 
+const stockStatusTone: Record<StockBadgeTone, StatusTone> = { available: 'success', unavailable: 'neutral', stale: 'warning' }
+
+/** Stock state as a `StatusBadge`, so it shares the tone colors, dot and casing of every other status. */
 export function StockBadge({ tone = 'available', children }: StockBadgeProps) {
-  const color = tone === 'stale' ? 'orange' : tone === 'unavailable' ? 'gray' : undefined
-  return <Badge size="sm" variant="light" color={color}>{children}</Badge>
+  return <StatusBadge tone={stockStatusTone[tone]}>{children}</StatusBadge>
 }
 
 export interface ProductCardGridProps {
@@ -338,9 +341,9 @@ export function HelpArticleCards({
               <Stack gap="xs">
                 {(article.category || featured) && (
                   <Group gap="xs" justify="space-between" wrap="nowrap">
-                    {article.category ? <Badge size="sm" variant="light" color="teal">{article.category.name}</Badge> : <span />}
+                    {article.category ? <Badge size="sm" variant="light" color="info">{article.category.name}</Badge> : <span />}
                     {featured && (
-                      <Badge size="xs" variant="outline" color="blue" leftSection={<Star size={12} aria-hidden />}>{labels.featuredBadge}</Badge>
+                      <Badge size="xs" variant="outline" color="info" leftSection={<Star size={12} aria-hidden />}>{labels.featuredBadge}</Badge>
                     )}
                   </Group>
                 )}

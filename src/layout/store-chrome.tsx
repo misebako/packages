@@ -61,7 +61,7 @@ export function StoreHeader({ LinkComponent, title, navLabel, links, tools }: St
       <Container size="lg" py="xs">
         <Grid align="center" gap="xs">
           <GridCol span="auto" miw={0}>
-            <Anchor component={Link} href="/" c="inherit" underline="never" fw={700} size="lg" w="fit-content" maw="100%" display="block" truncate title={title}>
+            <Anchor component={Link} href="/" c="inherit" underline="never" fw={700} size="lg" w="fit-content" maw="100%" display="block" truncate title={title} className="misebako-brand-link">
               {title}
             </Anchor>
           </GridCol>
@@ -116,7 +116,7 @@ export function StoreFooter({ LinkComponent, title, description, supportEmail, g
             <Stack align="start" gap={2}>
               <Text fw={700} size="lg">{title}</Text>
               {description && <Text size="sm" c="dimmed">{description}</Text>}
-              {supportEmail && <Anchor href={supportEmail.href} c="dimmed" size="sm" mt={4}>{supportEmail.label}</Anchor>}
+              {supportEmail && <Anchor href={supportEmail.href} c="dimmed" size="sm" mt={4} className="misebako-touch-link">{supportEmail.label}</Anchor>}
             </Stack>
           </GridCol>
           {groups.map(group => (
@@ -124,8 +124,8 @@ export function StoreFooter({ LinkComponent, title, description, supportEmail, g
               <Stack component="nav" aria-label={group.title} align="start" gap={6}>
                 <Text fw={600} size="sm" mb={2}>{group.title}</Text>
                 {group.links.map(link => link.external
-                  ? <Anchor key={link.href} href={link.href} rel="external noreferrer" c="dimmed" size="sm">{link.label}</Anchor>
-                  : <Anchor key={link.href} component={Link} href={link.href} c="dimmed" size="sm">{link.label}</Anchor>)}
+                  ? <Anchor key={link.href} href={link.href} rel="external noreferrer" c="dimmed" size="sm" className="misebako-touch-link">{link.label}</Anchor>
+                  : <Anchor key={link.href} component={Link} href={link.href} c="dimmed" size="sm" className="misebako-touch-link">{link.label}</Anchor>)}
               </Stack>
             </GridCol>
           ))}

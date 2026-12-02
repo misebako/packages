@@ -18,7 +18,7 @@ html:root[data-mantine-color-scheme='dark'] {
   --misebako-hero-from: var(--mantine-color-blue-4);
   --misebako-hero-to: var(--mantine-color-cyan-4);
   --misebako-focus-border: var(--mantine-primary-color-4);
-  --misebako-error-border: var(--mantine-color-red-4);
+  --misebako-error-border: var(--mantine-color-danger-4);
   --misebako-navigation-progress-color: var(--mantine-primary-color-4);
 }
 
@@ -76,11 +76,76 @@ html:root[data-mantine-color-scheme='dark'] .mantine-focus-auto:focus-visible {
 
 body {
   overflow-wrap: break-word;
+}
+
+/* Equal-width digits only where numbers line up or change: prices, amounts, tables, number fields. */
+.tabular-nums,
+.mantine-Table-table,
+.mantine-NumberInput-input {
   font-variant-numeric: tabular-nums;
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+/* Badges read in the label's own Title Case, like status badges and the copy glossary. */
+.mantine-Badge-root {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/*
+ * Touch targets: on coarse pointers every control is at least 44px (Apple HIG 44x44pt).
+ * Mantine sizes stay as they are for mouse and trackpad; only the small steps grow here.
+ */
+@media (pointer: coarse) {
+  .mantine-Button-root {
+    --button-height-xs: 2.75rem;
+    --button-height-sm: 2.75rem;
+    --button-height-md: 2.75rem;
+    --button-height-compact-xs: 2.75rem;
+    --button-height-compact-sm: 2.75rem;
+    --button-height-compact-md: 2.75rem;
+    --button-height-compact-lg: 2.75rem;
+    --button-height-compact-xl: 2.75rem;
+  }
+
+  .mantine-ActionIcon-root {
+    --ai-size-xs: 2.75rem;
+    --ai-size-sm: 2.75rem;
+    --ai-size-md: 2.75rem;
+    --ai-size-lg: 2.75rem;
+    --ai-size-input-xs: 2.75rem;
+    --ai-size-input-sm: 2.75rem;
+    --ai-size-input-md: 2.75rem;
+  }
+
+  .mantine-CloseButton-root {
+    --cb-size-xs: 2.75rem;
+    --cb-size-sm: 2.75rem;
+    --cb-size-md: 2.75rem;
+    --cb-size-lg: 2.75rem;
+  }
+
+  .mantine-Input-wrapper {
+    --input-height-xs: 2.75rem;
+    --input-height-sm: 2.75rem;
+    --input-height-md: 2.75rem;
+  }
+
+  /* Stepper arrows can't reach 44px inside a field; the numeric keyboard replaces them. */
+  .mantine-NumberInput-controls {
+    display: none;
+  }
+
+  .misebako-touch-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+  }
+
+  /* Block-level so the store name can still truncate. */
+  .misebako-brand-link {
+    line-height: 2.75rem;
+  }
 }
 
 h1,
@@ -286,11 +351,15 @@ html:root[data-mantine-color-scheme='dark'] .misebako-media {
 .misebako-delivery-note-icon {
   flex-shrink: 0;
   margin-block-start: 0.15em;
-  color: var(--mantine-primary-color-light-color);
+  color: var(--mantine-color-dimmed);
 }
 
 .misebako-buy-panel {
-  background: color-mix(in srgb, var(--mantine-primary-color-light) 35%, var(--mantine-color-body));
+  background: var(--mantine-color-gray-0);
+}
+
+html:root[data-mantine-color-scheme='dark'] .misebako-buy-panel {
+  background: var(--mantine-color-dark-6);
 }
 
 @media (max-width: 47.99em) {
@@ -326,7 +395,7 @@ html:root[data-mantine-color-scheme='dark'] .misebako-media {
 }
 
 .promo-verified:focus-visible {
-  border-color: var(--mantine-color-green-text);
+  border-color: var(--mantine-color-success-text);
 }
 
 .misebako-visually-hidden {
@@ -343,9 +412,7 @@ html:root[data-mantine-color-scheme='dark'] .misebako-media {
 
 /* Status badge: the dot gives every state a shape cue, not just a color. */
 .misebako-status-badge {
-  text-transform: none;
   font-weight: 600;
-  letter-spacing: 0;
 }
 
 .misebako-status-dot {
@@ -548,12 +615,12 @@ html:root[data-mantine-color-scheme='dark'] .misebako-media {
 }
 
 .misebako-method-fee[data-free] {
-  color: var(--mantine-color-green-9);
-  background-color: var(--mantine-color-green-light);
+  color: var(--mantine-color-success-9);
+  background-color: var(--mantine-color-success-light);
 }
 
 html:root[data-mantine-color-scheme='dark'] .misebako-method-fee[data-free] {
-  color: var(--mantine-color-green-3);
+  color: var(--mantine-color-success-3);
 }
 
 .misebako-method-detail, .misebako-method-requirement {

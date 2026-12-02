@@ -206,7 +206,7 @@ export function OriginalRefundCard({
               {labels.back}
             </Button>
             <Button
-              color="red"
+              color="danger"
               loading={busy}
               disabled={confirm === 'request' && !valid}
               onClick={() => void handleConfirm()}
@@ -249,7 +249,7 @@ export function OriginalRefundCard({
       </Group>
 
       {error && (
-        <Alert color="red" role="alert">
+        <Alert color="danger" role="alert">
           {error}
         </Alert>
       )}

@@ -113,7 +113,7 @@ export function QuoteSummaryCard({
   return (
     <Paper withBorder p="md" radius="md">
       <Stack gap="sm">
-        {backorder && <Badge variant="light" color="gray" w="fit-content">{labels.backorderBadge}</Badge>}
+        {backorder && <Badge variant="light" color="neutral" w="fit-content">{labels.backorderBadge}</Badge>}
         {cartLabel && <Text size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>{cartLabel}</Text>}
         {accountMask && (
           <Group justify="space-between" align="baseline" gap="xs" wrap="wrap">

@@ -19,7 +19,7 @@ describe('shared storefront surfaces', () => {
     expect(orderItemDisplayState({ ...waiting, cancelRequested: true })).toBe('CANCEL_REQUESTED')
     expect(orderItemDisplayState({ ...waiting, cancelRequested: true, refundState: 'REQUESTED' })).toBe('REFUND_REQUESTED')
     expect(orderItemDisplayState({ ...waiting, status: 'DELIVERED', cancelRequested: true })).toBe('DELIVERED')
-    expect(orderStateColor('NEEDS_INPUT')).toBe('orange')
+    expect(orderStateColor('NEEDS_INPUT')).toBe('warning')
   })
 
   it('describes a checkout link without lengthening its label', () => {
@@ -46,10 +46,10 @@ describe('shared storefront surfaces', () => {
     expect(navCurrent('/productsx', '/products')).toBeUndefined()
   })
 
-  it('colors stock badges by tone', () => {
-    expect(StockBadge({ children: '3 Left' }).props.color).toBeUndefined()
-    expect(StockBadge({ tone: 'unavailable', children: 'Sold Out' }).props.color).toBe('gray')
-    expect(StockBadge({ tone: 'stale', children: 'Price Expired' }).props.color).toBe('orange')
+  it('renders stock badges as status badges with a tone', () => {
+    expect(StockBadge({ children: '3 Left' }).props.tone).toBe('success')
+    expect(StockBadge({ tone: 'unavailable', children: 'Sold Out' }).props.tone).toBe('neutral')
+    expect(StockBadge({ tone: 'stale', children: 'Price Expired' }).props.tone).toBe('warning')
   })
 
   it('reserves the price reference line so cards align', () => {
@@ -71,7 +71,7 @@ describe('shared storefront surfaces', () => {
     })
     const [cancel, remove] = asking.props.children
     expect(cancel.props.children).toBe('Cancel')
-    expect(remove.props.color).toBe('red')
+    expect(remove.props.color).toBe('danger')
   })
 
   it('renders help cards with encoded links and nothing for an empty list', () => {

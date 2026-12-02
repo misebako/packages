@@ -53,7 +53,7 @@ export function NeedsInputForm({
 }: NeedsInputFormProps) {
   return (
     <form onSubmit={onSubmit}>
-      <Alert color="orange" title={labels.title}>
+      <Alert color="warning" title={labels.title}>
         <Stack gap="sm">
           <Text size="sm" style={{ overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>
             {needsInput.hint}
@@ -75,7 +75,7 @@ export function NeedsInputForm({
             onChange={event => onChange(event.currentTarget.value)}
           />
           <Group>
-            <Button type="submit" color="orange" loading={busy} disabled={!value.trim() || value.length > credentialDefaultMaxChars}>
+            <Button type="submit" loading={busy} disabled={!value.trim() || value.length > credentialDefaultMaxChars}>
               {labels.submit}
             </Button>
           </Group>
@@ -107,9 +107,9 @@ export function OrderActionConfirm({
 }: OrderActionConfirmProps) {
   return (
     <Stack gap="xs">
-      <Alert color="red">{warning}</Alert>
+      <Alert color="danger">{warning}</Alert>
       <Group gap="xs" wrap="wrap">
-        <Button color="red" loading={busy} onClick={onConfirm}>
+        <Button color="danger" loading={busy} onClick={onConfirm}>
           {busy && submittingLabel ? submittingLabel : confirmLabel}
         </Button>
         <Button variant="default" disabled={busy} onClick={onCancel}>

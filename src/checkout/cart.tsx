@@ -116,7 +116,7 @@ export function CartRemoveButton({ label, onRemove, disabled, confirm }: CartRem
         <Button type="button" size="compact-xs" variant="default" disabled={disabled || confirm.loading} onClick={confirm.onCancel}>
           {confirm.cancelLabel}
         </Button>
-        <Button type="button" size="compact-xs" color="red" loading={confirm.loading} disabled={disabled} onClick={confirm.onConfirm}>
+        <Button type="button" size="compact-xs" color="danger" loading={confirm.loading} disabled={disabled} onClick={confirm.onConfirm}>
           {confirm.removeLabel}
         </Button>
       </Group>
@@ -138,7 +138,7 @@ export interface CartUndoNoticeProps {
 /** Shown after a line is removed, until the buyer changes something else. */
 export function CartUndoNotice({ message, undoLabel, onUndo }: CartUndoNoticeProps) {
   return (
-    <Alert color="blue" variant="light" role="status">
+    <Alert color="info" variant="light" role="status">
       <Group justify="space-between" align="center" gap="sm" wrap="wrap">
         <Text size="sm">{message}</Text>
         <Button type="button" size="compact-xs" variant="default" onClick={onUndo}>{undoLabel}</Button>
@@ -200,7 +200,7 @@ export function PromoCodeInput({ label, value, onChange, error, checking, checki
       description={filled && checking ? checkingLabel : undefined}
       classNames={{ input: ok ? 'promo-verified' : undefined }}
       rightSection={error ? <CircleAlert size={16} aria-hidden="true" />
-        : ok ? <Check size={18} color="var(--mantine-color-green-text)" aria-label={verifiedLabel} role="img" /> : undefined}
+        : ok ? <Check size={18} color="var(--mantine-color-success-text)" aria-label={verifiedLabel} role="img" /> : undefined}
       onChange={event => onChange(event.currentTarget.value)}
     />
   )

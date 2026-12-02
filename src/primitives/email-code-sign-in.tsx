@@ -231,7 +231,7 @@ export function EmailCodeSignIn({
     )
   }
 
-  const errorAlert = error ? <Alert color="red" variant="light" role="alert">{error}</Alert> : null
+  const errorAlert = error ? <Alert color="danger" variant="light" role="alert">{error}</Alert> : null
   const emailField = (
     <TextInput
       type="email"

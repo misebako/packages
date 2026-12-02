@@ -250,7 +250,7 @@ export function PhoneVerifyModal({
           </Group>
         ) : configError ? (
           <Stack gap="sm">
-            <Alert color="red" role="alert">{formatError(configError)}</Alert>
+            <Alert color="danger" role="alert">{formatError(configError)}</Alert>
             <Group>
               <Button variant="default" onClick={loadConfig}>
                 {labels.retry ?? labels.botCheck.retry}
@@ -258,11 +258,11 @@ export function PhoneVerifyModal({
             </Group>
           </Stack>
         ) : !config?.enabled ? (
-          <Alert color="orange">{labels.unavailableNotice}</Alert>
+          <Alert color="warning">{labels.unavailableNotice}</Alert>
         ) : (
           <>
             {step === 'rebind_old' && (
-              <Alert color="blue" variant="light" title={labels.rebindStep1Title}>
+              <Alert color="info" variant="light" title={labels.rebindStep1Title}>
                 <Stack gap={4}>
                   <Text size="sm">{labels.rebindStep1Desc(config.phone.mask ?? '')}</Text>
                   <Text size="xs">{labels.oldPhoneLostHint}</Text>
@@ -270,15 +270,15 @@ export function PhoneVerifyModal({
               </Alert>
             )}
             {step === 'rebind_new' && (
-              <Alert color="teal" variant="light" icon={<ShieldCheck size={16} />} title={labels.rebindStep2Title}>
+              <Alert color="success" variant="light" icon={<ShieldCheck size={16} />} title={labels.rebindStep2Title}>
                 <Text size="sm">{labels.rebindStep2Desc}</Text>
               </Alert>
             )}
 
-            {bannerError && <Alert color="red" role="alert">{bannerError}</Alert>}
+            {bannerError && <Alert color="danger" role="alert">{bannerError}</Alert>}
             {challenge && (
               <Stack gap="xs" align="start">
-                <Alert color="teal" variant="light" role="status" w="100%">{labels.codeSentHint(challenge.phoneMask)}</Alert>
+                <Alert color="success" variant="light" role="status" w="100%">{labels.codeSentHint(challenge.phoneMask)}</Alert>
                 {step !== 'rebind_old' && (
                   <Button size="xs" variant="default" disabled={busy} onClick={() => {
                     if (pendingRequest.current) return

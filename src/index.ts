@@ -1,4 +1,14 @@
-export { misebakoColors, misebakoComponents, createMisebakoTheme, misebakoTheme, norenTheme } from './theme/index.js'
+export {
+  misebakoColors,
+  misebakoAccent,
+  misebakoToneHues,
+  misebakoToneColors,
+  misebakoComponents,
+  createMisebakoTheme,
+  misebakoTheme,
+  norenTheme,
+  type MisebakoTone,
+} from './theme/index.js'
 export { DefaultStoreLink, type StoreLinkComponent, type StoreLinkProps } from './primitives/link.js'
 export { isSafeHref, RichContent, type RichContentProps } from './primitives/rich-text.js'
 export { OtpCodeInput, type OtpCodeInputProps } from './primitives/otp-input.js'

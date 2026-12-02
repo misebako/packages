@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 import { Badge, type BadgeProps } from '@mantine/core'
+import type { MisebakoTone } from '../theme/index.js'
 
 /**
- * Semantic meaning of a status. Each tone maps to exactly one color so a color
- * means the same thing on every screen:
+ * Semantic meaning of a status. Each tone is a theme color (see `MisebakoTone` in the
+ * shared theme), so a color means the same thing on every screen:
  * - `success`: finished well (delivered, credited, active)
  * - `progress`: moving forward, nothing to do yet (pending, awaiting payment)
  * - `warning`: needs attention or a decision (refund requested, needs input)
@@ -11,16 +12,16 @@ import { Badge, type BadgeProps } from '@mantine/core'
  * - `neutral`: closed or inactive (released, archived, disabled)
  * - `info`: descriptive tag with no state meaning (source, channel)
  */
-export type StatusTone = 'success' | 'progress' | 'warning' | 'danger' | 'neutral' | 'info'
+export type StatusTone = Exclude<MisebakoTone, 'promo'>
 
-/** The Mantine color for each tone. Shared so tables, badges and dots agree. */
-export const statusToneColor: Record<StatusTone, string> = {
-  success: 'teal',
-  progress: 'blue',
-  warning: 'orange',
-  danger: 'red',
-  neutral: 'gray',
-  info: 'violet',
+/** The theme color for each tone. Shared so tables, badges and dots agree. */
+export const statusToneColor: Record<StatusTone, StatusTone> = {
+  success: 'success',
+  progress: 'progress',
+  warning: 'warning',
+  danger: 'danger',
+  neutral: 'neutral',
+  info: 'info',
 }
 
 export interface StatusBadgeProps extends Omit<BadgeProps, 'color' | 'variant' | 'leftSection'> {

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { PasswordInput, Textarea, TextInput } from '@mantine/core'
 import { describe, expect, it } from 'vitest'
-import { createMisebakoTheme, misebakoColors, misebakoTheme, norenTheme } from '../src/theme/index.js'
+import { createMisebakoTheme, misebakoAccent, misebakoColors, misebakoTheme, misebakoToneColors, misebakoToneHues, norenTheme } from '../src/theme/index.js'
 import { isSafeHref, RichContent } from '../src/primitives/rich-text.js'
 import { QuoteFormFields } from '../src/checkout/quote-fields.js'
 import { isAwaitingInput, NeedsInputForm, orderStateColor } from '../src/orders/order-status.js'
@@ -21,6 +21,20 @@ describe('@misebako/ui', () => {
     expect(custom.primaryColor).toBe('orange')
     expect(custom.colors?.teal).toEqual(misebakoColors.teal)
     expect(createMisebakoTheme({ components: { Tooltip: { defaultProps: { withArrow: false } } } }).components?.Modal).toBeDefined()
+  })
+
+  it('registers one color per tone, apart from the accent and from each other', () => {
+    expect(misebakoTheme.primaryColor).toBe(misebakoAccent)
+    const hues = Object.values(misebakoToneHues)
+    expect(new Set(hues).size).toBe(hues.length)
+    expect(hues).not.toContain(misebakoAccent)
+    for (const [tone, tuple] of Object.entries(misebakoToneColors)) {
+      expect(tuple).toHaveLength(10)
+      expect(misebakoTheme.colors?.[tone]).toEqual(tuple)
+      // Plain arrays, so the theme survives server-to-client serialization.
+      expect(JSON.parse(JSON.stringify(tuple))).toEqual([...tuple])
+    }
+    expect(misebakoTheme.colors?.success).toEqual(misebakoColors.teal)
   })
 
   it('validates safe URLs and builds RichContent elements', () => {
@@ -46,11 +60,11 @@ describe('@misebako/ui', () => {
   })
 
   it('computes consistent order colors and awaiting-input state', () => {
-    expect(orderStateColor('DELIVERED')).toBe('teal')
-    expect(orderStateColor('REFUNDED')).toBe('gray')
-    expect(orderStateColor('RELEASED')).toBe('gray')
-    expect(orderStateColor('WAITING')).toBe('blue')
-    expect(orderStateColor('PENDING')).toBe('blue')
+    expect(orderStateColor('DELIVERED')).toBe('success')
+    expect(orderStateColor('REFUNDED')).toBe('neutral')
+    expect(orderStateColor('RELEASED')).toBe('neutral')
+    expect(orderStateColor('WAITING')).toBe('progress')
+    expect(orderStateColor('PENDING')).toBe('progress')
     expect(isAwaitingInput({ status: 'WAITING', needsInput: { fieldKey: 'otp', hint: 'Code', reason: null } })).toBe(true)
     expect(isAwaitingInput({ status: 'DELIVERED', needsInput: { fieldKey: 'otp', hint: 'Code', reason: null } })).toBe(false)
     expect(isAwaitingInput({ status: 'WAITING', needsInput: null })).toBe(false)
@@ -61,7 +75,7 @@ describe('@misebako/ui', () => {
     expect(orderStateTone('DELIVERED')).toBe('success')
     expect(orderStateTone('RELEASED')).toBe('neutral')
     const badge = StatusBadge({ tone: 'warning', children: 'Refund Pending' })
-    expect(badge.props.color).toBe('orange')
+    expect(badge.props.color).toBe('warning')
     expect(badge.props['data-tone']).toBe('warning')
     const steps = CheckoutSteps({ steps: ['Details', 'Payment', 'Done'], active: 1, labels: { progress: 'Checkout progress', completed: 'completed' } })
     const items = steps.props.children as Array<{ props: { 'data-state': string; 'aria-current'?: string } }>
@@ -122,6 +136,8 @@ describe('@misebako/ui', () => {
     expect(styles).toContain('.mantine-Button-loader')
     expect(styles).not.toContain('.theme-switching')
     expect(styles).not.toContain('light-dark(')
+    expect(styles).toMatch(/@media \(pointer: coarse\)[\s\S]*--button-height-sm: 2\.75rem/)
+    expect(styles).not.toMatch(/body \{[^}]*tabular-nums/)
 
     const codeListEl = DeliveryCodeList({
       items: ['CODE-1', 'CODE-2'],
@@ -220,7 +236,7 @@ describe('@misebako/ui', () => {
     expect(multilineField.props).toMatchObject({ maxLength: 65536 })
   })
 
-  it('marks an optional field as optional instead of required', () => {
+  it('leaves an optional field unrequired, with a plain label', () => {
     const el = QuoteFormFields({
       fields: [
         { key: 'session', label: 'ChatGPT Session', type: 'credential' },
@@ -228,12 +244,11 @@ describe('@misebako/ui', () => {
       ],
       values: {},
       onChange: () => undefined,
-      labels: { optional: '可选' },
     })
     const [session, giftNote] = el?.props?.children as Array<{ type: unknown; props: Record<string, unknown> }>
     expect(session!.props.required).toBe(true)
     expect(giftNote!.type).toBe(TextInput)
     expect(giftNote!.props).toMatchObject({ required: false, maxLength: 64, value: '' })
-    expect(JSON.stringify(giftNote!.props.label)).toContain('可选')
+    expect(giftNote!.props.label).toBe('Gift Note')
   })
 })

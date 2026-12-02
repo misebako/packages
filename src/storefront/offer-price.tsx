@@ -101,7 +101,7 @@ export function OfferPrice({
           </Text>
         )}
         {showSavingsBadge && savingsPct >= 1 && (
-          <Badge size="xs" variant="light" color="teal">
+          <Badge size="xs" variant="light" color="promo">
             −{savingsPct}%
           </Badge>
         )}

@@ -660,7 +660,7 @@ export function useBotCheck(
     <Stack gap="xs">
       {widget}
       {(!siteKey || failure) && (
-        <Alert color="red" role="alert">
+        <Alert color="danger" role="alert">
           {failure === 'widget' ? labels.failed : labels.unavailable}
         </Alert>
       )}
