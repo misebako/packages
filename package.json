@@ -71,6 +71,10 @@
       "types": "./dist/primitives/region-menu.d.ts",
       "import": "./dist/primitives/region-menu.js"
     },
+    "./currency-select": {
+      "types": "./dist/primitives/currency-select.d.ts",
+      "import": "./dist/primitives/currency-select.js"
+    },
     "./product-gallery": {
       "types": "./dist/storefront/product-gallery.d.ts",
       "import": "./dist/storefront/product-gallery.js"

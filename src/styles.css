@@ -669,6 +669,35 @@ button.misebako-locked-method .misebako-method-requirement { color: var(--mantin
   transform: translate(-50%, calc(-50% + calc(0.0625rem * var(--mantine-scale))));
 }
 
+/* CurrencySelect `fit`: the field is as wide as its widest option label, whichever is picked. */
+.misebako-currency-select {
+  display: inline-grid;
+  flex: none;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.misebako-currency-select > * {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+
+/* Matches the input's text size, its inline padding (a third of its height) and its chevron section. */
+.misebako-currency-select-sizer {
+  --misebako-sizer-height: var(--input-height-sm, 2.25rem);
+  block-size: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: nowrap;
+  font-size: var(--mantine-font-size-sm);
+  padding-inline: calc(var(--misebako-sizer-height) / 3) var(--misebako-sizer-height);
+  border-inline: 1px solid transparent;
+}
+
+@media (pointer: coarse) {
+  .misebako-currency-select-sizer { --misebako-sizer-height: 2.75rem; }
+}
+
 /* Dialogs: classNames set by `misebakoComponents` in the shared theme. */
 .misebako-modal-content {
   box-shadow: 0 24px 56px -16px oklch(0 0 0 / 0.28), 0 0 0 1px oklch(0 0 0 / 0.05);

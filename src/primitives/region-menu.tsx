@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ActionIcon, Button, CloseButton, Group, Menu, ScrollArea, Stack, Text } from '@mantine/core'
-import { currencySymbol } from '@misebako/sdk/money'
+import { currencyLabel } from './currency-select.js'
 import { ArrowLeft, Banknote, ChevronRight, Globe, Languages } from 'lucide-react'
 
 export interface RegionMenuLocaleOption {
@@ -85,16 +85,14 @@ export function RegionMenu({
   const currencyOptions = useMemo(() => {
     const english = createDisplayNames('en-US', 'currency')
     return currencies.map(code => {
-      const name = currencyNames?.of(code) ?? code
-      const symbol = currencySymbol(code)
-      const label = name === symbol ? name : `${name} ${symbol}`
+      const label = currencyLabel(code, locale)
       return {
         code,
         label,
         keywords: [code, label, english?.of(code) ?? ''].join(' '),
       }
     })
-  }, [currencies, currencyNames])
+  }, [currencies, locale])
 
   const [panel, setPanel] = useState<'language' | 'currency' | null>(null)
   const [search, setSearch] = useState('')
