@@ -1,0 +1,88 @@
+name: Publish to npm
+
+on:
+  release:
+    types: [published, released]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  queue: max
+
+jobs:
+  publish:
+    name: Publish package to npm
+    if: github.event.action == 'released' || github.event.release.prerelease
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Resolve package and validate version
+        id: release
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          if [[ "$TAG" =~ ^@misebako/(sdk|i18n|ui)@(.+)$ ]]; then
+            pkg="${BASH_REMATCH[1]}"
+            version="${BASH_REMATCH[2]}"
+          else
+            echo "Unsupported tag format: $TAG (expected @misebako/<sdk|i18n|ui>@<version>)" >&2
+            exit 1
+          fi
+          pkg_dir="packages/$pkg"
+          bash scripts/check-release-version.sh "$pkg_dir" "$version" "$PRERELEASE"
+          pkg_name=$(node -p "JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8')).name" "$pkg_dir/package.json")
+          dist_tag="latest"
+          if [[ "$PRERELEASE" == "true" ]]; then
+            dist_tag="next"
+          fi
+          {
+            echo "dir=$pkg_dir"
+            echo "name=$pkg_name"
+            echo "version=$version"
+            echo "dist_tag=$dist_tag"
+          } >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check
+      - name: Publish via npm Trusted Publishing (OIDC)
+        env:
+          PKG_DIR: ${{ steps.release.outputs.dir }}
+          PKG_NAME: ${{ steps.release.outputs.name }}
+          VERSION: ${{ steps.release.outputs.version }}
+          DIST_TAG: ${{ steps.release.outputs.dist_tag }}
+        run: |
+          if npm view "${PKG_NAME}@${VERSION}" version >/dev/null 2>&1; then
+            if [[ "$DIST_TAG" == "latest" ]]; then
+              npm dist-tag add "${PKG_NAME}@${VERSION}" latest
+            else
+              echo "${PKG_NAME}@${VERSION} is already published on npm."
+            fi
+          else
+            pnpm --dir "$PKG_DIR" publish --provenance --access public --tag "$DIST_TAG" --no-git-checks
+          fi
+      - name: Report published package
+        env:
+          PKG_NAME: ${{ steps.release.outputs.name }}
+          VERSION: ${{ steps.release.outputs.version }}
+          DIST_TAG: ${{ steps.release.outputs.dist_tag }}
+        run: |
+          {
+            echo "## Published npm package"
+            echo
+            printf -- "- Package: \`%s@%s\`\n" "$PKG_NAME" "$VERSION"
+            printf -- "- Dist-tag: \`%s\`\n" "$DIST_TAG"
+          } >> "$GITHUB_STEP_SUMMARY"
