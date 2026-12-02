@@ -1,0 +1,84 @@
+{
+  "name": "@misebako/sdk",
+  "version": "0.2.12",
+  "description": "Shared Zod contracts, money helpers, quote-form validators, catalog helpers, HMAC verification, and typed client for Misebako reseller stores (Noren).",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/misebako/sdk.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./money": {
+      "types": "./dist/core/money.d.ts",
+      "import": "./dist/core/money.js"
+    },
+    "./rich-text": {
+      "types": "./dist/core/rich-text.d.ts",
+      "import": "./dist/core/rich-text.js"
+    },
+    "./social-links": {
+      "types": "./dist/core/social-links.d.ts",
+      "import": "./dist/core/social-links.js"
+    },
+    "./hero": {
+      "types": "./dist/core/hero.d.ts",
+      "import": "./dist/core/hero.js"
+    },
+    "./hmac": {
+      "types": "./dist/core/hmac.d.ts",
+      "import": "./dist/core/hmac.js"
+    },
+    "./calling-codes": {
+      "types": "./dist/core/calling-codes.d.ts",
+      "import": "./dist/core/calling-codes.js"
+    },
+    "./quote-form": {
+      "types": "./dist/domain/quote-form.d.ts",
+      "import": "./dist/domain/quote-form.js"
+    },
+    "./catalog-helpers": {
+      "types": "./dist/domain/catalog-helpers.d.ts",
+      "import": "./dist/domain/catalog-helpers.js"
+    },
+    "./schemas": {
+      "types": "./dist/schemas/index.d.ts",
+      "import": "./dist/schemas/index.js"
+    },
+    "./client": {
+      "types": "./dist/client/index.d.ts",
+      "import": "./dist/client/index.js"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "pnpm run build && pnpm run test"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}
