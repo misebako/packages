@@ -49,6 +49,12 @@ export const resellerAuthSessionSchema = z.object({
 })
 export type ResellerAuthSession = z.infer<typeof resellerAuthSessionSchema>
 
+export const resellerAuthRememberResponseSchema = z.object({
+  remembered: z.literal(true),
+  expiresAt: z.iso.datetime(),
+})
+export type ResellerAuthRememberResponse = z.infer<typeof resellerAuthRememberResponseSchema>
+
 export const resellerBuyerSessionItemSchema = z.object({
   id: z.uuid(),
   current: z.boolean(),

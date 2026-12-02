@@ -1,6 +1,7 @@
 import {
   resellerAuthLogoutInputSchema,
   resellerAuthLogoutResponseSchema,
+  resellerAuthRememberResponseSchema,
   resellerAuthSendCodeInputSchema,
   resellerAuthSendCodeResponseSchema,
   resellerAuthSessionSchema,
@@ -32,6 +33,7 @@ import {
   resellerPromoPreviewResponseSchema,
   type ResellerAuthLogoutInput,
   type ResellerAuthLogoutResponse,
+  type ResellerAuthRememberResponse,
   type ResellerAuthSendCodeInput,
   type ResellerAuthSendCodeResponse,
   type ResellerAuthSession,
@@ -223,6 +225,15 @@ export function createResellerClient(options: ResellerClientOptions) {
         buyerToken,
       })
       return parseJsonOrThrow(res, resellerBuyerProfileResponseSchema)
+    },
+
+    async rememberBuyerSession(buyerToken: string): Promise<ResellerAuthRememberResponse> {
+      const res = await requestRaw('/auth/remember', {
+        method: 'POST',
+        body: {},
+        buyerToken,
+      })
+      return parseJsonOrThrow(res, resellerAuthRememberResponseSchema)
     },
 
     async logoutBuyerSession(
