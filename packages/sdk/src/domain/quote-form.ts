@@ -64,6 +64,96 @@ function isBlank(raw: unknown): boolean {
   return typeof raw !== 'string' || raw.trim().length === 0
 }
 
+/** Strategy contract for validating one quote-form field answer. */
+export interface QuoteFieldValidator {
+  readonly type: QuoteFieldType
+  validate(field: QuoteFieldLike, raw: string): boolean
+}
+
+/** Base validator handling optional-blank short-circuiting and trimmed length bounds. */
+export abstract class AbstractQuoteFieldValidator implements QuoteFieldValidator {
+  abstract readonly type: QuoteFieldType
+
+  validate(field: QuoteFieldLike, raw: string): boolean {
+    if (field.optional === true && isBlank(raw)) return true
+    return this.validateValue(field, raw)
+  }
+
+  protected isWithinTrimmedLimit(raw: string, defaultLimit: number, field: QuoteFieldLike): string | null {
+    const trimmed = raw.trim()
+    const limit = field.maxLength ?? defaultLimit
+    if (!trimmed.length || trimmed.length > limit) return null
+    return trimmed
+  }
+
+  protected abstract validateValue(field: QuoteFieldLike, raw: string): boolean
+}
+
+/** Validator for `select` quote fields checking membership in declared `options`. */
+export class SelectQuoteFieldValidator extends AbstractQuoteFieldValidator {
+  readonly type = 'select' as const
+
+  protected validateValue(field: QuoteFieldLike, raw: string): boolean {
+    return Boolean(field.options?.includes(raw))
+  }
+}
+
+/** Validator for `integer_step` quote fields checking integer bounds and step increment. */
+export class IntegerStepQuoteFieldValidator extends AbstractQuoteFieldValidator {
+  readonly type = 'integer_step' as const
+
+  protected validateValue(field: QuoteFieldLike, raw: string): boolean {
+    return isIntegerStepValid(field, raw)
+  }
+}
+
+/** Validator for `credential` quote fields honouring declared or default UTF-16 and UTF-8 limits. */
+export class CredentialQuoteFieldValidator extends AbstractQuoteFieldValidator {
+  readonly type = 'credential' as const
+
+  protected validateValue(field: QuoteFieldLike, raw: string): boolean {
+    const trimmed = this.isWithinTrimmedLimit(raw, credentialDefaultMaxChars, field)
+    if (trimmed === null) return false
+    const limit = field.maxLength ?? credentialDefaultMaxChars
+    return utf8Encoder.encode(trimmed).byteLength <= limit * 8
+  }
+}
+
+/** Validator for plain `text` quote fields rejecting blank values, overflow, and control characters. */
+export class TextQuoteFieldValidator extends AbstractQuoteFieldValidator {
+  readonly type = 'text' as const
+
+  protected validateValue(field: QuoteFieldLike, raw: string): boolean {
+    const trimmed = this.isWithinTrimmedLimit(raw, textMaxChars, field)
+    if (trimmed === null) return false
+    return !/[\p{Cc}]/u.test(trimmed)
+  }
+}
+
+const DEFAULT_QUOTE_FIELD_VALIDATORS = {
+  text: new TextQuoteFieldValidator(),
+  select: new SelectQuoteFieldValidator(),
+  integer_step: new IntegerStepQuoteFieldValidator(),
+  credential: new CredentialQuoteFieldValidator(),
+} satisfies Record<QuoteFieldType, QuoteFieldValidator>
+
+/** Registry resolving concrete `QuoteFieldValidator` strategies by `QuoteFieldType`. */
+export class QuoteFieldValidatorFactory {
+  private readonly validators: Readonly<Record<QuoteFieldType, QuoteFieldValidator>>
+
+  constructor(
+    validators: Readonly<Record<QuoteFieldType, QuoteFieldValidator>> = DEFAULT_QUOTE_FIELD_VALIDATORS,
+  ) {
+    this.validators = validators
+  }
+
+  get(type: QuoteFieldType): QuoteFieldValidator {
+    return this.validators[type]
+  }
+}
+
+export const defaultQuoteFieldValidatorFactory = new QuoteFieldValidatorFactory()
+
 /**
  * Drop blank answers to `optional` fields, so a field the buyer left empty is not sent at all.
  * Answers to required fields, and unknown keys, are kept for {@link validateQuoteFieldAnswers} to judge.
@@ -98,22 +188,8 @@ export function validateQuoteFieldAnswers(
     }
     const raw = inputs[field.key]
     if (typeof raw !== 'string') return false
-    if (field.optional === true && isBlank(raw)) continue
-    const kind = resolvedQuoteFieldType(field)
-    if (kind === 'select') {
-      if (!field.options?.includes(raw)) return false
-    } else if (kind === 'integer_step') {
-      if (!isIntegerStepValid(field, raw)) return false
-    } else if (kind === 'credential') {
-      const trimmed = raw.trim()
-      const limit = field.maxLength ?? credentialDefaultMaxChars
-      if (!trimmed.length || trimmed.length > limit) return false
-      if (utf8Encoder.encode(trimmed).byteLength > limit * 8) return false
-    } else {
-      const trimmed = raw.trim()
-      const limit = field.maxLength ?? textMaxChars
-      if (!trimmed.length || trimmed.length > limit || /[\p{Cc}]/u.test(trimmed)) return false
-    }
+    const validator = defaultQuoteFieldValidatorFactory.get(resolvedQuoteFieldType(field))
+    if (!validator.validate(field, raw)) return false
   }
   return true
 }

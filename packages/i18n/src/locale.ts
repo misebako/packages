@@ -44,8 +44,7 @@ export function parseAcceptLanguage(header?: string | null): Intl.Locale[] {
   }).sort((left, right) => right.weight - left.weight).map(entry => entry.tag)
 }
 
-/** Match sorted Accept-Language tags against supported locales using script maximization. */
-export function negotiateLocale(tags: readonly Intl.Locale[]): SharedLocale {
+function findNegotiatedLocale(tags: readonly Intl.Locale[]): SharedLocale | null {
   for (const tag of tags) {
     if (isLocale(tag.baseName)) return tag.baseName
     const direct = normalizeLocale(tag.baseName)
@@ -57,19 +56,109 @@ export function negotiateLocale(tags: readonly Intl.Locale[]): SharedLocale {
     })
     if (match) return match
   }
-  return DEFAULT_LOCALE
+  return null
 }
 
-export function resolveRequestLocale(opts: {
-  queryLocale?: string | null
-  cookieLocale?: string | null
-  acceptLanguage?: string | null
-}): SharedLocale {
-  const fromQuery = normalizeLocale(opts.queryLocale)
-  if (fromQuery) return fromQuery
-  const fromCookie = normalizeLocale(opts.cookieLocale)
-  if (fromCookie) return fromCookie
-  return negotiateLocale(parseAcceptLanguage(opts.acceptLanguage))
+/** Input sources inspected when negotiating a request locale. */
+export interface RequestLocaleInput {
+  readonly queryLocale?: string | null
+  readonly cookieLocale?: string | null
+  readonly acceptLanguage?: string | null
+}
+
+/** Chain-of-Responsibility strategy extracting a locale candidate from a request input. */
+export interface LocaleSourceStrategy {
+  readonly name: string
+  resolve(input: RequestLocaleInput): SharedLocale | null
+}
+
+/** Contract for negotiating locales from Accept-Language tags and request source inputs. */
+export interface ILocaleNegotiator {
+  negotiate(tags: readonly Intl.Locale[]): SharedLocale
+  resolveRequest(opts: RequestLocaleInput): SharedLocale
+}
+
+export class QueryLocaleStrategy implements LocaleSourceStrategy {
+  readonly name = 'query'
+
+  resolve(input: RequestLocaleInput): SharedLocale | null {
+    return normalizeLocale(input.queryLocale)
+  }
+}
+
+export class CookieLocaleStrategy implements LocaleSourceStrategy {
+  readonly name = 'cookie'
+
+  resolve(input: RequestLocaleInput): SharedLocale | null {
+    return normalizeLocale(input.cookieLocale)
+  }
+}
+
+export class AcceptLanguageLocaleStrategy implements LocaleSourceStrategy {
+  readonly name = 'accept-language'
+
+  resolve(input: RequestLocaleInput): SharedLocale | null {
+    if (!input.acceptLanguage) return null
+    return findNegotiatedLocale(parseAcceptLanguage(input.acceptLanguage))
+  }
+}
+
+export class DefaultFallbackLocaleStrategy implements LocaleSourceStrategy {
+  readonly name = 'default'
+  private readonly fallbackLocale: SharedLocale
+
+  constructor(fallbackLocale: SharedLocale = DEFAULT_LOCALE) {
+    this.fallbackLocale = fallbackLocale
+  }
+
+  resolve(): SharedLocale {
+    return this.fallbackLocale
+  }
+}
+
+/**
+ * Default Chain-of-Responsibility locale negotiator:
+ * query -> cookie -> Accept-Language -> default (`en-US`).
+ */
+export class DefaultLocaleNegotiator implements ILocaleNegotiator {
+  private readonly strategies: readonly LocaleSourceStrategy[]
+  private readonly fallbackLocale: SharedLocale
+
+  constructor(
+    strategies: readonly LocaleSourceStrategy[] = [
+      new QueryLocaleStrategy(),
+      new CookieLocaleStrategy(),
+      new AcceptLanguageLocaleStrategy(),
+      new DefaultFallbackLocaleStrategy(),
+    ],
+    fallbackLocale: SharedLocale = DEFAULT_LOCALE,
+  ) {
+    this.strategies = strategies
+    this.fallbackLocale = fallbackLocale
+  }
+
+  negotiate(tags: readonly Intl.Locale[]): SharedLocale {
+    return findNegotiatedLocale(tags) ?? this.fallbackLocale
+  }
+
+  resolveRequest(opts: RequestLocaleInput): SharedLocale {
+    for (const strategy of this.strategies) {
+      const matched = strategy.resolve(opts)
+      if (matched) return matched
+    }
+    return this.fallbackLocale
+  }
+}
+
+export const defaultLocaleNegotiator: ILocaleNegotiator = new DefaultLocaleNegotiator()
+
+/** Match sorted Accept-Language tags against supported locales using script maximization. */
+export function negotiateLocale(tags: readonly Intl.Locale[]): SharedLocale {
+  return defaultLocaleNegotiator.negotiate(tags)
+}
+
+export function resolveRequestLocale(opts: RequestLocaleInput): SharedLocale {
+  return defaultLocaleNegotiator.resolveRequest(opts)
 }
 
 const contentParents: Partial<Record<SharedLocale, readonly SharedLocale[]>> = {
