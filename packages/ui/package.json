@@ -9,7 +9,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/misebako/ui.git"
+    "url": "git+https://github.com/misebako/packages.git",
+    "directory": "packages/ui"
   },
   "publishConfig": {
     "access": "public"
@@ -162,6 +163,14 @@
     "./info-page": {
       "types": "./dist/storefront/info-page.d.ts",
       "import": "./dist/storefront/info-page.js"
+    },
+    "./messages": {
+      "types": "./dist/primitives/messages.d.ts",
+      "import": "./dist/primitives/messages.js"
+    },
+    "./remember-device": {
+      "types": "./dist/primitives/remember-device.d.ts",
+      "import": "./dist/primitives/remember-device.js"
     }
   },
   "scripts": {
@@ -171,7 +180,8 @@
     "prepublishOnly": "pnpm run build && pnpm run test"
   },
   "dependencies": {
-    "@misebako/sdk": "^0.2.7"
+    "@misebako/i18n": "workspace:^",
+    "@misebako/sdk": "workspace:^"
   },
   "peerDependencies": {
     "@mantine/core": "^9.0.0",

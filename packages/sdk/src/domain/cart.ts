@@ -1,0 +1,71 @@
+import { CART_ITEM_LIMIT } from './catalog-helpers.js'
+
+export const CART_MAX_ITEMS = 10
+export const CART_MAX_QTY = CART_ITEM_LIMIT
+
+export interface CartLine {
+  skuId: string
+  quantity: number
+}
+
+/** Normalize untrusted cart line arrays, deduplicating SKU IDs and clamping limits. */
+export function normalizeCartLines(raw: unknown): CartLine[] {
+  if (!Array.isArray(raw)) return []
+  const bySku = new Map<string, number>()
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue
+    const skuId = typeof (entry as { skuId?: unknown }).skuId === 'string'
+      ? (entry as { skuId: string }).skuId.trim()
+      : ''
+    const qtyRaw = (entry as { quantity?: unknown }).quantity
+    const qty = typeof qtyRaw === 'number' && Number.isInteger(qtyRaw) ? qtyRaw : 0
+    if (!skuId || skuId.length > 128 || qty < 1) continue
+    const prev = bySku.get(skuId) ?? 0
+    if (prev === 0 && bySku.size >= CART_MAX_ITEMS) break
+    bySku.set(skuId, Math.min(CART_MAX_QTY, prev + qty))
+  }
+  return Array.from(bySku.entries()).map(([skuId, quantity]) => ({ skuId, quantity }))
+}
+
+export function parseLocalCart(raw?: string | null): CartLine[] {
+  if (!raw) return []
+  const trimmed = raw.trim()
+  if (!trimmed) return []
+  try {
+    return normalizeCartLines(JSON.parse(trimmed))
+  } catch {
+    return []
+  }
+}
+
+export function serializeLocalCart(lines: readonly CartLine[]): string {
+  return JSON.stringify(normalizeCartLines(lines))
+}
+
+export function mergeCartLines(
+  existing: readonly CartLine[],
+  skuId: string,
+  delta: number,
+  maxPerItem = CART_MAX_QTY,
+  reservedSlots = 0,
+): { lines: CartLine[]; added: number; reason?: 'full' | 'limit' } {
+  const cap = Math.max(1, Math.min(CART_MAX_QTY, maxPerItem))
+  const next = existing.map(line => ({ ...line }))
+  const idx = next.findIndex(line => line.skuId === skuId)
+  if (idx === -1) {
+    if (next.length + Math.max(0, reservedSlots) >= CART_MAX_ITEMS) {
+      return { lines: [...existing], added: 0, reason: 'full' }
+    }
+    const qty = Math.max(1, Math.min(cap, delta))
+    next.push({ skuId, quantity: qty })
+    return { lines: next, added: qty }
+  }
+  const current = next[idx]!
+  const target = Math.min(cap, current.quantity + delta)
+  const added = Math.max(0, target - current.quantity)
+  if (added === 0) {
+    return { lines: [...existing], added: 0, reason: 'limit' }
+  }
+  next[idx] = { skuId, quantity: target }
+  return { lines: next, added }
+}

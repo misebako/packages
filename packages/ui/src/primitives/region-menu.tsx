@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ActionIcon, Button, CloseButton, Group, Menu, ScrollArea, Stack, Text } from '@mantine/core'
 import { currencyLabel } from './currency-select.js'
+import { useOptionalMisebakoMessages } from './messages.js'
 import { ArrowLeft, Banknote, ChevronRight, Globe, Languages } from 'lucide-react'
 
 export interface RegionMenuLocaleOption {
@@ -33,7 +34,7 @@ export interface RegionMenuProps {
   currencies: ReadonlyArray<string>
   availableCurrencies: ReadonlySet<string> | ReadonlyArray<string>
   onCurrencyChange: (currency: string) => void
-  labels: RegionMenuLabels
+  labels?: Partial<RegionMenuLabels>
 }
 
 function createDisplayNames(locale: string, type: 'language' | 'currency'): Intl.DisplayNames | null {
@@ -69,8 +70,23 @@ export function RegionMenu({
   currencies,
   availableCurrencies,
   onCurrencyChange,
-  labels,
+  labels: labelOverrides,
 }: RegionMenuProps) {
+  const sharedRegion = useOptionalMisebakoMessages()?.region
+  const labels: RegionMenuLabels = {
+    region: labelOverrides?.region ?? sharedRegion?.title ?? 'Language and Currency',
+    language: labelOverrides?.language ?? sharedRegion?.language ?? 'Language',
+    currency: labelOverrides?.currency ?? sharedRegion?.currency ?? 'Currency',
+    back: labelOverrides?.back ?? sharedRegion?.back ?? 'Back',
+    search: labelOverrides?.search ?? sharedRegion?.search ?? 'Search',
+    clearSearch: labelOverrides?.clearSearch ?? sharedRegion?.clearSearch,
+    noLanguage: labelOverrides?.noLanguage ?? sharedRegion?.noLanguage ?? 'No Matching Languages',
+    noLanguageFor: labelOverrides?.noLanguageFor ?? sharedRegion?.noLanguageFor,
+    noCurrency: labelOverrides?.noCurrency ?? sharedRegion?.noCurrency ?? 'No Matching Currencies',
+    noCurrencyFor: labelOverrides?.noCurrencyFor ?? sharedRegion?.noCurrencyFor,
+    missingFx: labelOverrides?.missingFx ?? sharedRegion?.missingFx ?? 'Rate Unavailable',
+    regionAriaLabel: labelOverrides?.regionAriaLabel ?? sharedRegion?.ariaLabel,
+  }
   const currencyNames = useMemo(() => createDisplayNames(locale, 'currency'), [locale])
   const languageOptions = useMemo(() => {
     const names = createDisplayNames(locale, 'language')

@@ -2,11 +2,19 @@
 
 import { Badge, Box, Group, Paper, Stack, Text } from '@mantine/core'
 import { formatConversion, formatMoney, formatPrice, type Rounding } from '@misebako/sdk/money'
+import { useOptionalMisebakoMessages } from '../primitives/messages.js'
 
 export interface CheckoutAmountsRate {
   currency: string
   factorE8: string
   rounding: Rounding
+}
+
+export interface CheckoutAmountsLabels {
+  subtotal: string
+  savings: string
+  holdAmount: string
+  cartTotal: string
 }
 
 export interface CheckoutAmountsProps {
@@ -17,12 +25,7 @@ export interface CheckoutAmountsProps {
   calculator?: boolean
   rate?: CheckoutAmountsRate | null
   discount?: { code: string; savings: bigint }
-  labels: {
-    subtotal: string
-    savings: string
-    holdAmount: string
-    cartTotal: string
-  }
+  labels?: Partial<CheckoutAmountsLabels>
 }
 
 /** Shared order/cart breakdown showing subtotal, promo discount, converted display reference, and final payable amount. */
@@ -34,8 +37,15 @@ export function CheckoutAmounts({
   calculator = false,
   rate,
   discount,
-  labels,
+  labels: labelOverrides,
 }: CheckoutAmountsProps) {
+  const shared = useOptionalMisebakoMessages()?.checkoutAmounts
+  const labels: CheckoutAmountsLabels = {
+    subtotal: labelOverrides?.subtotal ?? shared?.subtotal ?? 'Subtotal',
+    savings: labelOverrides?.savings ?? shared?.savings ?? 'Discount',
+    holdAmount: labelOverrides?.holdAmount ?? shared?.holdAmount ?? 'Total',
+    cartTotal: labelOverrides?.cartTotal ?? shared?.total ?? 'Total',
+  }
   const exact = total === null ? null : formatMoney(total, currency, locale)
   const converted = total !== null && rate ? `≈ ${formatConversion(total, currency, rate, locale)}` : null
   const primary = total === null ? '—' : reviewed ? exact : converted ?? formatPrice(total, currency, locale)
@@ -86,6 +96,12 @@ export function CheckoutAmounts({
   )
 }
 
+export interface QuoteSummaryCardLabels {
+  backorderBadge: string
+  targetAccount: string
+  eligibility: string
+}
+
 export interface QuoteSummaryCardProps {
   backorder?: boolean
   cartLabel?: string | null
@@ -93,11 +109,7 @@ export interface QuoteSummaryCardProps {
   eligibilitySummary?: string | null
   expiryText: string
   amounts: CheckoutAmountsProps
-  labels: {
-    backorderBadge: string
-    targetAccount: string
-    eligibility: string
-  }
+  labels?: Partial<QuoteSummaryCardLabels>
 }
 
 /** Shared summary card for a quoted PriceRequest or direct checkout snapshot. */
@@ -108,8 +120,14 @@ export function QuoteSummaryCard({
   eligibilitySummary,
   expiryText,
   amounts,
-  labels,
+  labels: labelOverrides,
 }: QuoteSummaryCardProps) {
+  const shared = useOptionalMisebakoMessages()?.checkoutAmounts
+  const labels: QuoteSummaryCardLabels = {
+    backorderBadge: labelOverrides?.backorderBadge ?? shared?.backorderBadge ?? 'Backorder Available',
+    targetAccount: labelOverrides?.targetAccount ?? shared?.targetAccount ?? 'Target Account',
+    eligibility: labelOverrides?.eligibility ?? shared?.eligibility ?? 'Eligibility & Notes',
+  }
   return (
     <Paper withBorder p="md" radius="md">
       <Stack gap="sm">

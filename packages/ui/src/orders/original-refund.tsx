@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react'
 import { Alert, Button, Group, Stack, Text, TextInput } from '@mantine/core'
 import { decimalAmount, exactMinor, formatMoney } from '@misebako/sdk/money'
+import { useOptionalMisebakoMessages } from '../primitives/messages.js'
 import { StatusBadge, type StatusTone } from '../primitives/status-badge.js'
 
 export type OriginalRefundState =
@@ -49,7 +50,7 @@ export interface OriginalRefundCardLabels {
 export interface OriginalRefundCardProps {
   details: OriginalRefundDetails
   locale: string
-  labels: OriginalRefundCardLabels
+  labels?: Partial<OriginalRefundCardLabels>
   /** Whether the buyer may initiate or withdraw a refund request (defaults to true). */
   canAct?: boolean
   busy?: boolean
@@ -111,7 +112,7 @@ export function previewOriginalRefund(
 export function OriginalRefundCard({
   details,
   locale,
-  labels,
+  labels: labelOverrides,
   canAct = true,
   busy = false,
   error,
@@ -120,6 +121,23 @@ export function OriginalRefundCard({
   onWithdraw,
   extraActions,
 }: OriginalRefundCardProps) {
+  const shared = useOptionalMisebakoMessages()
+  const refCopy = shared?.originalRefund
+  const labels: OriginalRefundCardLabels = {
+    title: labelOverrides?.title ?? refCopy?.title ?? 'Original Payment Refund',
+    stateLabel: labelOverrides?.stateLabel ?? refCopy?.states[details.state] ?? details.state,
+    amount: labelOverrides?.amount ?? refCopy?.amount ?? 'Requested Amount',
+    channelAmount: labelOverrides?.channelAmount ?? refCopy?.channelAmount ?? 'Amount to Original Payment Method',
+    available: labelOverrides?.available ?? refCopy?.available ?? 'Available to Refund',
+    request: labelOverrides?.request ?? refCopy?.request ?? 'Request',
+    closeRequest: labelOverrides?.closeRequest ?? refCopy?.closeRequest ?? 'Close Item and Request Refund',
+    withdraw: labelOverrides?.withdraw ?? refCopy?.withdraw ?? 'Withdraw',
+    back: labelOverrides?.back ?? shared?.region.back ?? 'Back',
+    requestHint: labelOverrides?.requestHint ?? refCopy?.hint ?? '',
+    closeHint: labelOverrides?.closeHint ?? refCopy?.closeHint ?? '',
+    withdrawHint: labelOverrides?.withdrawHint ?? refCopy?.withdrawHint ?? '',
+    amountRangeError: labelOverrides?.amountRangeError ?? refCopy?.range ?? ((min, max) => `Enter an amount from ${min} to ${max}.`),
+  }
   const [confirm, setConfirm] = useState<'request' | 'withdraw' | null>(null)
   const [input, setInput] = useState('')
   const { available, currency, wireCurrency, state } = details

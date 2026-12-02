@@ -134,3 +134,57 @@ export function splitVariantOptionsAndModes<
     modes,
   }
 }
+
+/** Build the canonical storefront path for a product variant or standalone SKU. */
+export function productPath(item: { skuId: string; productId?: string | null }, selected = true): string {
+  if (item.productId) {
+    return `/products/p/${encodeURIComponent(item.productId)}${selected ? `?sku=${encodeURIComponent(item.skuId)}` : ''}`
+  }
+  return `/products/${encodeURIComponent(item.skuId)}`
+}
+
+/** True when an offer requires dynamic configuration / quote inputs or direct delivery details before checkout. */
+export function isConfigurableOffer(
+  item: Pick<CatalogVariantLike, 'pricingMode' | 'fulfillmentMode'> & { quoteForm?: readonly unknown[] | null },
+): boolean {
+  return Boolean((item.quoteForm && item.quoteForm.length > 0) || item.pricingMode === 'INPUT' || item.fulfillmentMode === 'DIRECT')
+}
+
+export type OfferDeliveryKind = 'instant' | 'manual' | 'supplier' | 'backorder'
+
+/**
+ * How the buyer receives the item.
+ * Returns `null` when it is sold out with no backorder (nothing will be delivered).
+ */
+export function resolveDeliveryKind(
+  item: Pick<CatalogVariantLike, 'fulfillmentMode' | 'availableCount' | 'allowBackorder'>,
+): OfferDeliveryKind | null {
+  if (item.availableCount === 0 && !item.allowBackorder) return null
+  if (item.fulfillmentMode === 'MANUAL') return 'manual'
+  if (item.availableCount === 0 && item.allowBackorder) return 'backorder'
+  if (item.availableCount === null) return 'supplier'
+  return 'instant'
+}
+
+export type OfferStockBadgeState =
+  | 'stalePriceLabel'
+  | 'outOfStock'
+  | 'manual'
+  | 'backorder'
+  | 'inStock'
+  | { remaining: number }
+
+export function resolveStockBadgeState(
+  item: Pick<
+    CatalogVariantLike,
+    'inStock' | 'availableCount' | 'allowBackorder' | 'pricingMode' | 'merchantFixedPrice' | 'priceUntil' | 'priceUnavailable' | 'fulfillmentMode'
+  >,
+  nowMs: number | null,
+): OfferStockBadgeState {
+  if (item.priceUnavailable || (nowMs !== null && isOfferStale(item, nowMs))) return 'stalePriceLabel'
+  if (!isOfferAvailable(item)) return 'outOfStock'
+  if (item.fulfillmentMode === 'MANUAL') return 'manual'
+  if (item.availableCount !== null && item.availableCount > 0) return { remaining: item.availableCount }
+  if (item.allowBackorder) return 'backorder'
+  return 'inStock'
+}

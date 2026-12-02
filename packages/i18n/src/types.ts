@@ -1,0 +1,180 @@
+import type {
+  ResellerCheckoutRecord,
+  ResellerLocale,
+  ResellerOrderState,
+  ResellerOriginalRefundResponse,
+  ResellerShortagePolicy,
+} from '@misebako/sdk/schemas'
+
+export type SharedLocale = ResellerLocale
+
+export type SharedOrderItemDisplayState =
+  | ResellerOrderState
+  | 'NEEDS_INPUT'
+  | 'REFUND_REQUESTED'
+  | 'CANCEL_REQUESTED'
+
+export type SharedOriginalRefundState = NonNullable<ResellerOriginalRefundResponse['details']>['state']
+
+export interface SharedAppearanceMessages {
+  title: string
+  auto: string
+  light: string
+  dark: string
+}
+
+export interface SharedRegionMessages {
+  title: string
+  ariaLabel: (language: string, currency: string) => string
+  language: string
+  currency: string
+  back: string
+  search: string
+  clearSearch: string
+  searchCurrency: string
+  noLanguage: string
+  noLanguageFor: (query: string) => string
+  noCurrency: string
+  noCurrencyFor: (query: string) => string
+  missingFx: string
+  missingRate: (currency: string, base: string) => string
+}
+
+export interface SharedBotCheckMessages {
+  failed: string
+  unavailable: string
+  retry: string
+  reload: string
+}
+
+export interface SharedStaySignedInMessages {
+  title: string
+  description: string
+  dontAskAgain: string
+  remember: string
+  notNow: string
+}
+
+export interface SharedPhoneMessages {
+  sectionTitle: string
+  verifiedBadge: string
+  unverifiedBadge: string
+  currentPhone: string
+  bindButton: string
+  rebindButton: string
+  changeNumber: string
+  verifyEmailFirstHint: string
+  verifyEmailFirstButton: string
+  verifyEmailTitle: string
+  verifyEmailSubtitle: string
+  unavailableNotice: string
+  modalBindTitle: string
+  modalRebindTitle: string
+  rebindStep1Title: string
+  rebindStep1Desc: (mask: string) => string
+  oldPhoneLostHint: string
+  rebindStep2Title: string
+  rebindStep2Desc: string
+  callingCodeLabel: string
+  phoneNumberLabel: string
+  phoneNumberPlaceholder: string
+  codeLabel: string
+  sendCode: string
+  resendIn: (sec: number) => string
+  verifyAndBind: string
+  verifyOldContinue: string
+  verifyAndRebind: string
+  codeSentHint: (mask: string) => string
+  bindSuccess: string
+  rebindSuccess: string
+  failedFallback: string
+}
+
+export interface SharedOriginalRefundMessages {
+  title: string
+  request: string
+  withdraw: string
+  amount: string
+  channelAmount: string
+  available: string
+  hint: string
+  closeHint: string
+  closeRequest: string
+  withdrawHint: string
+  unavailable: string
+  range: (minimum: string, maximum: string) => string
+  states: Record<SharedOriginalRefundState, string>
+}
+
+export interface SharedCheckoutAmountsMessages {
+  subtotal: string
+  savings: string
+  holdAmount: string
+  total: string
+  backorderBadge: string
+  targetAccount: string
+  eligibility: string
+}
+
+export interface SharedGalleryMessages {
+  title: string
+  view: (index: number) => string
+  previous: string
+  next: string
+}
+
+export interface SharedDeliveryMessages {
+  fulfillmentMode: {
+    REDEEM_CODE: string
+    DIRECT: string
+    MANUAL: string
+  }
+  delivery: {
+    instant: string
+    manual: string
+    supplier: string
+    backorder: string
+  }
+}
+
+export interface SharedOrderMessages {
+  orderRef: (ref: string) => string
+  paid: string
+  awaitingPayment: string
+  checkoutOpen: string
+  checkoutRecordState: Record<ResellerCheckoutRecord['state'], string>
+  productColumn: string
+  amountColumn: string
+  statusColumn: string
+  actionsColumn: string
+  statusLabel: Record<SharedOrderItemDisplayState, string>
+  policyValue: Record<ResellerShortagePolicy, string>
+  itemId: string
+  copy: string
+  copied: string
+  reveal: string
+  hide: string
+  copyAllCodes: string
+  copiedAllCodes: string
+  downloadCodes: string
+  deliveriesTitle: string
+  deliveriesEmpty: string
+  reasonLabels: Record<string, string>
+  unknownReason: string
+}
+
+export type SharedBuyerErrors = Record<string, string>
+
+export interface SharedBuyerMessages {
+  appearance: SharedAppearanceMessages
+  region: SharedRegionMessages
+  botCheck: SharedBotCheckMessages
+  staySignedIn: SharedStaySignedInMessages
+  phone: SharedPhoneMessages
+  originalRefund: SharedOriginalRefundMessages
+  checkoutAmounts: SharedCheckoutAmountsMessages
+  gallery: SharedGalleryMessages
+  delivery: SharedDeliveryMessages
+  orders: SharedOrderMessages
+  errors: SharedBuyerErrors
+}

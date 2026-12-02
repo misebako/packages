@@ -1,7 +1,14 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { formatConversion, formatPrice } from '@misebako/sdk/money'
 import type { CheckoutAmountsRate } from '../checkout/checkout-amounts.js'
+
+export interface FormattedDisplayPrice {
+  primary: string
+  base: string
+  isConverted: boolean
+}
 
 export interface DisplayCurrencyRate extends CheckoutAmountsRate {
   expiresAt: string
@@ -157,4 +164,28 @@ export function useDisplayCurrency(): DisplayCurrencyContextValue {
 /** Read the active display currency state, or `null` if rendered outside `DisplayCurrencyProvider`. */
 export function useOptionalDisplayCurrency(): DisplayCurrencyContextValue | null {
   return useContext(DisplayCurrencyContext)
+}
+
+/** Return a memoized helper that formats minor-unit amounts in the active display currency (with base fallback). */
+export function useFormattedDisplayPrice(locale: string) {
+  const ctx = useOptionalDisplayCurrency()
+  return useCallback(
+    (minor: string | bigint, sourceCurrency = ctx?.baseCurrency ?? 'USD'): FormattedDisplayPrice => {
+      const amount = typeof minor === 'bigint' ? minor : BigInt(minor)
+      const baseText = formatPrice(amount, sourceCurrency, locale)
+      if (ctx && sourceCurrency === ctx.baseCurrency && ctx.activeRate) {
+        return {
+          primary: formatConversion(amount, sourceCurrency, {
+            currency: ctx.activeRate.currency,
+            factorE8: ctx.activeRate.factorE8,
+            rounding: ctx.activeRate.rounding,
+          }, locale),
+          base: baseText,
+          isConverted: true,
+        }
+      }
+      return { primary: baseText, base: baseText, isConverted: false }
+    },
+    [ctx, locale],
+  )
 }

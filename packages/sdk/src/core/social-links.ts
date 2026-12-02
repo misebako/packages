@@ -28,3 +28,18 @@ export function parseSocialLinks(raw: unknown): SocialLinks {
 export function mailtoHref(email: string): string {
   return `mailto:${encodeURIComponent(email).replace('%40', '@')}`
 }
+
+export interface ActiveSocialLink {
+  id: SocialPlatform
+  label: string
+  href: string
+}
+
+/** Return configured social links in canonical platform order. */
+export function activeSocialLinks(socialLinks?: SocialLinks | null): ActiveSocialLink[] {
+  if (!socialLinks) return []
+  return socialPlatformIds.flatMap(id => {
+    const href = socialLinks[id]
+    return href ? [{ id, label: socialPlatforms[id].label, href }] : []
+  })
+}

@@ -14,6 +14,7 @@ import type {
 } from '@misebako/sdk/schemas'
 import { ShieldCheck, Smartphone } from 'lucide-react'
 import { BotCheckError, useBotCheck, type UseBotCheckOptions } from './bot-check.js'
+import { useOptionalMisebakoMessages } from './messages.js'
 import { OtpCodeInput } from './otp-input.js'
 import { initialPhoneVerification, reducePhoneVerification } from './phone-verification-state.js'
 
@@ -49,7 +50,7 @@ export interface SharedPhoneVerifyModalProps {
   mode: 'bind' | 'rebind'
   locale: ResellerLocale
   botCheck: PublicBotCheck
-  labels: PhoneVerifyModalLabels
+  labels?: Partial<PhoneVerifyModalLabels>
   formatError: (code: string) => string
   onLoadConfig: () => Promise<ResellerPhoneConfigResponse>
   onSendCode: (input: ResellerPhoneSendInput) => Promise<ResellerPhoneSendResponse>
@@ -87,7 +88,7 @@ export function PhoneVerifyModal({
   mode,
   locale,
   botCheck,
-  labels,
+  labels: labelOverrides,
   formatError,
   onLoadConfig,
   onSendCode,
@@ -95,6 +96,40 @@ export function PhoneVerifyModal({
   onClose,
   onVerified,
 }: SharedPhoneVerifyModalProps) {
+  const shared = useOptionalMisebakoMessages()
+  const p = shared?.phone
+  const b = shared?.botCheck
+  const labels: PhoneVerifyModalLabels = {
+    modalBindTitle: labelOverrides?.modalBindTitle ?? p?.modalBindTitle ?? 'Verify Phone Number',
+    modalRebindTitle: labelOverrides?.modalRebindTitle ?? p?.modalRebindTitle ?? 'Change Verified Phone Number',
+    unavailableNotice: labelOverrides?.unavailableNotice ?? p?.unavailableNotice ?? 'SMS verification is unavailable right now.',
+    rebindStep1Title: labelOverrides?.rebindStep1Title ?? p?.rebindStep1Title ?? 'Step 1: Verify Your Current Phone',
+    rebindStep1Desc: labelOverrides?.rebindStep1Desc ?? p?.rebindStep1Desc ?? (mask => `Send a verification code to ${mask}.`),
+    oldPhoneLostHint: labelOverrides?.oldPhoneLostHint ?? p?.oldPhoneLostHint ?? '',
+    rebindStep2Title: labelOverrides?.rebindStep2Title ?? p?.rebindStep2Title ?? 'Step 2: Verify Your New Phone',
+    rebindStep2Desc: labelOverrides?.rebindStep2Desc ?? p?.rebindStep2Desc ?? '',
+    callingCodeLabel: labelOverrides?.callingCodeLabel ?? p?.callingCodeLabel ?? 'Country / Region',
+    phoneNumberLabel: labelOverrides?.phoneNumberLabel ?? p?.phoneNumberLabel ?? 'Phone Number',
+    phoneNumberPlaceholder: labelOverrides?.phoneNumberPlaceholder ?? p?.phoneNumberPlaceholder ?? '',
+    codeLabel: labelOverrides?.codeLabel ?? p?.codeLabel ?? 'SMS Verification Code',
+    sendCode: labelOverrides?.sendCode ?? p?.sendCode ?? 'Send Code',
+    resendIn: labelOverrides?.resendIn ?? p?.resendIn ?? (sec => `Resend in ${sec}s`),
+    verifyAndBind: labelOverrides?.verifyAndBind ?? p?.verifyAndBind ?? 'Verify',
+    verifyOldContinue: labelOverrides?.verifyOldContinue ?? p?.verifyOldContinue ?? 'Continue',
+    verifyAndRebind: labelOverrides?.verifyAndRebind ?? p?.verifyAndRebind ?? 'Change',
+    codeSentHint: labelOverrides?.codeSentHint ?? p?.codeSentHint ?? (mask => `Verification code sent to ${mask}.`),
+    changeNumber: labelOverrides?.changeNumber ?? p?.changeNumber,
+    cancel: labelOverrides?.cancel,
+    retry: labelOverrides?.retry ?? b?.retry,
+    loading: labelOverrides?.loading,
+    close: labelOverrides?.close,
+    botCheck: labelOverrides?.botCheck ?? {
+      failed: b?.failed ?? 'Complete a new security check and try again.',
+      unavailable: b?.unavailable ?? 'The security check is unavailable. Try again later.',
+      retry: b?.retry ?? 'Try Again',
+      reload: b?.reload ?? 'Reload',
+    },
+  }
   const [config, setConfig] = useState<ResellerPhoneConfigResponse | null>(null)
   const [loadingConfig, setLoadingConfig] = useState(false)
   const [configError, setConfigError] = useState('')

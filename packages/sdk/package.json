@@ -9,7 +9,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/misebako/sdk.git"
+    "url": "git+https://github.com/misebako/packages.git",
+    "directory": "packages/sdk"
   },
   "publishConfig": {
     "access": "public"
@@ -50,6 +51,14 @@
     "./calling-codes": {
       "types": "./dist/core/calling-codes.d.ts",
       "import": "./dist/core/calling-codes.js"
+    },
+    "./references": {
+      "types": "./dist/core/references.d.ts",
+      "import": "./dist/core/references.js"
+    },
+    "./cart": {
+      "types": "./dist/domain/cart.d.ts",
+      "import": "./dist/domain/cart.js"
     },
     "./quote-form": {
       "types": "./dist/domain/quote-form.d.ts",
