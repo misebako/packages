@@ -64,6 +64,10 @@
       "types": "./dist/layout/store-chrome.d.ts",
       "import": "./dist/layout/store-chrome.js"
     },
+    "./account-shell": {
+      "types": "./dist/layout/account-shell.d.ts",
+      "import": "./dist/layout/account-shell.js"
+    },
     "./navigation-progress": {
       "types": "./dist/primitives/navigation-progress.d.ts",
       "import": "./dist/primitives/navigation-progress.js"

@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { HelpArticleCards, ProductCardPrice, StockBadge } from '../src/storefront/catalog.js'
 import { CartRemoveButton } from '../src/checkout/cart.js'
 import { navCurrent } from '../src/layout/store-chrome.js'
+import { AccountShell, accountNavCurrent } from '../src/layout/account-shell.js'
 import { OrderTable } from '../src/orders/order-table.js'
 import { orderItemDisplayState, orderStateColor } from '../src/orders/order-status.js'
 import { CheckoutLink } from '../src/orders/pending-checkout-table.js'
@@ -119,5 +120,36 @@ describe('shared storefront surfaces', () => {
     expect(sections[1]).toMatch(/aria-label="Order #87654321" aria-expanded="true"/)
     expect(sections[1]).toContain('Expired')
     expect(sections[2]).not.toContain('aria-expanded')
+  })
+
+  it('matches the account item a path belongs to, preferring the longest prefix', () => {
+    const items = [
+      { href: '/workspace' },
+      { href: '/workspace/orders', match: ['/workspace/topups'] },
+      { href: '/workspace/team' },
+      { href: '/workspace/team/api-keys' },
+    ]
+    expect(accountNavCurrent('/workspace', items)).toEqual({ href: '/workspace', current: 'page' })
+    expect(accountNavCurrent('/workspace/topups', items)).toEqual({ href: '/workspace/orders', current: 'location' })
+    expect(accountNavCurrent('/workspace/team/history', items)).toEqual({ href: '/workspace/team', current: 'location' })
+    expect(accountNavCurrent('/workspace/team/api-keys', items)).toEqual({ href: '/workspace/team/api-keys', current: 'page' })
+    expect(accountNavCurrent('/workspaces', items)).toBeNull()
+  })
+
+  it('renders one labelled account navigation with grouped links', () => {
+    const html = renderToStaticMarkup(createElement(MantineProvider, null, createElement(AccountShell, {
+      navLabel: 'Account',
+      groups: [
+        { key: 'main', items: [{ href: '/workspace', label: 'Overview', current: 'page' }, { href: '/workspace/orders', label: 'My Orders', badge: 2 }] },
+        { key: 'empty', label: 'Balance', items: [] },
+        { key: 'account', label: 'Account', items: [{ href: '/account', label: 'Settings' }] },
+      ],
+    }, 'Body')))
+    expect(html.match(/<nav /g)).toHaveLength(1)
+    expect(html).toContain('aria-label="Account"')
+    expect(html).toContain('<a href="/workspace" class="account-nav-link" aria-current="page">')
+    expect(html).toContain('<span class="account-nav-badge">2</span>')
+    expect(html).not.toContain('Balance')
+    expect(html).toContain('role="group" aria-label="Account"')
   })
 })

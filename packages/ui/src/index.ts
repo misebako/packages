@@ -43,6 +43,13 @@ export {
   type StoreHeaderProps,
   type StoreNoticeProps,
 } from './layout/store-chrome.js'
+export {
+  AccountShell,
+  accountNavCurrent,
+  type AccountNavGroup,
+  type AccountNavItem,
+  type AccountShellProps,
+} from './layout/account-shell.js'
 export { NavigationProgress, startNavigationProgress, type NavigationProgressProps } from './primitives/navigation-progress.js'
 export {
   RegionMark,
