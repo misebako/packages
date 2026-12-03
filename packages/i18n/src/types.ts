@@ -55,6 +55,20 @@ export interface SharedStaySignedInMessages {
   notNow: string
 }
 
+export interface SharedProfileMessages {
+  sectionTitle: string
+  sectionSubtitle: string
+  nameLabel: string
+  nameHint: string
+  save: string
+  saved: string
+  verifyEmailFirstHint: string
+  verifyEmailFirstButton: string
+  verifyEmailTitle: string
+  verifyEmailSubtitle: string
+  failedFallback: string
+}
+
 export interface SharedPhoneMessages {
   sectionTitle: string
   verifiedBadge: string
@@ -171,6 +185,7 @@ export interface SharedBuyerMessages {
   region: SharedRegionMessages
   botCheck: SharedBotCheckMessages
   staySignedIn: SharedStaySignedInMessages
+  profile: SharedProfileMessages
   phone: SharedPhoneMessages
   originalRefund: SharedOriginalRefundMessages
   checkoutAmounts: SharedCheckoutAmountsMessages

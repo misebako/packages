@@ -9,6 +9,7 @@ import type {
   SharedOrderMessages,
   SharedOriginalRefundMessages,
   SharedPhoneMessages,
+  SharedProfileMessages,
   SharedRegionMessages,
   SharedStaySignedInMessages,
 } from '../types.js'
@@ -50,6 +51,20 @@ export const staySignedInMessages: SharedStaySignedInMessages = {
   dontAskAgain: '此设备不再询问',
   remember: '是',
   notNow: '否',
+}
+
+export const profileMessages: SharedProfileMessages = {
+  sectionTitle: '个人资料',
+  sectionSubtitle: '设置账户上显示的名称。',
+  nameLabel: '显示名称',
+  nameHint: '留空则使用邮箱前缀。',
+  save: '保存',
+  saved: '显示名称已更新。',
+  verifyEmailFirstHint: '请先通过邮箱验证码确认身份后再修改个人资料。',
+  verifyEmailFirstButton: '验证邮箱',
+  verifyEmailTitle: '验证你的邮箱',
+  verifyEmailSubtitle: '请输入你的账户邮箱获取 6 位验证码，以继续修改个人资料。',
+  failedFallback: '无法保存显示名称。请检查网络连接后重试。',
 }
 
 export const phoneMessages: SharedPhoneMessages = {
@@ -259,6 +274,7 @@ export const buyerErrors: SharedBuyerErrors = {
   cart_full: '购物车已满，请先移除一个商品再添加。',
   checkout_failed: '无法开始结算，请检查网络后重试。',
   invalid_request: '部分信息填写有误或缺失，请核对后重试。',
+  invalid_name: '请输入不超过 80 个字符的有效显示名称。',
   invalid_quote_inputs: '请核对已填信息，再重新获取报价。',
   quote_inputs_required: '结算前请先填写所需信息并获取报价。',
   quote_expired: '报价已失效或过期，请重新获取报价。',
@@ -275,6 +291,7 @@ export const zhCN: SharedBuyerMessages = {
   region: regionMessages,
   botCheck: botCheckMessages,
   staySignedIn: staySignedInMessages,
+  profile: profileMessages,
   phone: phoneMessages,
   originalRefund: originalRefundMessages,
   checkoutAmounts: checkoutAmountsMessages,

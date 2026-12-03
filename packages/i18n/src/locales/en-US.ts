@@ -9,6 +9,7 @@ import type {
   SharedOrderMessages,
   SharedOriginalRefundMessages,
   SharedPhoneMessages,
+  SharedProfileMessages,
   SharedRegionMessages,
   SharedStaySignedInMessages,
 } from '../types.js'
@@ -50,6 +51,20 @@ export const staySignedInMessages: SharedStaySignedInMessages = {
   dontAskAgain: "Don't ask again on this device",
   remember: 'Yes',
   notNow: 'No',
+}
+
+export const profileMessages: SharedProfileMessages = {
+  sectionTitle: 'Profile',
+  sectionSubtitle: 'Set the name shown on your account.',
+  nameLabel: 'Display Name',
+  nameHint: 'Leave blank to use your email prefix.',
+  save: 'Save',
+  saved: 'Display name updated.',
+  verifyEmailFirstHint: 'Verify your email with a one-time code before updating your profile.',
+  verifyEmailFirstButton: 'Verify Email',
+  verifyEmailTitle: 'Verify Your Email',
+  verifyEmailSubtitle: 'Enter your email address to receive a 6-digit verification code before updating your profile.',
+  failedFallback: 'Unable to save display name. Check your connection and try again.',
 }
 
 export const phoneMessages: SharedPhoneMessages = {
@@ -259,6 +274,7 @@ export const buyerErrors: SharedBuyerErrors = {
   cart_full: 'Cart is full. Remove an item before adding another.',
   checkout_failed: 'Unable to start checkout. Check your connection and try again.',
   invalid_request: 'Some fields are invalid or missing. Check your input and try again.',
+  invalid_name: 'Enter a valid display name up to 80 characters.',
   invalid_quote_inputs: 'Check the details you entered and request a new quote.',
   quote_inputs_required: 'Configure this item and get a live quote before checking out.',
   quote_expired: 'This quote has expired. Request a new quote to continue.',
@@ -275,6 +291,7 @@ export const enUS: SharedBuyerMessages = {
   region: regionMessages,
   botCheck: botCheckMessages,
   staySignedIn: staySignedInMessages,
+  profile: profileMessages,
   phone: phoneMessages,
   originalRefund: originalRefundMessages,
   checkoutAmounts: checkoutAmountsMessages,

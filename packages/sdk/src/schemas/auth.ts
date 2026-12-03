@@ -75,8 +75,32 @@ export const resellerBuyerPhoneSummarySchema = z.object({
 })
 export type ResellerBuyerPhoneSummary = z.infer<typeof resellerBuyerPhoneSummarySchema>
 
+export const resellerBuyerDisplayProfileSchema = z.object({
+  label: z.string(),
+  customName: z.string().nullable(),
+  initial: z.string(),
+  hue: z.int().min(0).max(359),
+  hash: z.string(),
+})
+export type ResellerBuyerDisplayProfile = z.infer<typeof resellerBuyerDisplayProfileSchema>
+
+export const resellerBuyerProfileUpdateInputSchema = z.strictObject({
+  name: z.string().trim().max(80).refine(
+    value => !/[\u0000-\u001F\u007F]/.test(value),
+    { message: 'invalid_name' },
+  ),
+})
+export type ResellerBuyerProfileUpdateInput = z.infer<typeof resellerBuyerProfileUpdateInputSchema>
+
+export const resellerBuyerProfileUpdateResponseSchema = z.object({
+  profile: resellerBuyerDisplayProfileSchema,
+  hasMainAccount: z.boolean(),
+})
+export type ResellerBuyerProfileUpdateResponse = z.infer<typeof resellerBuyerProfileUpdateResponseSchema>
+
 export const resellerBuyerProfileResponseSchema = z.object({
   email: z.email(),
+  profile: resellerBuyerDisplayProfileSchema.optional(),
   hasMainAccount: z.boolean(),
   mailboxVerified: z.boolean(),
   smsEnabled: z.boolean(),

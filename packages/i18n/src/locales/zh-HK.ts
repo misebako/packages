@@ -9,6 +9,7 @@ import type {
   SharedOrderMessages,
   SharedOriginalRefundMessages,
   SharedPhoneMessages,
+  SharedProfileMessages,
   SharedRegionMessages,
   SharedStaySignedInMessages,
 } from '../types.js'
@@ -50,6 +51,20 @@ export const staySignedInMessages: SharedStaySignedInMessages = {
   dontAskAgain: '此裝置不再詢問',
   remember: '是',
   notNow: '否',
+}
+
+export const profileMessages: SharedProfileMessages = {
+  sectionTitle: '個人資料',
+  sectionSubtitle: '設定帳戶上顯示的名稱。',
+  nameLabel: '顯示名稱',
+  nameHint: '留空則使用電郵前綴。',
+  save: '儲存',
+  saved: '顯示名稱已更新。',
+  verifyEmailFirstHint: '請先透過電郵驗證碼確認身份後再修改個人資料。',
+  verifyEmailFirstButton: '驗證電郵',
+  verifyEmailTitle: '驗證你的電郵',
+  verifyEmailSubtitle: '請輸入你的帳戶電郵取得 6 位驗證碼，以繼續修改個人資料。',
+  failedFallback: '無法儲存顯示名稱。請檢查網絡連線後重試。',
 }
 
 export const phoneMessages: SharedPhoneMessages = {
@@ -259,6 +274,7 @@ export const buyerErrors: SharedBuyerErrors = {
   cart_full: '購物車已滿，請先移除一件商品再加入。',
   checkout_failed: '無法開始結帳，請檢查網絡連線後再試。',
   invalid_request: '部分資料填寫有誤或遺漏，請核對後再試。',
+  invalid_name: '請輸入不超過 80 個字元的有效顯示名稱。',
   invalid_quote_inputs: '請核對已填資料，再重新取得報價。',
   quote_inputs_required: '結帳前請先完成參數填寫並取得即時報價。',
   quote_expired: '報價已失效或過期，請重新取得報價。',
@@ -275,6 +291,7 @@ export const zhHK: SharedBuyerMessages = {
   region: regionMessages,
   botCheck: botCheckMessages,
   staySignedIn: staySignedInMessages,
+  profile: profileMessages,
   phone: phoneMessages,
   originalRefund: originalRefundMessages,
   checkoutAmounts: checkoutAmountsMessages,

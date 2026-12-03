@@ -171,6 +171,14 @@
     "./remember-device": {
       "types": "./dist/primitives/remember-device.d.ts",
       "import": "./dist/primitives/remember-device.js"
+    },
+    "./account-avatar": {
+      "types": "./dist/primitives/account-avatar.d.ts",
+      "import": "./dist/primitives/account-avatar.js"
+    },
+    "./account-profile-card": {
+      "types": "./dist/primitives/account-profile-card.d.ts",
+      "import": "./dist/primitives/account-profile-card.js"
     }
   },
   "scripts": {

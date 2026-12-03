@@ -117,6 +117,13 @@ describe('@misebako/sdk client', () => {
         if (url.endsWith('/auth/session')) {
           return Response.json({
             email: 'buyer@example.com',
+            profile: {
+              label: 'buyer',
+              customName: null,
+              initial: 'B',
+              hue: 120,
+              hash: 'b'.repeat(64),
+            },
             hasMainAccount: true,
             mailboxVerified: true,
             smsEnabled: false,
@@ -132,6 +139,20 @@ describe('@misebako/sdk client', () => {
                 expiresAt: '2026-12-26T00:00:00.000Z',
               },
             ],
+          })
+        }
+        if (url.endsWith('/auth/profile')) {
+          const parsedBody = JSON.parse(String(init?.body ?? '{}')) as { name?: string }
+          const trimmed = (parsedBody.name ?? '').trim()
+          return Response.json({
+            profile: {
+              label: trimmed || 'buyer',
+              customName: trimmed || null,
+              initial: (trimmed || 'buyer')[0]!.toUpperCase(),
+              hue: 120,
+              hash: 'b'.repeat(64),
+            },
+            hasMainAccount: true,
           })
         }
         if (url.endsWith('/auth/logout')) {
@@ -241,7 +262,13 @@ describe('@misebako/sdk client', () => {
 
     const profile = await client.getBuyerSession('buyer-tok')
     expect(profile.email).toBe('buyer@example.com')
+    expect(profile.profile?.label).toBe('buyer')
     expect(profile.sessions).toHaveLength(1)
+
+    const updatedProfile = await client.updateBuyerProfile('buyer-tok', { name: '  Avery Chen  ' })
+    expect(updatedProfile.profile.label).toBe('Avery Chen')
+    expect(updatedProfile.profile.customName).toBe('Avery Chen')
+    expect(updatedProfile.hasMainAccount).toBe(true)
 
     const logoutRes = await client.logoutBuyerSession('buyer-tok', { scope: 'current' })
     expect(logoutRes).toEqual({ signedOut: true, revokedCount: 1 })

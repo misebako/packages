@@ -210,3 +210,14 @@ export {
   type InfoArticleLayoutProps,
   type InfoArticleSection,
 } from './storefront/info-page.js'
+export {
+  AccountAvatar,
+  type AccountAvatarProfile,
+  type AccountAvatarProps,
+} from './primitives/account-avatar.js'
+export {
+  AccountProfileCard,
+  type AccountProfileCardProps,
+  type AccountProfilePhoneLabels,
+  type AccountProfilePhoneSection,
+} from './primitives/account-profile-card.js'

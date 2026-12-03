@@ -15,6 +15,8 @@ import {
   type DisplayCurrencyRate,
 } from '../src/primitives/display-currency.js'
 import { FaqAccordion, InfoArticleLayout } from '../src/storefront/info-page.js'
+import { AccountAvatar } from '../src/primitives/account-avatar.js'
+import { AccountProfileCard } from '../src/primitives/account-profile-card.js'
 
 const wrap = (node: ReturnType<typeof createElement>) =>
   renderToStaticMarkup(createElement(MantineProvider, { children: node }))
@@ -201,5 +203,52 @@ describe('extracted shared UI primitives', () => {
     const css = readFileSync(resolve(import.meta.dirname, '..', 'dist', 'styles.css'), 'utf8')
     const loaderMatches = css.match(/\.mantine-Button-loader\s*\{/g) ?? []
     expect(loaderMatches).toHaveLength(1)
+  })
+
+  it('renders AccountAvatar and AccountProfileCard with optional phone section', () => {
+    const avatarMarkup = wrap(
+      createElement(AccountAvatar, {
+        profile: { initial: 'A', hue: 180, hash: 'a'.repeat(64) },
+        size: 40,
+      }),
+    )
+    expect(avatarMarkup).toContain('gravatar.com/avatar/')
+
+    const cardMarkup = wrap(
+      createElement(AccountProfileCard, {
+        currentName: 'Avery Chen',
+        fallbackLabel: 'avery',
+        labels: {
+          sectionTitle: 'Profile',
+          sectionSubtitle: 'Set the name shown on your account.',
+          nameLabel: 'Display Name',
+          nameHint: 'Leave blank to use your email prefix.',
+          save: 'Save',
+          verifyEmailFirstHint: 'Verify email first.',
+          verifyEmailFirstButton: 'Verify Email',
+        },
+        onSaveName: async () => undefined,
+        phone: {
+          verified: true,
+          mask: '+86 138****8000',
+          labels: {
+            sectionTitle: 'Phone Verification',
+            verifiedBadge: 'Verified',
+            unverifiedBadge: 'Not Verified',
+            currentPhone: 'Number',
+            bindButton: 'Verify',
+            rebindButton: 'Change',
+            verifyEmailFirstHint: 'Verify email first.',
+            verifyEmailFirstButton: 'Verify Email',
+          },
+          onAction: () => undefined,
+        },
+      }),
+    )
+    expect(cardMarkup).toContain('Profile')
+    expect(cardMarkup).toContain('Display Name')
+    expect(cardMarkup).toContain('Avery Chen')
+    expect(cardMarkup).toContain('id="phone"')
+    expect(cardMarkup).toContain('+86 138****8000')
   })
 })

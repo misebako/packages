@@ -9,6 +9,8 @@ import {
   resellerAuthVerifyCodeResponseSchema,
   resellerBuyerOrdersResponseSchema,
   resellerBuyerProfileResponseSchema,
+  resellerBuyerProfileUpdateInputSchema,
+  resellerBuyerProfileUpdateResponseSchema,
   resellerCatalogResponseSchema,
   resellerCheckoutCreateInputSchema,
   resellerCheckoutCreateResponseSchema,
@@ -41,6 +43,8 @@ import {
   type ResellerAuthVerifyCodeResponse,
   type ResellerBuyerOrdersResponse,
   type ResellerBuyerProfileResponse,
+  type ResellerBuyerProfileUpdateInput,
+  type ResellerBuyerProfileUpdateResponse,
   type ResellerCatalogResponse,
   type ResellerCheckoutCreateInput,
   type ResellerCheckoutCreateResponse,
@@ -130,6 +134,10 @@ export interface IResellerClient {
   verifyBuyerOtp(input: ResellerAuthVerifyCodeInput, clientIp?: string | null): Promise<ResellerAuthVerifyCodeResponse>
   exchangeBuyerGrant(grant: string): Promise<ResellerAuthSession>
   getBuyerSession(buyerToken: string): Promise<ResellerBuyerProfileResponse>
+  updateBuyerProfile(
+    buyerToken: string,
+    input: ResellerBuyerProfileUpdateInput,
+  ): Promise<ResellerBuyerProfileUpdateResponse>
   rememberBuyerSession(buyerToken: string): Promise<ResellerAuthRememberResponse>
   logoutBuyerSession(buyerToken: string, input?: ResellerAuthLogoutInput): Promise<ResellerAuthLogoutResponse>
   getBuyerPhoneConfig(buyerToken: string): Promise<ResellerPhoneConfigResponse>
@@ -334,6 +342,17 @@ export class ResellerEdgeClient extends AbstractEdgeResourceClient implements IR
 
   getBuyerSession(buyerToken: string): Promise<ResellerBuyerProfileResponse> {
     return this.getJson('/auth/session', resellerBuyerProfileResponseSchema, {
+      buyerToken,
+    })
+  }
+
+  updateBuyerProfile(
+    buyerToken: string,
+    input: ResellerBuyerProfileUpdateInput,
+  ): Promise<ResellerBuyerProfileUpdateResponse> {
+    return this.postJson('/auth/profile', resellerBuyerProfileUpdateResponseSchema, {
+      input,
+      inputSchema: resellerBuyerProfileUpdateInputSchema,
       buyerToken,
     })
   }

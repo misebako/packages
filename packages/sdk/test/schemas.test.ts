@@ -13,6 +13,8 @@ import {
   resellerAuthSendCodeInputSchema,
   resellerAuthSendCodeResponseSchema,
   resellerBuyerProfileResponseSchema,
+  resellerBuyerProfileUpdateInputSchema,
+  resellerBuyerProfileUpdateResponseSchema,
   resellerBuyerOrdersResponseSchema,
   resellerCatalogItemSchema,
   resellerCheckoutCreateInputSchema,
@@ -459,6 +461,13 @@ describe('@misebako/sdk schemas', () => {
     expect(
       resellerBuyerProfileResponseSchema.parse({
         email: 'buyer@example.com',
+        profile: {
+          label: 'Avery Chen',
+          customName: 'Avery Chen',
+          initial: 'A',
+          hue: 210,
+          hash: 'a'.repeat(64),
+        },
         hasMainAccount: true,
         mailboxVerified: true,
         smsEnabled: false,
@@ -476,6 +485,17 @@ describe('@misebako/sdk schemas', () => {
         ],
       }).sessions[0]?.current,
     ).toBe(true)
+
+    expect(resellerBuyerProfileUpdateInputSchema.parse({ name: '  Avery Chen  ' })).toEqual({ name: 'Avery Chen' })
+    expect(resellerBuyerProfileUpdateInputSchema.parse({ name: '   ' })).toEqual({ name: '' })
+    expect(resellerBuyerProfileUpdateInputSchema.safeParse({ name: 'a'.repeat(81) }).success).toBe(false)
+    expect(resellerBuyerProfileUpdateInputSchema.safeParse({ name: 'bad\nname' }).success).toBe(false)
+    expect(
+      resellerBuyerProfileUpdateResponseSchema.parse({
+        profile: { label: 'Avery Chen', customName: 'Avery Chen', initial: 'A', hue: 210, hash: 'a'.repeat(64) },
+        hasMainAccount: true,
+      }).profile.customName,
+    ).toBe('Avery Chen')
 
     const helpList = resellerHelpListResponseSchema.parse({
       categories: [{ slug: 'getting-started', name: 'Getting Started', articleCount: 1 }],
