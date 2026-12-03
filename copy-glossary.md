@@ -41,6 +41,7 @@ One term, one meaning, everywhere. When a screen needs a term not listed, reuse 
 | Payment action | **Pay** | 支付 | 付款 | Show the amount due beside the button, not in its label. |
 | Free-text notes an administrator keeps on a record | **Notes** | 备注 | 備註 | Always plural, never prefixed: no "Admin Note", "Internal Note", "Operator Note", "Review Note" or 内部备注 / 管理员备注. Where a buyer's note sits beside it, label the buyer's by source: **From Buyer** / 买家留言 / 買家留言. |
 | Field not required | (none) | (none) | (none) | Labels name the field only. Never add "(Optional)" / （可选） / （可選）; a hint may say what happens when the field is left blank. |
+| Blockchain networks | **TRC-20**, **ERC-20**, **BEP-20**, **Polygon**, **Arbitrum**, **Optimism**, **Base**, **Solana** | Same as English | Same as English | Use one canonical name everywhere (`TRC-20`, `ERC-20`, `BEP-20` with hyphens; Title Case for `Polygon`, `Arbitrum`, `Optimism`, `Base`, `Solana`). Never use `BSC`, `TRON`, `Ethereum`, all-caps raw enum keys, or mixed forms like `BEP20 / BSC` or `ERC20 (Ethereum)`. |
 
 ## Statuses
 
