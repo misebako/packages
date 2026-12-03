@@ -79,12 +79,12 @@ export const phoneMessages: SharedPhoneMessages = {
   verifyEmailFirstButton: '驗證電郵',
   verifyEmailTitle: '驗證你的電郵',
   verifyEmailSubtitle: '請輸入你的帳戶電郵取得 6 位驗證碼，以繼續管理手機號碼綁定。',
-  unavailableNotice: '商店暫未啟用短訊驗證服務，如需協助請聯絡客服。',
+  unavailableNotice: '商店暫未啟用短訊驗證服務，如需協助請聯絡支援服務。',
   modalBindTitle: '驗證手機號碼',
   modalRebindTitle: '更換已驗證手機號碼',
   rebindStep1Title: '第一步：驗證原手機號碼',
   rebindStep1Desc: mask => `請先向目前已驗證的手機號碼（${mask}）發送並核驗短訊驗證碼，以確認本人操作。`,
-  oldPhoneLostHint: '原手機號碼無法接收短訊？請聯絡客服解除綁定。',
+  oldPhoneLostHint: '原手機號碼無法接收短訊？請聯絡支援服務解除綁定。',
   rebindStep2Title: '第二步：驗證新手機號碼',
   rebindStep2Desc: '請輸入新的手機號碼並完成短訊驗證。驗證通過後將立即釋放舊號碼並生效。',
   callingCodeLabel: '國家 / 地區',
@@ -198,7 +198,7 @@ export const orderMessages: SharedOrderMessages = {
   copiedAllCodes: '已全部複製',
   downloadCodes: '下載',
   deliveriesTitle: '交付內容',
-  deliveriesEmpty: '此商品沒有兌換碼或檔案。直接交付的商品請在目標帳戶檢視；如未收到，請聯絡商店客服。',
+  deliveriesEmpty: '此商品沒有兌換碼或檔案。直接交付的商品請在目標帳戶檢視；如未收到，請聯絡商店支援服務。',
   reasonLabels: {
     SUPPLIER_SESSION_ENDED: 'Session 已失效。如需重新報價，請使用新的 Session。',
     SUPPLIER_ACCOUNT_INELIGIBLE: '此帳戶不符合此商品的購買條件。',
@@ -216,7 +216,7 @@ export const orderMessages: SharedOrderMessages = {
     FAILED: '此商品未能交付，凍結款項已退回餘額。',
     DECLINED: '供應商拒絕交付，凍結款項已退回餘額。',
   },
-  unknownReason: '商品狀態已更新。如有疑問，請憑商品編號聯絡商店客服。',
+  unknownReason: '商品狀態已更新。如有疑問，請憑商品編號聯絡商店支援服務。',
 }
 
 export const buyerErrors: SharedBuyerErrors = {
@@ -244,7 +244,7 @@ export const buyerErrors: SharedBuyerErrors = {
   mailbox_verification_required: '請先透過電郵驗證碼確認身份後再管理手機號碼驗證。',
   sms_unavailable: '短訊驗證暫不可用，請稍後再試。',
   sms_delivery_failed: '短訊發送失敗，請稍後重試。',
-  sms_region_unsupported: '目前短訊渠道暫不支援該國家或地區區號，請更換支援的區號或聯絡客服。',
+  sms_region_unsupported: '目前短訊渠道暫不支援該國家或地區區號，請更換支援的區號或聯絡支援服務。',
   sms_cooldown: '請稍等片刻，再索取新的驗證碼。',
   sms_rebind_cooldown: '近期已更換過手機號碼，請稍後再試。',
   sms_phone_rate: '該手機號碼接收驗證碼次數已達上限，請稍後再試。',
@@ -254,7 +254,7 @@ export const buyerErrors: SharedBuyerErrors = {
   sms_rate_limited: '短訊發送過於頻繁，請稍後再試。',
   invalid_phone: '請輸入有效的手機號碼。',
   phone_already_bound: '此帳戶已驗證手機號碼。如需使用其他號碼，請選擇「更換」。',
-  phone_already_in_use: '該手機號碼已被其他帳戶綁定，請更換其他手機號碼或聯絡客服。',
+  phone_already_in_use: '該手機號碼已被其他帳戶綁定，請更換其他手機號碼或聯絡支援服務。',
   phone_not_bound: '此帳戶尚未驗證手機號碼。請選擇「驗證」以新增號碼。',
   phone_same_as_current: '請輸入與目前不同的新手機號碼。',
   phone_rebind_ticket_invalid: '更換手機號碼工作階段已失效，請重新驗證原手機號碼。',
@@ -282,7 +282,7 @@ export const buyerErrors: SharedBuyerErrors = {
   price_expired: '報價已過期，請重新載入後再試。',
   promo_unavailable: '優惠碼可能無效、未啟用或已過期，也可能是訂單未達最低金額。請核對優惠碼，或清除後不使用此優惠繼續結帳。',
   promo_below_cost_floor: '使用此優惠碼後價格會低於成本，請移除或更換優惠碼。',
-  already_delivered: '此商品已交付，無法取消。如需協助，請申請退款或聯絡商店客服。',
+  already_delivered: '此商品已交付，無法取消。如需協助，請申請退款或聯絡商店支援服務。',
   not_delivered: '此商品尚未交付。請等候交付，或在處理期間申請取消。',
 }
 

@@ -79,12 +79,12 @@ export const phoneMessages: SharedPhoneMessages = {
   verifyEmailFirstButton: '验证邮箱',
   verifyEmailTitle: '验证你的邮箱',
   verifyEmailSubtitle: '请输入你的账户邮箱获取 6 位验证码，以继续管理手机号绑定。',
-  unavailableNotice: '商店暂未开启短信验证服务，如需帮助请联系客服。',
+  unavailableNotice: '商店暂未开启短信验证服务，如需帮助请联系支持服务。',
   modalBindTitle: '验证手机号',
   modalRebindTitle: '更换已验证手机号',
   rebindStep1Title: '第一步：验证原手机号',
   rebindStep1Desc: mask => `请先向当前已验证的手机号（${mask}）发送并核验短信验证码，以确认本人操作。`,
-  oldPhoneLostHint: '原手机号无法接收短信？请联系客服解绑。',
+  oldPhoneLostHint: '原手机号无法接收短信？请联系支持服务解绑。',
   rebindStep2Title: '第二步：验证新手机号',
   rebindStep2Desc: '请输入新的手机号并完成短信验证。验证通过后将立即解绑旧手机号并生效。',
   callingCodeLabel: '国家 / 地区',
@@ -198,7 +198,7 @@ export const orderMessages: SharedOrderMessages = {
   copiedAllCodes: '已全部复制',
   downloadCodes: '下载',
   deliveriesTitle: '交付内容',
-  deliveriesEmpty: '此商品没有兑换码或文件。直接交付的商品请在目标账户中查看；如未收到，请联系商店客服。',
+  deliveriesEmpty: '此商品没有兑换码或文件。直接交付的商品请在目标账户中查看；如未收到，请联系商店支持服务。',
   reasonLabels: {
     SUPPLIER_SESSION_ENDED: 'Session 已失效。如需重新报价，请使用新的 Session。',
     SUPPLIER_ACCOUNT_INELIGIBLE: '该账号不符合此商品的购买条件。',
@@ -216,7 +216,7 @@ export const orderMessages: SharedOrderMessages = {
     FAILED: '此商品未能交付，冻结金额已退回余额。',
     DECLINED: '供应商拒绝交付，冻结金额已退回余额。',
   },
-  unknownReason: '商品状态已更新。如有疑问，请凭商品编号联系商店客服。',
+  unknownReason: '商品状态已更新。如有疑问，请凭商品编号联系商店支持服务。',
 }
 
 export const buyerErrors: SharedBuyerErrors = {
@@ -244,7 +244,7 @@ export const buyerErrors: SharedBuyerErrors = {
   mailbox_verification_required: '请先通过邮箱验证码确认身份后再管理手机号验证。',
   sms_unavailable: '短信验证暂不可用，请稍后再试。',
   sms_delivery_failed: '短信发送失败，请稍后重试。',
-  sms_region_unsupported: '当前短信渠道暂不支持该国家或地区区号，请更换支持的区号或联系客服。',
+  sms_region_unsupported: '当前短信渠道暂不支持该国家或地区区号，请更换支持的区号或联系支持服务。',
   sms_cooldown: '请稍等片刻，再获取新的验证码。',
   sms_rebind_cooldown: '近期已更换过手机号，请稍后再试。',
   sms_phone_rate: '该手机号接收验证码次数已达上限，请稍后再试。',
@@ -254,7 +254,7 @@ export const buyerErrors: SharedBuyerErrors = {
   sms_rate_limited: '短信发送过于频繁，请稍后再试。',
   invalid_phone: '请输入有效的手机号码。',
   phone_already_bound: '此账户已验证手机号。如需使用其他号码，请选择「更换」。',
-  phone_already_in_use: '该手机号已被其他账户绑定，请更换其他手机号或联系客服。',
+  phone_already_in_use: '该手机号已被其他账户绑定，请更换其他手机号或联系支持服务。',
   phone_not_bound: '此账户尚未验证手机号。请选择「验证」以添加号码。',
   phone_same_as_current: '请输入与当前不同的新手机号码。',
   phone_rebind_ticket_invalid: '更换手机号会话已失效，请重新验证原手机号。',
@@ -282,7 +282,7 @@ export const buyerErrors: SharedBuyerErrors = {
   price_expired: '报价已过期，请刷新后重试。',
   promo_unavailable: '优惠码可能无效、未启用或已过期，也可能是订单未达到最低金额。请核对优惠码，或清除后不使用优惠继续结算。',
   promo_below_cost_floor: '使用此优惠码后价格将低于成本，请移除或更换优惠码。',
-  already_delivered: '此商品已交付，无法取消。如需帮助，请申请退款或联系商店客服。',
+  already_delivered: '此商品已交付，无法取消。如需帮助，请申请退款或联系商店支持服务。',
   not_delivered: '此商品尚未交付。请等待交付，或在处理中申请取消。',
 }
 
