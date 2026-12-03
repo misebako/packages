@@ -116,6 +116,10 @@
       "types": "./dist/orders/order-table.d.ts",
       "import": "./dist/orders/order-table.js"
     },
+    "./order-cards": {
+      "types": "./dist/orders/order-cards.d.ts",
+      "import": "./dist/orders/order-cards.js"
+    },
     "./order-status": {
       "types": "./dist/orders/order-status.d.ts",
       "import": "./dist/orders/order-status.js"

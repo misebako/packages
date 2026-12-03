@@ -127,6 +127,7 @@ export {
   type StatusTone,
 } from './primitives/status-badge.js'
 export { OrderTable, type OrderTableGroup, type OrderTableProps, type OrderTableRow } from './orders/order-table.js'
+export { OrderCards, type OrderCardsProps } from './orders/order-cards.js'
 export { StatusPage, type StatusPageProps } from './primitives/status-page.js'
 export { CurrencySelect, currencyLabel, currencyKeywords, currencyOptions, currencyFilter, type CurrencySelectProps } from './primitives/currency-select.js'
 export { DeliveryCodeList, type DeliveryCodeListProps } from './orders/delivery-codes.js'

@@ -9,6 +9,7 @@ import { CartRemoveButton } from '../src/checkout/cart.js'
 import { navCurrent } from '../src/layout/store-chrome.js'
 import { AccountShell, accountNavCurrent } from '../src/layout/account-shell.js'
 import { OrderTable } from '../src/orders/order-table.js'
+import { OrderCards } from '../src/orders/order-cards.js'
 import { orderItemDisplayState, orderStateColor } from '../src/orders/order-status.js'
 import { CheckoutLink } from '../src/orders/pending-checkout-table.js'
 
@@ -151,5 +152,28 @@ describe('shared storefront surfaces', () => {
     expect(html).toContain('<span class="account-nav-badge">2</span>')
     expect(html).not.toContain('Balance')
     expect(html).toContain('role="group" aria-label="Account"')
+  })
+
+  it('lists one card per order with a toggle that controls its items', () => {
+    const markup = renderToStaticMarkup(createElement(MantineProvider, null, createElement(OrderCards, {
+      label: 'My Orders',
+      groups: [
+        { key: 'paid', heading: { title: 'Order #12345678', date: 'Dec 1', status: 'Paid', totalLabel: 'Total', total: '$9' },
+          rows: [{ key: 'A', title: 'Item A', meta: '1 Item', amount: '$9', status: null, action: 'View' }] },
+        { key: 'expired', defaultExpanded: true, heading: { title: 'Order #87654321', date: 'Nov 30', totalLabel: 'Total', total: '$2' }, rows: [], empty: 'Expired' },
+        { key: 'legacy', rows: [{ key: 'C', title: 'Unlinked Item', amount: '$1', status: 'Delivered', action: 'View' }] },
+      ],
+    })))
+    expect(markup).toContain('<ul class="order-cards" aria-label="My Orders">')
+    expect(markup.match(/<li class="order-card">/g)).toHaveLength(3)
+    expect(markup).toMatch(/aria-expanded="false"[^>]*aria-controls="([^"]+)-items"/)
+    const [, id] = markup.match(/aria-controls="([^"]+)"/)!
+    expect(markup).toContain(`id="${id}" hidden=""`)
+    expect(markup).toMatch(/aria-expanded="true"[^>]*aria-label="Order #87654321"/)
+    expect(markup).toContain('Expired')
+    // A row whose state matches its order leaves the status out; the action still shows.
+    const paid = markup.slice(markup.indexOf('Item A'), markup.indexOf('Order #87654321'))
+    expect(paid).not.toContain('Paid')
+    expect(paid).toContain('View')
   })
 })
