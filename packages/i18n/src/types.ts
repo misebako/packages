@@ -1,5 +1,6 @@
 import type {
   ResellerCheckoutRecord,
+  ResellerRefundStatus,
   ResellerLocale,
   ResellerOrderState,
   ResellerOriginalRefundResponse,
@@ -157,6 +158,7 @@ export interface SharedOrderMessages {
   awaitingPayment: string
   checkoutOpen: string
   checkoutRecordState: Record<ResellerCheckoutRecord['state'], string>
+  resellerRefundStatus: Record<ResellerRefundStatus, string>
   resellerSettleFailedNote: string
   productColumn: string
   amountColumn: string

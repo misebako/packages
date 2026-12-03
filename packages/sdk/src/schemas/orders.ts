@@ -66,7 +66,11 @@ export const resellerPendingCheckoutSchema = checkoutSummarySchema.extend({
 })
 export type ResellerPendingCheckout = z.infer<typeof resellerPendingCheckoutSchema>
 
+export const resellerRefundStatusSchema = z.enum(['PENDING', 'WALLET', 'ORIGINAL', 'MIXED'])
+export type ResellerRefundStatus = z.infer<typeof resellerRefundStatusSchema>
+
 export const resellerCheckoutRecordSchema = checkoutSummarySchema.extend({
+  refundStatus: resellerRefundStatusSchema.optional(),
   orderId: z.uuid(),
   state: z.enum(['AWAITING_PAYMENT', 'EXPIRED', 'CANCELLED', 'FALLBACK_WALLET', 'RESELLER_SETTLE_FAILED']),
 })
