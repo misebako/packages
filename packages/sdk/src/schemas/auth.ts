@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { resellerLocales } from './common.js'
+import { displayNameSchema } from '../core/person-name.js'
 
 export const resellerAuthSendCodeInputSchema = z.strictObject({
   resellerId: z.uuid(),
@@ -85,10 +86,7 @@ export const resellerBuyerDisplayProfileSchema = z.object({
 export type ResellerBuyerDisplayProfile = z.infer<typeof resellerBuyerDisplayProfileSchema>
 
 export const resellerBuyerProfileUpdateInputSchema = z.strictObject({
-  name: z.string().trim().max(80).refine(
-    value => !/[\u0000-\u001F\u007F]/.test(value),
-    { message: 'invalid_name' },
-  ),
+  name: displayNameSchema,
 })
 export type ResellerBuyerProfileUpdateInput = z.infer<typeof resellerBuyerProfileUpdateInputSchema>
 

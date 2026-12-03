@@ -229,3 +229,10 @@ export {
   type AccountProfilePhoneLabels,
   type AccountProfilePhoneSection,
 } from './primitives/account-profile-card.js'
+export {
+  PersonName,
+  type PersonNameContext,
+  type PersonNameLines,
+  type PersonNameProps,
+  type PersonNameSource,
+} from './primitives/person-name.js'

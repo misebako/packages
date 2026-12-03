@@ -52,6 +52,10 @@
       "types": "./dist/core/calling-codes.d.ts",
       "import": "./dist/core/calling-codes.js"
     },
+    "./person-name": {
+      "types": "./dist/core/person-name.d.ts",
+      "import": "./dist/core/person-name.js"
+    },
     "./references": {
       "types": "./dist/core/references.d.ts",
       "import": "./dist/core/references.js"
