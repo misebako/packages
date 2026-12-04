@@ -168,6 +168,10 @@
       "types": "./dist/primitives/display-currency.d.ts",
       "import": "./dist/primitives/display-currency.js"
     },
+    "./store-page-editors": {
+      "types": "./dist/editors/store-pages.d.ts",
+      "import": "./dist/editors/store-pages.js"
+    },
     "./info-page": {
       "types": "./dist/storefront/info-page.d.ts",
       "import": "./dist/storefront/info-page.js"

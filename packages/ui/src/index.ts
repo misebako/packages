@@ -236,3 +236,17 @@ export {
   type PersonNameProps,
   type PersonNameSource,
 } from './primitives/person-name.js'
+export {
+  hasIncompleteFaqEntries,
+  StoreFaqEditor,
+  StoreInfoPageEditor,
+  StorePageLanguagePicker,
+  type StoreFaqEditorLabels,
+  type StoreFaqEditorProps,
+  type StoreInfoPageBodyEditorProps,
+  type StoreInfoPageDefaults,
+  type StoreInfoPageEditorLabels,
+  type StoreInfoPageEditorProps,
+  type StorePageLanguageOption,
+  type StorePageLanguagePickerProps,
+} from './editors/store-pages.js'

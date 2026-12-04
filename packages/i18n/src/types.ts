@@ -182,6 +182,30 @@ export interface SharedOrderMessages {
 
 export type SharedBuyerErrors = Record<string, string>
 
+export interface SharedStorePageSection {
+  title: string
+  body: string
+}
+
+/** Built-in text a storefront shows for About or Privacy when the store has not published its own. */
+export interface SharedStorePageDefaults {
+  title: string
+  intro: string
+  sections: SharedStorePageSection[]
+}
+
+export interface SharedStoreFaqGroup {
+  title: string
+  items: Array<{ question: string; answer: string }>
+}
+
+/** Built-in About, Privacy and FAQ content for reseller storefronts, also used as editor templates. */
+export interface SharedStorePagesMessages {
+  about: SharedStorePageDefaults
+  privacy: SharedStorePageDefaults
+  faq: SharedStoreFaqGroup[]
+}
+
 export interface SharedBuyerMessages {
   appearance: SharedAppearanceMessages
   region: SharedRegionMessages
@@ -194,5 +218,6 @@ export interface SharedBuyerMessages {
   gallery: SharedGalleryMessages
   delivery: SharedDeliveryMessages
   orders: SharedOrderMessages
+  storePages: SharedStorePagesMessages
   errors: SharedBuyerErrors
 }

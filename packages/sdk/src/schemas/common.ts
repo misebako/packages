@@ -16,6 +16,33 @@ import {
   type HeroLocaleConfig,
 } from '../core/hero.js'
 import { roundingModes } from '../core/money.js'
+import {
+  hasStoreInfoPageContent,
+  parseStoreFaqByLocale,
+  parseStoreInfoPages,
+  sanitizeStoreFaqByLocale,
+  sanitizeStoreInfoPageByLocale,
+  sanitizeStoreInfoPages,
+  sectionsToRichText,
+  storeFaqByLocaleSchema,
+  storeFaqGroupSchema,
+  storeFaqItemSchema,
+  storeFaqLimits,
+  storeInfoPageByLocaleSchema,
+  storeInfoPageKinds,
+  storeInfoPageLimits,
+  storeInfoPageLocaleSchema,
+  storeInfoPagesSchema,
+  storePageLocales,
+  type StoreFaqByLocale,
+  type StoreFaqGroup,
+  type StoreFaqItem,
+  type StoreInfoPageByLocale,
+  type StoreInfoPageKind,
+  type StoreInfoPageLocale,
+  type StoreInfoPages,
+  type StorePageLocale,
+} from '../core/store-pages.js'
 import { richTextSchema } from '../core/rich-text.js'
 import {
   mailtoHref,
@@ -27,6 +54,34 @@ import {
   type SocialPlatform,
 } from '../core/social-links.js'
 import { publicQuoteFieldSchema } from '../domain/quote-form.js'
+
+export {
+  hasStoreInfoPageContent,
+  parseStoreFaqByLocale,
+  parseStoreInfoPages,
+  sanitizeStoreFaqByLocale,
+  sanitizeStoreInfoPageByLocale,
+  sanitizeStoreInfoPages,
+  sectionsToRichText,
+  storeFaqByLocaleSchema,
+  storeFaqGroupSchema,
+  storeFaqItemSchema,
+  storeFaqLimits,
+  storeInfoPageByLocaleSchema,
+  storeInfoPageKinds,
+  storeInfoPageLimits,
+  storeInfoPageLocaleSchema,
+  storeInfoPagesSchema,
+  storePageLocales,
+  type StoreFaqByLocale,
+  type StoreFaqGroup,
+  type StoreFaqItem,
+  type StoreInfoPageByLocale,
+  type StoreInfoPageKind,
+  type StoreInfoPageLocale,
+  type StoreInfoPages,
+  type StorePageLocale,
+}
 
 export {
   hasHeroLocaleContent,

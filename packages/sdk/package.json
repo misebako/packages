@@ -44,6 +44,10 @@
       "types": "./dist/core/hero.d.ts",
       "import": "./dist/core/hero.js"
     },
+    "./store-pages": {
+      "types": "./dist/core/store-pages.d.ts",
+      "import": "./dist/core/store-pages.js"
+    },
     "./hmac": {
       "types": "./dist/core/hmac.d.ts",
       "import": "./dist/core/hmac.js"

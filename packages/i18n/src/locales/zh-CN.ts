@@ -12,6 +12,7 @@ import type {
   SharedProfileMessages,
   SharedRegionMessages,
   SharedStaySignedInMessages,
+  SharedStorePagesMessages,
 } from '../types.js'
 
 export const appearanceMessages: SharedAppearanceMessages = {
@@ -292,6 +293,54 @@ export const buyerErrors: SharedBuyerErrors = {
   not_delivered: '此商品尚未交付。请等待交付，或在处理中申请取消。',
 }
 
+export const storePagesMessages: SharedStorePagesMessages = {
+  about: {
+    title: '关于我们',
+    intro: '浏览数字商品，查看库存和规格，在支付页面完成结算。',
+    sections: [
+      { title: '实时库存与价格', body: '商品详情、规格、库存、实时报价和参考汇率会保持最新。' },
+      { title: '安全结算', body: '在结算时选择支付方式。支付后，可在「我的订单」中查看各件商品的进度。' },
+      { title: '我的订单', body: '使用结算时填写的邮箱登录，查看商品进度、领取兑换码或补充所需信息。' },
+    ],
+  },
+  privacy: {
+    title: '隐私政策',
+    intro: '说明我们在提供商品展示、购物车和订单查询服务时如何处理你的数据。',
+    sections: [
+      { title: '我们使用的信息', body: '只有在你获取验证码或下单时，才会处理你的邮箱地址。购物车保存在此浏览器的本地存储（localStorage）中，语言、货币和主题设置保存在浏览器 Cookie 中。' },
+      { title: '支付与会话安全', body: '支付在安全的支付页面处理，不会保存你的银行卡信息。订单和报价会话使用 HttpOnly Cookie。' },
+      { title: '你可以做什么', body: '你可以随时在「我的订单」或「设置」中退出当前查单会话，或清除浏览器 Cookie；如需协助处理历史订单信息，请联系支持服务。' },
+    ],
+  },
+  faq: [
+    {
+      title: '订单与交付',
+      items: [
+        { question: '付款后在哪里查看兑换码？', answer: '在「我的订单」展开订单，打开已交付商品的详情。兑换码在「交付内容」中，选择「查看」即可显示。' },
+        { question: '如何购买直接交付或实时报价的商品？', answer: '在商品页选择「配置」，填入所需信息，再选择「获取报价」。取得报价后即可加入购物车或结算。' },
+      ],
+    },
+    {
+      title: '价格与货币',
+      items: [
+        { question: '切换显示货币会影响实际付款金额吗？', answer: '其他货币的金额按实时汇率估算。实际支付使用基础货币。' },
+      ],
+    },
+    {
+      title: '订单查询',
+      items: [
+        { question: '关闭订单页后，怎么找回订单？', answer: '使用结算时填写的邮箱登录「我的订单」。无需编号即可浏览订单，也可以用订单号搜索。' },
+      ],
+    },
+    {
+      title: '购物车',
+      items: [
+        { question: '购物车里的多件商品如何一起结算？', answer: '所选商品只需支付一次。在「我的订单」中可按商品查看交付内容或申请退款。' },
+      ],
+    },
+  ],
+}
+
 export const zhCN: SharedBuyerMessages = {
   appearance: appearanceMessages,
   region: regionMessages,
@@ -304,6 +353,7 @@ export const zhCN: SharedBuyerMessages = {
   gallery: galleryMessages,
   delivery: deliveryMessages,
   orders: orderMessages,
+  storePages: storePagesMessages,
   errors: buyerErrors,
 }
 

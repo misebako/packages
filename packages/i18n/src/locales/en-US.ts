@@ -12,6 +12,7 @@ import type {
   SharedProfileMessages,
   SharedRegionMessages,
   SharedStaySignedInMessages,
+  SharedStorePagesMessages,
 } from '../types.js'
 
 export const appearanceMessages: SharedAppearanceMessages = {
@@ -292,6 +293,54 @@ export const buyerErrors: SharedBuyerErrors = {
   not_delivered: 'This item has not been delivered. Wait for delivery or cancel it if it is still processing.',
 }
 
+export const storePagesMessages: SharedStorePagesMessages = {
+  about: {
+    title: 'About Us',
+    intro: 'Browse digital goods, view live option availability, and complete your order on our secure payment page.',
+    sections: [
+      { title: 'Live Inventory & Pricing', body: 'Product details, options, real-time stock, live quotes, and reference exchange rates stay up to date.' },
+      { title: 'Secure Checkout', body: 'Choose a payment method at checkout. After payment, track your items in My Orders.' },
+      { title: 'My Orders', body: 'Sign in with your checkout email to track items, find delivered codes, and provide any requested information.' },
+    ],
+  },
+  privacy: {
+    title: 'Privacy Policy',
+    intro: 'How information is handled when browsing products, managing your cart, and viewing orders.',
+    sections: [
+      { title: 'Information We Use', body: 'Your email address is processed only when you request a verification code or place an order. Your cart is saved in this browser’s local storage (localStorage). Language, currency, and theme settings are saved in browser cookies.' },
+      { title: 'Payment & Session Security', body: 'Payments are processed on our secure payment page. Your payment card details are never stored here. Order and quote sessions use HttpOnly cookies.' },
+      { title: 'Your Controls', body: 'You can sign out of your order lookup session at any time in My Orders or Settings, or clear cookies in your browser. For questions about an order, contact support.' },
+    ],
+  },
+  faq: [
+    {
+      title: 'Orders & Delivery',
+      items: [
+        { question: 'Where do I find my redeem codes after payment?', answer: 'Open My Orders and expand the order. Select View beside the delivered item, then Reveal to see its code.' },
+        { question: 'How do direct-delivery and live-quoted items work?', answer: 'Select Configure on the product page, enter the requested details, then select Get Quote. Once you have a quote, you can add the item to your cart or check out.' },
+      ],
+    },
+    {
+      title: 'Pricing & Currency',
+      items: [
+        { question: 'Does switching the display currency change what I pay?', answer: 'Amounts in other currencies are estimates based on live exchange rates. You pay in the base currency.' },
+      ],
+    },
+    {
+      title: 'Order Lookup',
+      items: [
+        { question: 'I closed my order page. How do I find my orders again?', answer: 'Sign in to My Orders with your checkout email. You can browse your orders without an ID, or search for a specific order by its number.' },
+      ],
+    },
+    {
+      title: 'Shopping Cart',
+      items: [
+        { question: 'What happens when I check out multiple items in my cart?', answer: 'You pay once for all selected items. Open My Orders to track delivery or request a refund for an individual item.' },
+      ],
+    },
+  ],
+}
+
 export const enUS: SharedBuyerMessages = {
   appearance: appearanceMessages,
   region: regionMessages,
@@ -304,6 +353,7 @@ export const enUS: SharedBuyerMessages = {
   gallery: galleryMessages,
   delivery: deliveryMessages,
   orders: orderMessages,
+  storePages: storePagesMessages,
   errors: buyerErrors,
 }
 
