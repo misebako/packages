@@ -16,6 +16,7 @@ One term, one meaning, everywhere. When a screen needs a term not listed, reuse 
 8. Never build sentences by concatenating fragments around a variable. Use full templated strings.
 9. Chinese: keep it short, no trailing 。 on buttons, labels or badges. zh-CN and zh-HK use the same structure. zh-HK uses Hong Kong vocabulary (帳戶, 結帳, 電郵, 餘額, 增值).
 10. In My Orders, expand the order to reveal its items. The header describes payment; each item describes delivery and its own refund status. Never label a submitted request “Refunded” or imply that it applies to sibling items.
+11. **Avoid middle dots (`·`).** Never join phrases in i18n copy with `·`—use natural punctuation (English `, ` or parentheses; Chinese `，` or full-width parentheses) or full templated sentences. In UI layouts, prefer spacing (`Group`, separate lines, `DescriptionList`, badges) over hand-typed `·` separators, and use `-` in page titles. Reserve `·` strictly for rare, single-line compact metadata where layout separation is impractical.
 
 ## Terms
 
