@@ -140,6 +140,10 @@
       "types": "./dist/checkout/checkout-steps.d.ts",
       "import": "./dist/checkout/checkout-steps.js"
     },
+    "./checkout-page": {
+      "types": "./dist/checkout/checkout-page.d.ts",
+      "import": "./dist/checkout/checkout-page.js"
+    },
     "./payment-unlock": {
       "types": "./dist/checkout/payment-unlock.d.ts",
       "import": "./dist/checkout/payment-unlock.js"

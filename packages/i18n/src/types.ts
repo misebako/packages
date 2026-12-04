@@ -131,6 +131,26 @@ export interface SharedCheckoutAmountsMessages {
   eligibility: string
 }
 
+/** Product checkout page: progress, summary, price hold and the actions that open it. */
+export interface SharedCheckoutFlowMessages {
+  pageTitle: string
+  summary: string
+  progress: string
+  completed: string
+  steps: { details: string; payment: string; done: string }
+  /** Button that opens checkout for a fixed-price item. */
+  buy: string
+  /** Button that opens checkout for an item priced from the buyer's answers. */
+  getQuote: string
+  /** Returns from a quote to the form to change the answers or quantity. */
+  edit: string
+  unitPrice: string
+  priceAtQuote: string
+  priceHeld: (remaining: string) => string
+  priceHoldEnded: string
+  unavailable: string
+}
+
 export interface SharedGalleryMessages {
   title: string
   view: (index: number) => string
@@ -215,6 +235,7 @@ export interface SharedBuyerMessages {
   phone: SharedPhoneMessages
   originalRefund: SharedOriginalRefundMessages
   checkoutAmounts: SharedCheckoutAmountsMessages
+  checkoutFlow: SharedCheckoutFlowMessages
   gallery: SharedGalleryMessages
   delivery: SharedDeliveryMessages
   orders: SharedOrderMessages

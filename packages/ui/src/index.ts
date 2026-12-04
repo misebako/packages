@@ -119,6 +119,20 @@ export {
   type CheckoutStepsProps,
 } from './checkout/checkout-steps.js'
 export {
+  CheckoutActions,
+  CheckoutPageLayout,
+  CheckoutProgress,
+  CheckoutSummaryItem,
+  formatHoldRemaining,
+  PriceHold,
+  type CheckoutPageCrumb,
+  type CheckoutPageLayoutProps,
+  type CheckoutPageStep,
+  type CheckoutProgressLabels,
+  type CheckoutSummaryItemProps,
+  type PriceHoldLabels,
+} from './checkout/checkout-page.js'
+export {
   checkoutStateTone,
   orderStateTone,
   StatusBadge,

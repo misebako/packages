@@ -4,6 +4,7 @@ import type {
   SharedBuyerErrors,
   SharedBuyerMessages,
   SharedCheckoutAmountsMessages,
+  SharedCheckoutFlowMessages,
   SharedDeliveryMessages,
   SharedGalleryMessages,
   SharedOrderMessages,
@@ -138,6 +139,22 @@ export const checkoutAmountsMessages: SharedCheckoutAmountsMessages = {
   eligibility: '校验结果与说明',
 }
 
+export const checkoutFlowMessages: SharedCheckoutFlowMessages = {
+  pageTitle: '结算',
+  summary: '摘要',
+  progress: '结算进度',
+  completed: '已完成',
+  steps: { details: '填写信息', payment: '支付', done: '完成' },
+  buy: '购买',
+  getQuote: '获取报价',
+  edit: '修改',
+  unitPrice: '单价',
+  priceAtQuote: '获取报价后确认最终价格。',
+  priceHeld: remaining => `价格保留 ${remaining}`,
+  priceHoldEnded: '价格保留已结束，请重新获取报价后继续。',
+  unavailable: '该商品暂时无法购买，请稍后再来或浏览其他商品。',
+}
+
 export const galleryMessages: SharedGalleryMessages = {
   title: '商品图片',
   view: index => `查看第 ${index} 张图片`,
@@ -148,7 +165,7 @@ export const galleryMessages: SharedGalleryMessages = {
 export const deliveryMessages: SharedDeliveryMessages = {
   fulfillmentMode: {
     REDEEM_CODE: '兑换码',
-    DIRECT: '直充',
+    DIRECT: '直接交付',
     MANUAL: '人工发货',
   },
   delivery: {
@@ -350,6 +367,7 @@ export const zhCN: SharedBuyerMessages = {
   phone: phoneMessages,
   originalRefund: originalRefundMessages,
   checkoutAmounts: checkoutAmountsMessages,
+  checkoutFlow: checkoutFlowMessages,
   gallery: galleryMessages,
   delivery: deliveryMessages,
   orders: orderMessages,

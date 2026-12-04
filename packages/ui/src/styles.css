@@ -1077,3 +1077,59 @@ html:root[data-mantine-color-scheme='dark'] .misebako-modal-content {
     transition: none;
   }
 }
+
+/* Product checkout page */
+.misebako-checkout-page {
+  inline-size: 100%;
+  max-inline-size: 72rem;
+  margin-inline: auto;
+}
+
+.misebako-checkout-trail {
+  min-inline-size: 0;
+  flex-wrap: nowrap;
+}
+
+.misebako-checkout-trail-last {
+  display: inline-block;
+  max-inline-size: min(24rem, 55vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+@media (min-width: 62em) {
+  .misebako-checkout-summary {
+    position: sticky;
+    top: var(--mantine-spacing-lg);
+  }
+}
+
+.misebako-checkout-thumb {
+  flex-shrink: 0;
+  inline-size: 4.5rem;
+  overflow: hidden;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.misebako-checkout-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--mantine-spacing-sm);
+  align-self: end;
+  max-inline-size: 100%;
+}
+
+@media (max-width: 30em) {
+  .misebako-checkout-actions { align-self: stretch; }
+}
+
+.misebako-price-hold {
+  color: var(--mantine-color-dimmed);
+}
+
+.misebako-price-hold[data-urgent] {
+  color: var(--mantine-color-orange-text);
+}

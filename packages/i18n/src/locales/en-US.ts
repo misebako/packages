@@ -4,6 +4,7 @@ import type {
   SharedBuyerErrors,
   SharedBuyerMessages,
   SharedCheckoutAmountsMessages,
+  SharedCheckoutFlowMessages,
   SharedDeliveryMessages,
   SharedGalleryMessages,
   SharedOrderMessages,
@@ -136,6 +137,22 @@ export const checkoutAmountsMessages: SharedCheckoutAmountsMessages = {
   backorderBadge: 'Backorder Available',
   targetAccount: 'Target Account',
   eligibility: 'Eligibility & Notes',
+}
+
+export const checkoutFlowMessages: SharedCheckoutFlowMessages = {
+  pageTitle: 'Checkout',
+  summary: 'Summary',
+  progress: 'Checkout Progress',
+  completed: 'completed',
+  steps: { details: 'Details', payment: 'Payment', done: 'Done' },
+  buy: 'Buy',
+  getQuote: 'Get Quote',
+  edit: 'Edit',
+  unitPrice: 'Unit Price',
+  priceAtQuote: 'The final price is confirmed when you get a quote.',
+  priceHeld: remaining => `Price Held for ${remaining}`,
+  priceHoldEnded: 'The price hold ended. Get a new quote to continue.',
+  unavailable: 'This item is not available right now. Check back later or browse other products.',
 }
 
 export const galleryMessages: SharedGalleryMessages = {
@@ -350,6 +367,7 @@ export const enUS: SharedBuyerMessages = {
   phone: phoneMessages,
   originalRefund: originalRefundMessages,
   checkoutAmounts: checkoutAmountsMessages,
+  checkoutFlow: checkoutFlowMessages,
   gallery: galleryMessages,
   delivery: deliveryMessages,
   orders: orderMessages,
