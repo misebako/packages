@@ -86,6 +86,8 @@ export interface ProductCardProps {
   description?: string | null
   descriptionLang?: string
   image?: ProductGalleryImage
+  /** Mark above-the-fold cards as priority for eager loading and high fetchPriority. */
+  priority?: boolean
   /** Usually a `StockBadge`, overlaid on the cover. */
   stock?: ReactNode
   /** Usually a `ProductCardPrice`, pinned to the bottom of the card. */
@@ -102,6 +104,7 @@ export function ProductCard({
   description,
   descriptionLang,
   image,
+  priority = false,
   stock,
   price,
   headingOrder = 2,
@@ -119,7 +122,7 @@ export function ProductCard({
         p="md"
       >
         <CardSection className="misebako-product-card-cover">
-          <ProductCover image={image} />
+          <ProductCover image={image} priority={priority} />
           {stock && <span className="misebako-product-card-stock">{stock}</span>}
         </CardSection>
         <Stack gap="xs" pt="md" flex={1}>

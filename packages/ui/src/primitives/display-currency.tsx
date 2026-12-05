@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { formatConversion, formatPrice } from '@misebako/sdk/money'
 import type { CheckoutAmountsRate } from '../checkout/checkout-amounts.js'
 
@@ -89,6 +89,8 @@ export function DisplayCurrencyProvider({
 }: DisplayCurrencyProviderProps) {
   const [preferred, setPreferred] = useState<string | null>(initialCurrency)
   const [clock, setClock] = useState<number>(() => renderedAt ?? Date.now())
+  const onSelectCurrencyRef = useRef(onSelectCurrency)
+  onSelectCurrencyRef.current = onSelectCurrency
 
   useEffect(() => {
     setPreferred(initialCurrency)
@@ -108,9 +110,39 @@ export function DisplayCurrencyProvider({
 
   useEffect(() => {
     if (!Number.isFinite(earliestExpiry)) return
-    const delay = Math.min(2_147_483_647, Math.max(1, earliestExpiry - Date.now()))
-    const timer = setTimeout(() => setClock(Date.now()), delay)
-    return () => clearTimeout(timer)
+    let timer: ReturnType<typeof setTimeout> | null = null
+
+    const clearTimer = () => {
+      if (!timer) return
+      clearTimeout(timer)
+      timer = null
+    }
+    const schedule = () => {
+      clearTimer()
+      if (typeof document !== 'undefined' && document.hidden) return
+      const delay = Math.min(2_147_483_647, Math.max(1, earliestExpiry - Date.now()))
+      timer = setTimeout(() => setClock(Date.now()), delay)
+    }
+    const onVisibility = () => {
+      if (document.hidden) {
+        clearTimer()
+      } else if (Date.now() >= earliestExpiry) {
+        setClock(Date.now())
+      } else {
+        schedule()
+      }
+    }
+
+    schedule()
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibility)
+    }
+    return () => {
+      clearTimer()
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibility)
+      }
+    }
   }, [earliestExpiry, clock])
 
   const targetCurrency = preferred ?? fallbackCurrency ?? null
@@ -126,9 +158,9 @@ export function DisplayCurrencyProvider({
         return
       }
       setPreferred(value)
-      onSelectCurrency?.(value)
+      onSelectCurrencyRef.current?.(value)
     },
-    [baseCurrency, liveRates, onSelectCurrency],
+    [baseCurrency, liveRates],
   )
 
   const menuCurrencies = useMemo(() => [...currencies], [currencies])

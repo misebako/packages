@@ -184,15 +184,20 @@ export {
   type OriginalRefundState,
 } from './orders/original-refund.js'
 export {
+  OfferCountdown,
   OfferPrice,
+  useExpiryClock,
   useOfferClock,
+  type OfferCountdownProps,
   type OfferPriceProps,
 } from './storefront/offer-price.js'
 export {
   ProductDetailLayout,
+  ProductDetailsCard,
   VariantSelector,
   type ProductBreadcrumbItem,
   type ProductDetailLayoutProps,
+  type ProductDetailsCardProps,
   type VariantOptionItem,
   type VariantSelectorProps,
 } from './storefront/product-detail.js'

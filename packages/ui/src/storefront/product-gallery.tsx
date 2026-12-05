@@ -14,7 +14,7 @@ function StoreImage({
   placeholderSrc = DEFAULT_PLACEHOLDER,
   onBroken,
   ...props
-}: Pick<ComponentPropsWithoutRef<'img'>, 'alt' | 'loading' | 'width' | 'height'>
+}: Pick<ComponentPropsWithoutRef<'img'>, 'alt' | 'loading' | 'decoding' | 'fetchPriority' | 'width' | 'height'>
   & Pick<Image.Props, 'w' | 'h' | 'fit' | 'style'>
   & { src: string; placeholderSrc?: string; onBroken?: () => void }) {
   const ref = useRef<HTMLImageElement>(null)
@@ -47,6 +47,8 @@ export interface ProductCoverProps {
   image?: ProductGalleryImage
   title?: string
   detail?: boolean
+  /** Mark above-the-fold card covers as eager + high fetchPriority for LCP discovery. */
+  priority?: boolean
   ratio?: number
   placeholderSrc?: string
 }
@@ -56,9 +58,11 @@ export function ProductCover({
   image,
   title = '',
   detail = false,
+  priority = false,
   ratio = 16 / 9,
   placeholderSrc = DEFAULT_PLACEHOLDER,
 }: ProductCoverProps) {
+  const eager = detail || priority
   return (
     <AspectRatio
       ratio={ratio}
@@ -69,7 +73,9 @@ export function ProductCover({
         src={image ? (detail ? image.url : image.thumbnail || image.url) : placeholderSrc}
         placeholderSrc={placeholderSrc}
         alt={image ? title : ''}
-        loading={detail ? 'eager' : 'lazy'}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding={eager ? undefined : 'async'}
+        fetchPriority={eager ? 'high' : undefined}
         fit={detail ? 'contain' : 'cover'}
         width={image?.width ?? 640}
         height={image?.height ?? 360}
@@ -127,6 +133,7 @@ export function ProductGallery({
               placeholderSrc={placeholderSrc}
               alt={current ? title : ''}
               loading="eager"
+              fetchPriority="high"
               fit="contain"
               width={width}
               height={height}
@@ -169,6 +176,8 @@ export function ProductGallery({
                     <StoreImage
                       src={image.thumbnail || image.url}
                       placeholderSrc={placeholderSrc}
+                      loading="lazy"
+                      decoding="async"
                       w={60}
                       h={40}
                       fit="cover"

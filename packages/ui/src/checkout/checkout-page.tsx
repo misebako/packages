@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { useId } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Anchor, Box, Breadcrumbs, Grid, GridCol, Group, Paper, Stack, Text, Title } from '@mantine/core'
 import { Clock } from 'lucide-react'
 import type { StoreLinkComponent } from '../primitives/link.js'
@@ -52,10 +52,62 @@ export interface PriceHoldLabels {
 /**
  * Live countdown for a quote's price hold. Uses `role="timer"` (polite-off by
  * default) so the per-second tick is never announced, while the ended state is.
+ * Pass `now` to drive externally, or omit `now` (optionally passing `renderedAt`) to isolate 1s ticks inside this leaf.
  */
-export function PriceHold({ expiresAt, now, labels }: { expiresAt: string; now: number; labels?: Partial<PriceHoldLabels> }) {
+export function PriceHold({
+  expiresAt,
+  now: controlledNow,
+  renderedAt,
+  labels,
+}: {
+  expiresAt: string
+  now?: number
+  renderedAt?: number
+  labels?: Partial<PriceHoldLabels>
+}) {
   const shared = useOptionalMisebakoMessages()?.checkoutFlow
-  const remaining = Date.parse(expiresAt) - now
+  const targetMs = Date.parse(expiresAt)
+  const [internalNow, setInternalNow] = useState<number | null>(() => controlledNow ?? renderedAt ?? null)
+
+  useEffect(() => {
+    if (controlledNow !== undefined || !Number.isFinite(targetMs)) return
+    setInternalNow(Date.now())
+    if (typeof document === 'undefined') return
+    let timer: ReturnType<typeof setInterval> | null = null
+
+    const stop = () => {
+      if (!timer) return
+      clearInterval(timer)
+      timer = null
+    }
+    const start = () => {
+      if (timer || document.hidden || Date.now() >= targetMs) return
+      timer = setInterval(() => {
+        const ts = Date.now()
+        setInternalNow(ts)
+        if (ts >= targetMs) stop()
+      }, 1000)
+    }
+    const onVisibility = () => {
+      if (document.hidden) {
+        stop()
+      } else {
+        setInternalNow(Date.now())
+        start()
+      }
+    }
+
+    start()
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      stop()
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [controlledNow, targetMs])
+
+  const now = controlledNow ?? internalNow
+  if (now === null) return null
+  const remaining = targetMs - now
   if (!Number.isFinite(remaining)) return null
   if (remaining <= 0) {
     return <Text size="sm" c="orange" role="alert">{labels?.priceHoldEnded ?? shared?.priceHoldEnded ?? 'The price hold ended.'}</Text>

@@ -117,18 +117,21 @@ export interface IResellerClient {
   createPriceRequest(
     input: ResellerPriceRequestCreateInput,
     quoteSessionToken: string,
+    opts?: { skipInputValidation?: boolean },
   ): Promise<ResellerPriceRequestCreateResponse>
   getPriceRequest(id: string, quoteSessionToken: string): Promise<ResellerPriceRequestStatusResponse>
   listConfiguredCart(quoteSessionToken: string): Promise<ResellerConfiguredCartResponse>
   editConfiguredCart(
     input: ResellerConfiguredCartEditInput,
     quoteSessionToken: string,
+    opts?: { skipInputValidation?: boolean },
   ): Promise<ResellerConfiguredCartResponse>
   previewPromo(input: ResellerPromoPreviewInput, quoteSessionToken?: string): Promise<ResellerPromoPreviewResponse>
   createCheckout(
     input: ResellerCheckoutCreateInput,
     idempotencyKey: string,
     quoteSessionToken?: string,
+    opts?: { skipInputValidation?: boolean },
   ): Promise<ResellerCheckoutCreateResponse>
   sendBuyerOtp(input: ResellerAuthSendCodeInput, clientIp?: string | null): Promise<ResellerAuthSendCodeResponse>
   verifyBuyerOtp(input: ResellerAuthVerifyCodeInput, clientIp?: string | null): Promise<ResellerAuthVerifyCodeResponse>
@@ -179,6 +182,7 @@ interface JsonRequestExtras<TInput> {
   inputSchema?: { parse: (raw: unknown) => TInput }
   input?: TInput
   deriveOptions?: (validated: TInput) => ResellerRequestOptions
+  skipInputValidation?: boolean
 }
 
 /** Base class encapsulating edge transport execution, optional Zod input validation, and JSON response parsing. */
@@ -194,10 +198,10 @@ export abstract class AbstractEdgeResourceClient {
     responseSchema: { parse: (raw: unknown) => TOutput },
     opts: ResellerRequestOptions & JsonRequestExtras<TInput> = {},
   ): Promise<TOutput> {
-    const { inputSchema, input, deriveOptions, ...requestOpts } = opts
+    const { inputSchema, input, deriveOptions, skipInputValidation, ...requestOpts } = opts
     let finalOpts: ResellerRequestOptions = requestOpts
     if (inputSchema !== undefined) {
-      const validated = inputSchema.parse(input)
+      const validated = skipInputValidation ? (input as TInput) : inputSchema.parse(input)
       finalOpts = {
         ...requestOpts,
         ...(deriveOptions ? deriveOptions(validated) : undefined),
@@ -264,10 +268,12 @@ export class ResellerEdgeClient extends AbstractEdgeResourceClient implements IR
   createPriceRequest(
     input: ResellerPriceRequestCreateInput,
     quoteSessionToken: string,
+    opts?: { skipInputValidation?: boolean },
   ): Promise<ResellerPriceRequestCreateResponse> {
     return this.postJson('/price-requests', resellerPriceRequestCreateResponseSchema, {
       input,
       inputSchema: resellerPriceRequestCreateInputSchema,
+      skipInputValidation: opts?.skipInputValidation,
       quoteSessionToken,
       deriveOptions: validated => ({ locale: validated.locale }),
     })
@@ -288,10 +294,12 @@ export class ResellerEdgeClient extends AbstractEdgeResourceClient implements IR
   editConfiguredCart(
     input: ResellerConfiguredCartEditInput,
     quoteSessionToken: string,
+    opts?: { skipInputValidation?: boolean },
   ): Promise<ResellerConfiguredCartResponse> {
     return this.postJson('/cart/configured', resellerConfiguredCartResponseSchema, {
       input,
       inputSchema: resellerConfiguredCartEditInputSchema,
+      skipInputValidation: opts?.skipInputValidation,
       quoteSessionToken,
     })
   }
@@ -309,10 +317,12 @@ export class ResellerEdgeClient extends AbstractEdgeResourceClient implements IR
     input: ResellerCheckoutCreateInput,
     idempotencyKey: string,
     quoteSessionToken?: string,
+    opts?: { skipInputValidation?: boolean },
   ): Promise<ResellerCheckoutCreateResponse> {
     return this.postJson('/checkout', resellerCheckoutCreateResponseSchema, {
       input,
       inputSchema: resellerCheckoutCreateInputSchema,
+      skipInputValidation: opts?.skipInputValidation,
       idempotencyKey,
       quoteSessionToken,
     })

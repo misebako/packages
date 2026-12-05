@@ -86,6 +86,26 @@ export interface ProductDetailLayoutProps {
     content: RichText
     locale?: string | null
   } | null
+  /** Optional streamed slot overriding `details` (e.g. a React `<Suspense>` Server Component boundary). */
+  detailsSlot?: ReactNode
+}
+
+export interface ProductDetailsCardProps {
+  heading: string
+  content: RichText
+  locale?: string | null
+}
+
+/** Rich-text product details section rendered below the PDP grid. */
+export function ProductDetailsCard({ heading, content, locale }: ProductDetailsCardProps) {
+  return (
+    <Paper component="section" withBorder p={{ base: 'md', sm: 'xl' }} aria-labelledby="product-details">
+      <Title id="product-details" order={2} size="h3" mb="md">{heading}</Title>
+      <Box maw="78ch">
+        <RichContent value={content} lang={locale ?? undefined} />
+      </Box>
+    </Paper>
+  )
 }
 
 /** Shared product detail shell: breadcrumbs, 5/7 gallery + sticky buy column, and rich-text details card. */
@@ -103,6 +123,7 @@ export function ProductDetailLayout({
   buyPanel,
   afterGrid,
   details,
+  detailsSlot,
 }: ProductDetailLayoutProps) {
   const LinkComp = linkOrAnchor(LinkComponent)
   return (
@@ -155,14 +176,9 @@ export function ProductDetailLayout({
 
       {afterGrid}
 
-      {details && (
-        <Paper component="section" withBorder p={{ base: 'md', sm: 'xl' }} aria-labelledby="product-details">
-          <Title id="product-details" order={2} size="h3" mb="md">{details.heading}</Title>
-          <Box maw="78ch">
-            <RichContent value={details.content} lang={details.locale ?? undefined} />
-          </Box>
-        </Paper>
-      )}
+      {detailsSlot ?? (details && (
+        <ProductDetailsCard heading={details.heading} content={details.content} locale={details.locale} />
+      ))}
     </Stack>
   )
 }
