@@ -250,6 +250,7 @@ export {
   type PersonNameProps,
   type PersonNameSource,
 } from './primitives/person-name.js'
+export { LocalTime, type LocalTimeProps, type LocalTimeStyle } from './primitives/local-time.js'
 export {
   hasIncompleteFaqEntries,
   StoreFaqEditor,

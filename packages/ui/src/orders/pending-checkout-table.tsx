@@ -12,7 +12,7 @@ export function CheckoutLink({ href, children, description }: { href: string; ch
 export interface PendingCheckoutRow {
   id: string
   title: string
-  description: string
+  description: ReactNode
   amount: string
   status: string
   color: string

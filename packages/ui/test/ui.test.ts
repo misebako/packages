@@ -98,6 +98,7 @@ describe('@misebako/ui', () => {
       'primitives/appearance-provider.js',
       'primitives/navigation-progress.js',
       'primitives/region-menu.js',
+      'primitives/local-time.js',
       'storefront/product-gallery.js',
       'storefront/home-hero.js',
       'checkout/quote-fields.js',

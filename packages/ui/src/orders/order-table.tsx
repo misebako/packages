@@ -23,7 +23,7 @@ export interface OrderTableRow {
 
 export interface OrderTableGroup {
   key: string
-  heading?: { title: string; date: string; count?: string; status?: ReactNode; totalLabel: string; total: string }
+  heading?: { title: string; date: ReactNode; count?: string; status?: ReactNode; totalLabel: string; total: string }
   defaultExpanded?: boolean
   rows: readonly OrderTableRow[]
   empty?: ReactNode
