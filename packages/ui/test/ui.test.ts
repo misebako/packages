@@ -105,6 +105,7 @@ describe('@misebako/ui', () => {
       'checkout/checkout-amounts.js',
       'orders/delivery-codes.js',
       'orders/order-status.js',
+      'orders/item-refund.js',
     ]) {
       const code = readFileSync(resolve(import.meta.dirname, '..', 'dist', file), 'utf8')
       expect(code.startsWith("'use client';") || code.startsWith('"use client";')).toBe(true)

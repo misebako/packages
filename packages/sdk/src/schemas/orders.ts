@@ -46,6 +46,8 @@ export const resellerOrderSummarySchema = z.object({
   discountMinor: z.string().regex(/^\d+$/).nullable(),
   partialRefundedMinor: z.string().regex(/^\d+$/),
   partialRefundCount: z.int().min(0),
+  /** Zero-based positions under Delivered Items that were refunded and no longer work. Absent from older hosts. */
+  refundedItems: z.array(z.int().min(0)).optional(),
   needsInput: resellerOrderNeedsInputSchema.nullable(),
   /** An optional replacement the supplier accepts while the order keeps processing; never set while `needsInput` is. */
   inputUpdate: resellerOrderInputUpdateSchema.optional(),
@@ -109,6 +111,29 @@ export const resellerOrderCredentialInputSchema = z.strictObject({
   value: z.string().min(1),
 })
 export type ResellerOrderCredentialInput = z.infer<typeof resellerOrderCredentialInputSchema>
+
+/** Delivered item state for the refund picker. `unknown` means the supplier could not be asked. */
+export const resellerRefundItemStateSchema = z.enum(['available', 'used', 'in_use', 'refund_pending', 'refunded', 'unknown'])
+export type ResellerRefundItemState = z.infer<typeof resellerRefundItemStateSchema>
+
+/** What the buyer can refund now: choose items, refund the whole item, or nothing (with the reason). */
+export const resellerRefundOptionsResponseSchema = z.object({
+  mode: z.enum(['items', 'order', 'none']),
+  blocked: z.enum(['closed', 'pending', 'refunded', 'expired', 'unavailable']).optional(),
+  currency: z.string().length(3),
+  quantity: z.int().min(1),
+  checked: z.boolean(),
+  lastDeclined: z.boolean(),
+  refundedMinor: z.string().regex(/^\d+$/),
+  items: z.array(z.object({ index: z.int().min(0), state: resellerRefundItemStateSchema, amountMinor: z.string().regex(/^\d+$/) })),
+})
+export type ResellerRefundOptionsResponse = z.infer<typeof resellerRefundOptionsResponseSchema>
+
+/** Refund request body: chosen item positions, or none to refund every item not refunded yet. */
+export const resellerRefundInputSchema = z.strictObject({
+  items: z.array(z.int().min(0).max(99)).min(1).max(100).refine(items => new Set(items).size === items.length, 'Duplicate items').optional(),
+})
+export type ResellerRefundInput = z.infer<typeof resellerRefundInputSchema>
 
 export const resellerOrderMutationResponseSchema = z.object({
   order: resellerOrderSummarySchema,

@@ -23,6 +23,8 @@ import {
   resellerOrderMutationResponseSchema,
   resellerOriginalRefundInputSchema,
   resellerOriginalRefundResponseSchema,
+  resellerRefundInputSchema,
+  resellerRefundOptionsResponseSchema,
   resellerPhoneConfigResponseSchema,
   resellerPhoneSendInputSchema,
   resellerPhoneSendResponseSchema,
@@ -58,6 +60,7 @@ import {
   type ResellerOrderMutationResponse,
   type ResellerOriginalRefundInput,
   type ResellerOriginalRefundResponse,
+  type ResellerRefundOptionsResponse,
   type ResellerPhoneConfigResponse,
   type ResellerPhoneSendInput,
   type ResellerPhoneSendResponse,
@@ -169,7 +172,9 @@ export interface IResellerClient {
     buyerToken: string,
   ): Promise<ResellerOrderMutationResponse>
   cancelBuyerOrder(orderId: string, buyerToken: string): Promise<ResellerOrderMutationResponse>
-  refundBuyerOrder(orderId: string, buyerToken: string): Promise<ResellerOrderMutationResponse>
+  /** Refunds the chosen delivered items, or every item not refunded yet when `items` is omitted. */
+  refundBuyerOrder(orderId: string, buyerToken: string, items?: number[]): Promise<ResellerOrderMutationResponse>
+  getBuyerRefundOptions(orderId: string, buyerToken: string): Promise<ResellerRefundOptionsResponse>
   getBuyerOriginalRefund(orderId: string, buyerToken: string): Promise<ResellerOriginalRefundResponse>
   updateBuyerOriginalRefund(
     orderId: string,
@@ -471,9 +476,16 @@ export class ResellerEdgeClient extends AbstractEdgeResourceClient implements IR
     })
   }
 
-  refundBuyerOrder(orderId: string, buyerToken: string): Promise<ResellerOrderMutationResponse> {
+  refundBuyerOrder(orderId: string, buyerToken: string, items?: number[]): Promise<ResellerOrderMutationResponse> {
     return this.postJson(`/orders/${encodeURIComponent(orderId)}/refund`, resellerOrderMutationResponseSchema, {
-      body: {},
+      input: items ? { items } : {},
+      inputSchema: resellerRefundInputSchema,
+      buyerToken,
+    })
+  }
+
+  getBuyerRefundOptions(orderId: string, buyerToken: string): Promise<ResellerRefundOptionsResponse> {
+    return this.getJson(`/orders/${encodeURIComponent(orderId)}/refund-options`, resellerRefundOptionsResponseSchema, {
       buyerToken,
     })
   }

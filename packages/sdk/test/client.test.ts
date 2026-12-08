@@ -35,6 +35,31 @@ describe('@misebako/sdk client', () => {
     expect(requests).toEqual([{ action: 'request', amountMinor: '100', previousCase: orderId }, { action: 'withdraw', caseId }])
   })
 
+  it('reads refund options and sends chosen items, or none to refund every item left', async () => {
+    const orderId = '11111111-1111-4111-8111-111111111111'
+    const bodies: unknown[] = []
+    const order = { id: orderId, skuId: 's', title: 'T', quantity: 3, totalMinor: '900', currency: 'USD', status: 'DELIVERED',
+      refundState: 'REQUESTED', reason: null, createdAt: '2026-12-01T00:00:00.000Z', hasDelivery: false, fulfillmentMode: 'REDEEM_CODE',
+      external: false, policy: 'WAIT', deadline: null, cancelRequested: false, cartLabel: null, accountMask: null, promoCode: null,
+      originalTotalMinor: null, discountMinor: null, partialRefundedMinor: '0', partialRefundCount: 0, refundedItems: [1], needsInput: null }
+    const client = createResellerClient({ upstreamOrigin: 'https://store.example.com', apiKey: 'fixture', fetcher: async (url, init) => {
+      expect(new Headers(init?.headers).get('X-Reseller-Buyer-Token')).toBe('buyer-session')
+      if (init?.method === 'GET') {
+        expect(String(url)).toBe(`https://store.example.com/api/v1/reseller-edge/orders/${orderId}/refund-options`)
+        return Response.json({ mode: 'items', currency: 'USD', quantity: 3, checked: true, lastDeclined: false, refundedMinor: '300',
+          items: [{ index: 0, state: 'available', amountMinor: '300' }, { index: 1, state: 'refunded', amountMinor: '300' }, { index: 2, state: 'used', amountMinor: '300' }] })
+      }
+      expect(String(url)).toBe(`https://store.example.com/api/v1/reseller-edge/orders/${orderId}/refund`)
+      bodies.push(JSON.parse(String(init?.body)))
+      return Response.json({ order })
+    } })
+    expect((await client.getBuyerRefundOptions(orderId, 'buyer-session')).items.map(item => item.state)).toEqual(['available', 'refunded', 'used'])
+    expect((await client.refundBuyerOrder(orderId, 'buyer-session', [0])).order.refundedItems).toEqual([1])
+    await client.refundBuyerOrder(orderId, 'buyer-session')
+    await expect(client.refundBuyerOrder(orderId, 'buyer-session', [0, 0])).rejects.toThrow()
+    expect(bodies).toEqual([{ items: [0] }, {}])
+  })
+
   it('handles catalog 304/503, structured errors, dynamic quotes, configured cart, and order actions', async () => {
     const calls: Array<{ url: string; method: string; headers: Headers; body?: string }> = []
     const client = createResellerClient({

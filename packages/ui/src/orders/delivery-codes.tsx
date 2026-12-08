@@ -2,6 +2,7 @@
 
 import { Button, Code, CopyButton, Group, Paper, Stack, VisuallyHidden } from '@mantine/core'
 import { Check, Copy, Download } from 'lucide-react'
+import { StatusBadge } from '../primitives/status-badge.js'
 
 export interface DeliveryCodeListProps {
   items: readonly string[]
@@ -12,6 +13,12 @@ export interface DeliveryCodeListProps {
   downloadLabel?: string
   downloadFileName?: string
   color?: string
+  /** Zero-based positions that were refunded: shown struck through, without Copy, and left out of Copy All and Download. */
+  refundedItems?: readonly number[]
+  /** Zero-based positions with a refund in progress. */
+  pendingItems?: readonly number[]
+  refundedLabel?: string
+  pendingLabel?: string
 }
 
 /** Render delivered redeem codes or text vouchers with one-click copy and optional bulk actions. */
@@ -24,11 +31,18 @@ export function DeliveryCodeList({
   downloadLabel,
   downloadFileName = 'codes.txt',
   color,
+  refundedItems,
+  pendingItems,
+  refundedLabel = 'Refunded',
+  pendingLabel = 'Refund Pending',
 }: DeliveryCodeListProps) {
   if (items.length === 0) return null
 
-  const showBulkActions = items.length > 1 && Boolean(copyAllLabel || downloadLabel)
-  const joined = items.join('\n')
+  const refunded = new Set(refundedItems)
+  const pending = new Set(pendingItems)
+  const usable = items.filter((_, idx) => !refunded.has(idx))
+  const showBulkActions = usable.length > 1 && Boolean(copyAllLabel || downloadLabel)
+  const joined = usable.join('\n')
 
   function handleDownload() {
     if (typeof window === 'undefined') return
@@ -75,31 +89,44 @@ export function DeliveryCodeList({
         </Group>
       )}
       {items.map((entry, idx) => (
-        <Paper key={`${idx}-${entry.slice(0, 12)}`} withBorder radius="md" p="sm">
+        <Paper key={`${idx}-${entry.slice(0, 12)}`} withBorder radius="md" p="sm" data-refunded={refunded.has(idx) || undefined}>
           <Group justify="space-between" wrap="wrap" align="center" gap="sm">
-            <Code block style={{ flex: '1 1 12rem', minWidth: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
+            <Code
+              block
+              style={{
+                flex: '1 1 12rem', minWidth: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-all',
+                ...(refunded.has(idx) ? { textDecoration: 'line-through', opacity: 0.6 } : undefined),
+              }}
+            >
               {entry}
             </Code>
-            <CopyButton value={entry}>
-              {({ copied, copy }) => (
-                <>
-                  <Button
-                    size="xs"
-                    radius="xs"
-                    variant={copied ? 'filled' : 'light'}
-                    color={color}
-                    leftSection={copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
-                    style={{ flexShrink: 0 }}
-                    onClick={copy}
-                  >
-                    {copied ? copiedLabel : copyLabel}
-                  </Button>
-                  <VisuallyHidden role="status" aria-live="polite">
-                    {copied ? copiedLabel : ''}
-                  </VisuallyHidden>
-                </>
-              )}
-            </CopyButton>
+            {refunded.has(idx) ? (
+              <StatusBadge tone="neutral">{refundedLabel}</StatusBadge>
+            ) : (
+              <Group gap="xs" wrap="nowrap">
+                {pending.has(idx) && <StatusBadge tone="warning">{pendingLabel}</StatusBadge>}
+                <CopyButton value={entry}>
+                  {({ copied, copy }) => (
+                    <>
+                      <Button
+                        size="xs"
+                        radius="xs"
+                        variant={copied ? 'filled' : 'light'}
+                        color={color}
+                        leftSection={copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
+                        style={{ flexShrink: 0 }}
+                        onClick={copy}
+                      >
+                        {copied ? copiedLabel : copyLabel}
+                      </Button>
+                      <VisuallyHidden role="status" aria-live="polite">
+                        {copied ? copiedLabel : ''}
+                      </VisuallyHidden>
+                    </>
+                  )}
+                </CopyButton>
+              </Group>
+            )}
           </Group>
         </Paper>
       ))}

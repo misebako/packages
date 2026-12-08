@@ -145,6 +145,16 @@ export { OrderCards, type OrderCardsProps } from './orders/order-cards.js'
 export { StatusPage, type StatusPageProps } from './primitives/status-page.js'
 export { CurrencySelect, currencyLabel, currencyKeywords, currencyOptions, currencyFilter, type CurrencySelectProps } from './primitives/currency-select.js'
 export { DeliveryCodeList, type DeliveryCodeListProps } from './orders/delivery-codes.js'
+export {
+  ItemRefundPicker,
+  maskRefundItemHint,
+  refundItemStateTone,
+  refundSelectionTotal,
+  selectableRefundItems,
+  type ItemRefundPickerLabels,
+  type ItemRefundPickerProps,
+  type RefundItemBadgeState,
+} from './orders/item-refund.js'
 export { CheckoutLink, PendingCheckoutTable, type PendingCheckoutRow } from './orders/pending-checkout-table.js'
 export {
   isAwaitingInput,

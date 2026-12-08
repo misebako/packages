@@ -13,7 +13,7 @@ import type {
   SharedProfileMessages,
   SharedRegionMessages,
   SharedStaySignedInMessages,
-  SharedStorePagesMessages,
+  SharedStorePagesMessages, SharedItemRefundMessages
 } from '../types.js'
 
 export const appearanceMessages: SharedAppearanceMessages = {
@@ -127,6 +127,26 @@ export const originalRefundMessages: SharedOriginalRefundMessages = {
     WITHDRAWN: 'Withdrawn — Returned to Balance',
     FAILED: 'Failed — Returned to Balance',
   },
+}
+
+export const itemRefundMessages: SharedItemRefundMessages = {
+  title: 'Choose Items to Refund',
+  hint: "Used items can't be refunded. Refunded items stop working and can't be restored.",
+  item: position => `Item ${position}`,
+  states: { used: 'Used', in_use: 'In Use', refund_pending: 'Refund Pending', refunded: 'Refunded' },
+  selectAll: 'Select All',
+  clear: 'Clear',
+  refund: 'Refund',
+  back: 'Back',
+  total: amount => `${amount} will be refunded to your balance.`,
+  loading: 'Checking your items.',
+  unchecked: "Unable to check which items were used. If one you choose was used, nothing will be refunded.",
+  lookupFailed: 'Unable to check your items right now. If you continue, every item not refunded yet will be refunded, unless one was used.',
+  nothingLeft: "Every item was used or refunded, so there's nothing left to refund.",
+  requested: count => count === 1 ? 'Refund requested for 1 item.' : `Refund requested for ${count} items.`,
+  progress: (refunded, total) => `${refunded} of ${total} items refunded.`,
+  declined: 'An item you chose was used before the refund went through, so nothing was refunded. Try again with the remaining items.',
+  closed: "This item can't be refunded again. Contact support if something's wrong.",
 }
 
 export const checkoutAmountsMessages: SharedCheckoutAmountsMessages = {
@@ -366,6 +386,7 @@ export const enUS: SharedBuyerMessages = {
   profile: profileMessages,
   phone: phoneMessages,
   originalRefund: originalRefundMessages,
+  itemRefund: itemRefundMessages,
   checkoutAmounts: checkoutAmountsMessages,
   checkoutFlow: checkoutFlowMessages,
   gallery: galleryMessages,

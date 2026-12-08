@@ -121,6 +121,29 @@ export interface SharedOriginalRefundMessages {
   states: Record<SharedOriginalRefundState, string>
 }
 
+export type SharedRefundItemState = 'used' | 'in_use' | 'refund_pending' | 'refunded'
+
+/** Copy for choosing delivered items to refund, shared by Misebako and Noren. */
+export interface SharedItemRefundMessages {
+  title: string
+  hint: string
+  item: (position: number) => string
+  states: Record<SharedRefundItemState, string>
+  selectAll: string
+  clear: string
+  refund: string
+  back: string
+  total: (amount: string) => string
+  loading: string
+  unchecked: string
+  lookupFailed: string
+  nothingLeft: string
+  requested: (count: number) => string
+  progress: (refunded: number, total: number) => string
+  declined: string
+  closed: string
+}
+
 export interface SharedCheckoutAmountsMessages {
   subtotal: string
   savings: string
@@ -234,6 +257,7 @@ export interface SharedBuyerMessages {
   profile: SharedProfileMessages
   phone: SharedPhoneMessages
   originalRefund: SharedOriginalRefundMessages
+  itemRefund: SharedItemRefundMessages
   checkoutAmounts: SharedCheckoutAmountsMessages
   checkoutFlow: SharedCheckoutFlowMessages
   gallery: SharedGalleryMessages

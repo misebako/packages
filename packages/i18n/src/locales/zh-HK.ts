@@ -13,7 +13,7 @@ import type {
   SharedProfileMessages,
   SharedRegionMessages,
   SharedStaySignedInMessages,
-  SharedStorePagesMessages,
+  SharedStorePagesMessages, SharedItemRefundMessages
 } from '../types.js'
 
 export const appearanceMessages: SharedAppearanceMessages = {
@@ -127,6 +127,26 @@ export const originalRefundMessages: SharedOriginalRefundMessages = {
     WITHDRAWN: '申請已撤回，款項已退至餘額',
     FAILED: '失敗，款項已退至餘額',
   },
+}
+
+export const itemRefundMessages: SharedItemRefundMessages = {
+  title: '選擇要退款的內容',
+  hint: '已使用的內容不能退款。退款後的內容將失效，且無法恢復。',
+  item: position => `第 ${position} 項`,
+  states: { used: '已使用', in_use: '使用中', refund_pending: '退款處理中', refunded: '已退款' },
+  selectAll: '全選',
+  clear: '清除',
+  refund: '退款',
+  back: '返回',
+  total: amount => `${amount} 將退回你的餘額。`,
+  loading: '正在檢查你的內容。',
+  unchecked: '暫時無法確認哪些內容已使用。如所選內容中有已使用的，今次不會退款。',
+  lookupFailed: '暫時無法檢查你的內容。繼續後，所有未退款的內容都會退款；如有已使用的內容，今次不會退款。',
+  nothingLeft: '所有內容都已使用或退款，沒有可退款的內容。',
+  requested: count => `已為 ${count} 項內容申請退款。`,
+  progress: (refunded, total) => `已退款 ${refunded} / ${total} 項內容。`,
+  declined: '你選擇的某項內容在退款完成前已被使用，因此今次沒有退款。請用餘下內容重試。',
+  closed: '此商品不能再次退款。如有問題，請聯絡支援服務。',
 }
 
 export const checkoutAmountsMessages: SharedCheckoutAmountsMessages = {
@@ -366,6 +386,7 @@ export const zhHK: SharedBuyerMessages = {
   profile: profileMessages,
   phone: phoneMessages,
   originalRefund: originalRefundMessages,
+  itemRefund: itemRefundMessages,
   checkoutAmounts: checkoutAmountsMessages,
   checkoutFlow: checkoutFlowMessages,
   gallery: galleryMessages,
