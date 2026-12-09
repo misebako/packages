@@ -1,81 +1,212 @@
 'use client'
 
-import { useId, useState, type ReactNode } from 'react'
-import { Group, Text, UnstyledButton } from '@mantine/core'
-import { ChevronRight } from 'lucide-react'
-import type { OrderTableGroup, OrderTableRow } from './order-table.js'
+import { useId, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { Button, Group, Text } from '@mantine/core'
+import { ChevronDown } from 'lucide-react'
+import { statusToneColor, type StatusTone } from '../primitives/status-badge.js'
 
 /*
- * Buyer order history as one card per order, on every screen size. The closed card shows what a buyer
- * scans for (number, date, status, total); opening it lists the items, each on one line with its amount,
- * and its actions on their own line so long names and several buttons never squeeze each other.
- * Takes the same groups as OrderTable. Pass `status: null` on a row whose state matches its order.
+ * Buyer order history, one card per order. The card answers what a buyer scans for without opening
+ * anything: what they bought, what it cost, when, where it stands and what to do next. An order with
+ * several items lists them behind a toggle, each with its own action. A card waiting on the buyer
+ * (payment, input) gets an edge in its status color so it stands out in a long list.
  */
+
+export interface OrderCardStatus {
+  tone: StatusTone
+  label: ReactNode
+  /** Short line under the status, such as what the buyer has to do or where a refund went. */
+  hint?: ReactNode
+}
+
+export interface OrderCardItem {
+  key: string
+  /** Product name; a string renders as bold text, or pass a link. */
+  title: ReactNode
+  /** Badges beside the title, such as "Claimed". */
+  badges?: ReactNode
+  /** Dimmed facts under the title, such as the quantity. Shown with space between, not separators. */
+  meta?: readonly ReactNode[]
+  note?: ReactNode
+  amount?: ReactNode
+  /** Leave out when it matches the order's status. */
+  status?: OrderCardStatus | null
+  action?: ReactNode
+}
+
+export interface OrderCardData {
+  key: string
+  /** The first product's name; a string renders as bold text, or pass a link. */
+  title: ReactNode
+  /** After the title when the order has more products, such as "+ 2 more". */
+  more?: ReactNode
+  amount: ReactNode
+  /** Dimmed facts under the title: date and time, order number, item count. Shown with space between, not separators. */
+  meta: readonly ReactNode[]
+  status: OrderCardStatus
+  /** Extra lines under the status, such as refund progress. */
+  note?: ReactNode
+  actions?: ReactNode
+  /** Waiting on the buyer: draws an edge in the status color. */
+  attention?: boolean
+  /** Closed without a sale, such as an expired checkout: the name and amount dim. */
+  muted?: boolean
+  /** The order's items, listed behind a toggle. Pass them only when there are two or more. */
+  items?: readonly OrderCardItem[]
+  defaultExpanded?: boolean
+}
 
 export interface OrderCardsProps {
   /** Accessible name for the list, such as "My Orders". */
   label: string
-  groups: readonly OrderTableGroup[]
+  orders: readonly OrderCardData[]
+  /** Toggle text for an order's items, such as "Show 3 Items" and "Hide Items". */
+  toggle: { show: (count: number) => string; hide: string }
 }
 
-export function OrderCards({ label, groups }: OrderCardsProps) {
+const toneStyle = (tone: StatusTone) => ({ '--order-card-tone': `var(--mantine-color-${statusToneColor[tone]}-text)` }) as CSSProperties
+
+const has = (node: ReactNode) => node !== undefined && node !== null && node !== false && node !== ''
+
+function Meta({ parts }: { parts?: readonly ReactNode[] }) {
+  const shown = parts?.filter(has) ?? []
+  return shown.length ? <span className="order-card-meta">{shown.map((part, index) => <span key={index}>{part}</span>)}</span> : null
+}
+
+/** Status as a dot and colored text; progress keeps a hollow dot like StatusBadge, so state is never color alone. */
+export function OrderCardStatusText({ status, size = 'sm' }: { status: OrderCardStatus; size?: 'sm' | 'xs' }) {
+  return (
+    <span className="order-card-status" data-size={size}>
+      <span className="order-card-state misebako-status-badge" data-tone={status.tone} style={toneStyle(status.tone)}>
+        <span className="misebako-status-dot" aria-hidden="true" />
+        {status.label}
+      </span>
+      {has(status.hint) && <span className="order-card-hint">{status.hint}</span>}
+    </span>
+  )
+}
+
+const title = (node: ReactNode) => typeof node === 'string' ? <span className="order-card-name">{node}</span> : node
+
+export function OrderCards({ label, orders, toggle }: OrderCardsProps) {
   return (
     <ul className="order-cards" aria-label={label}>
-      {groups.map(group => <li key={group.key} className="order-card">
-        {group.heading ? <OrderCard group={group} heading={group.heading} /> : <OrderItems group={group} />}
-      </li>)}
+      {orders.map(order => <OrderCard key={order.key} order={order} toggle={toggle} />)}
     </ul>
   )
 }
 
-function OrderCard({ group, heading }: { group: OrderTableGroup; heading: NonNullable<OrderTableGroup['heading']> }) {
-  const [expanded, setExpanded] = useState(group.defaultExpanded ?? false)
-  const prefix = useId()
-  return <>
-    <UnstyledButton className="order-card-header" aria-expanded={expanded} aria-controls={`${prefix}-items`}
-      aria-label={heading.title} aria-describedby={`${prefix}-summary ${prefix}-total`} onClick={() => setExpanded(value => !value)}>
-      <ChevronRight className="order-card-chevron" size={16} aria-hidden data-expanded={expanded || undefined} />
-      <span className="order-card-title">
-        <Text span size="sm" fw={600} ff="monospace">{heading.title}</Text>
-        <span id={`${prefix}-summary`} className="order-card-summary">
-          <Text span size="xs" c="dimmed">{heading.date}</Text>
-          {heading.count && <Text span size="xs" c="dimmed">{heading.count}</Text>}
-          {heading.status}
-        </span>
-      </span>
-      <Text span id={`${prefix}-total`} size="sm" className="order-card-total">
-        <Text span size="xs" c="dimmed">{heading.totalLabel} </Text>
-        <Text span fw={600}>{heading.total}</Text>
-      </Text>
-    </UnstyledButton>
-    <div id={`${prefix}-items`} hidden={!expanded}><OrderItems group={group} /></div>
-  </>
-}
-
-function OrderItems({ group }: { group: OrderTableGroup }) {
-  if (!group.rows.length) return group.empty ? <Text className="order-card-empty" size="sm" c="dimmed">{group.empty}</Text> : null
-  return <ul className="order-card-items">{group.rows.map(row => <OrderItem key={row.key} row={row} />)}</ul>
-}
-
-function OrderItem({ row }: { row: OrderTableRow }) {
-  const has = (node: ReactNode) => node !== undefined && node !== null && node !== false && node !== ''
+function OrderCard({ order, toggle }: { order: OrderCardData; toggle: OrderCardsProps['toggle'] }) {
+  const [expanded, setExpanded] = useState(order.defaultExpanded ?? false)
+  const id = useId()
+  const items = order.items?.length ? order.items : null
   return (
-    <li className="order-card-item">
-      <div className="order-card-item-main">
-        <div className="order-card-item-text">
-          <Group gap={6} wrap="wrap">
-            {typeof row.title === 'string' ? <Text fw={600} size="sm">{row.title}</Text> : row.title}
-            {row.badges}
-          </Group>
-          {has(row.meta) && <Text size="xs" c="dimmed">{row.meta}</Text>}
-          {row.note}
+    <li className="order-card" data-attention={order.attention || undefined} data-muted={order.muted || undefined}
+      style={order.attention ? { '--order-card-edge': `var(--mantine-color-${statusToneColor[order.status.tone]}-filled)` } as CSSProperties : undefined}>
+      <div className="order-card-main">
+        <div className="order-card-heading">
+          {title(order.title)}
+          {has(order.more) && <span className="order-card-more">{order.more}</span>}
         </div>
-        <Text span size="sm" fw={500} className="order-card-amount">{row.amount}</Text>
+        <span className="order-card-amount">{order.amount}</span>
+        <Meta parts={order.meta} />
+        <div className="order-card-footer">
+          <div className="order-card-status-block">
+            <OrderCardStatusText status={order.status} />
+            {order.note}
+          </div>
+          {has(order.actions) && <div className="order-card-actions">{order.actions}</div>}
+        </div>
       </div>
-      {(has(row.status) || has(row.action)) && <div className="order-card-item-footer">
-        <Group gap={6} wrap="wrap">{row.status}</Group>
-        {has(row.action) && <Group gap="xs" wrap="wrap" justify="flex-end" className="order-card-actions">{row.action}</Group>}
-      </div>}
+      {items && <>
+        <button type="button" className="order-card-toggle" aria-expanded={expanded} aria-controls={`${id}-items`}
+          onClick={() => setExpanded(value => !value)}>
+          <ChevronDown size={14} aria-hidden className="order-card-chevron" />
+          {expanded ? toggle.hide : toggle.show(items.length)}
+        </button>
+        <ul id={`${id}-items`} className="order-card-items" hidden={!expanded}>
+          {items.map(item => <li key={item.key} className="order-card-item">
+            <div className="order-card-item-text">
+              <div className="order-card-item-title">{title(item.title)}{item.badges}</div>
+              <Meta parts={item.meta} />
+              {item.status && <OrderCardStatusText status={item.status} size="xs" />}
+              {item.note}
+            </div>
+            {has(item.amount) && <span className="order-card-item-amount">{item.amount}</span>}
+            {has(item.action) && <div className="order-card-actions">{item.action}</div>}
+          </li>)}
+        </ul>
+      </>}
     </li>
+  )
+}
+
+export interface OrderTabItem {
+  key: string
+  label: ReactNode
+  /** Shown beside the label when above zero, highlighted when `attention` is set. */
+  count?: number
+  attention?: boolean
+  active: boolean
+  /** A link tab, for filters kept in the URL. */
+  href?: string
+  /** A button tab, for filters kept in page state. */
+  onSelect?: () => void
+}
+
+/** Status filter for an order list: an underlined row of tabs that scrolls sideways on phones. */
+export function OrderTabs({ label, items, locale }: { label: string; items: readonly OrderTabItem[]; locale?: string }) {
+  return (
+    <nav aria-label={label} className="order-tabs">
+      {items.map(item => {
+        const content = <>
+          <span>{item.label}</span>
+          {item.count ? <span className="order-tab-count" data-attention={item.attention || undefined}>{item.count.toLocaleString(locale)}</span> : null}
+        </>
+        return item.href
+          ? <a key={item.key} href={item.href} className="order-tab" aria-current={item.active ? 'page' : undefined}
+              onClick={item.onSelect && navigate(item.onSelect)}>{content}</a>
+          : <button key={item.key} type="button" className="order-tab" aria-pressed={item.active} onClick={item.onSelect}>{content}</button>
+      })}
+    </nav>
+  )
+}
+
+/** A plain click runs `onSelect` (client navigation); a click meant for a new tab or window keeps the link's default. */
+function navigate(onSelect: () => void) {
+  return (event: MouseEvent) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    onSelect()
+  }
+}
+
+export interface OrderPagerProps {
+  label: string
+  page: number
+  totalPages: number
+  /** Such as "Page 2 of 5". */
+  pageLabel: (page: number, total: number) => string
+  previous: string
+  next: string
+  href: (page: number) => string
+  onSelect?: (page: number) => void
+}
+
+/** Previous and Next under an order list; nothing when everything fits on one page. */
+export function OrderPager({ label, page, totalPages, pageLabel, previous, next, href, onSelect }: OrderPagerProps) {
+  if (totalPages <= 1) return null
+  const link = (target: number, text: string) => (
+    <Button component="a" href={href(target)} variant="default" size="sm"
+      onClick={onSelect && navigate(() => onSelect(target))}>{text}</Button>
+  )
+  return (
+    <Group component="nav" aria-label={label} justify="space-between">
+      <Text size="sm" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>{pageLabel(page, totalPages)}</Text>
+      <Group gap="xs">
+        {page > 1 && link(page - 1, previous)}
+        {page < totalPages && link(page + 1, next)}
+      </Group>
+    </Group>
   )
 }

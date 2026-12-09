@@ -261,6 +261,16 @@ export const orderMessages: SharedOrderMessages = {
     DECLINED: '供應商拒絕交付，凍結款項已退回餘額。',
   },
   unknownReason: '商品狀態已更新。如有疑問，請憑商品編號聯絡支援服務。',
+  toPayTab: '待付款',
+  moreItems: count => `+${count} 件`,
+  showItems: count => `查看 ${count} 件商品`,
+  hideItems: '收起商品',
+  deliveredOf: (done, total) => `已交付 ${done}/${total}`,
+  reorder: '再次購買',
+  pagination: '訂單分頁',
+  page: (current, total) => `第 ${current} 頁，共 ${total} 頁`,
+  previous: '上一頁',
+  next: '下一頁',
 }
 
 export const buyerErrors: SharedBuyerErrors = {

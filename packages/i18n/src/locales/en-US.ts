@@ -261,6 +261,16 @@ export const orderMessages: SharedOrderMessages = {
     DECLINED: 'The supplier declined this item. The held funds are back in your balance.',
   },
   unknownReason: 'The item status changed. Contact support with your item ID if you need help.',
+  toPayTab: 'To Pay',
+  moreItems: count => `+ ${count} more`,
+  showItems: count => `Show ${count} Items`,
+  hideItems: 'Hide Items',
+  deliveredOf: (done, total) => `${done} of ${total} Delivered`,
+  reorder: 'Reorder',
+  pagination: 'Order Pages',
+  page: (current, total) => `Page ${current} of ${total}`,
+  previous: 'Previous',
+  next: 'Next',
 }
 
 export const buyerErrors: SharedBuyerErrors = {

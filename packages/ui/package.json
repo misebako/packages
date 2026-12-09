@@ -200,6 +200,10 @@
       "types": "./dist/primitives/account-profile-card.d.ts",
       "import": "./dist/primitives/account-profile-card.js"
     },
+    "./wallet-balance-card": {
+      "types": "./dist/primitives/wallet-balance-card.d.ts",
+      "import": "./dist/primitives/wallet-balance-card.js"
+    },
     "./person-name": {
       "types": "./dist/primitives/person-name.d.ts",
       "import": "./dist/primitives/person-name.js"

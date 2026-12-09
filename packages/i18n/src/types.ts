@@ -221,6 +221,20 @@ export interface SharedOrderMessages {
   deliveriesEmpty: string
   reasonLabels: Record<string, string>
   unknownReason: string
+  /** Order list tab for checkouts not paid yet. */
+  toPayTab: string
+  /** After the first product's name when an order has more, such as "+ 2 more". */
+  moreItems: (count: number) => string
+  showItems: (count: number) => string
+  hideItems: string
+  /** Order status while only some items are delivered. */
+  deliveredOf: (done: number, total: number) => string
+  reorder: string
+  /** Names the Previous/Next bar under the order list. */
+  pagination: string
+  page: (current: number, total: number) => string
+  previous: string
+  next: string
 }
 
 export type SharedBuyerErrors = Record<string, string>

@@ -261,6 +261,16 @@ export const orderMessages: SharedOrderMessages = {
     DECLINED: '供应商拒绝交付，冻结金额已退回余额。',
   },
   unknownReason: '商品状态已更新。如有疑问，请凭商品编号联系支持服务。',
+  toPayTab: '待付款',
+  moreItems: count => `+${count} 件`,
+  showItems: count => `查看 ${count} 件商品`,
+  hideItems: '收起商品',
+  deliveredOf: (done, total) => `已交付 ${done}/${total}`,
+  reorder: '再次购买',
+  pagination: '订单分页',
+  page: (current, total) => `第 ${current} 页，共 ${total} 页`,
+  previous: '上一页',
+  next: '下一页',
 }
 
 export const buyerErrors: SharedBuyerErrors = {

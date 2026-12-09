@@ -44,6 +44,7 @@ import {
   type ResellerAuthVerifyCodeInput,
   type ResellerAuthVerifyCodeResponse,
   type ResellerBuyerOrdersResponse,
+  type ResellerOrderTab,
   type ResellerBuyerProfileResponse,
   type ResellerBuyerProfileUpdateInput,
   type ResellerBuyerProfileUpdateResponse,
@@ -107,6 +108,16 @@ export type FetchCatalogResult =
   | { status: 'disabled'; code: string }
   | { status: 'ok'; data: ResellerCatalogResponse; etag: string | null; webhookKey: string | null }
 
+export interface ResellerBuyerOrdersQuery {
+  page?: number
+  tab?: ResellerOrderTab
+  /** An order or item id: returns the page that holds it, with `linkedOrder` set. Needs `page`. */
+  order?: string
+  /** Older search modes, without paging. */
+  orderId?: string
+  q?: string
+}
+
 export interface ResellerClientOptions {
   upstreamOrigin: string
   apiKey: string
@@ -164,7 +175,8 @@ export interface IResellerClient {
     q?: string
   }): Promise<ResellerHelpListResponse>
   getHelpArticle(slug: string, locale?: ResellerLocale): Promise<ResellerHelpDetailResponse>
-  listBuyerOrders(buyerToken: string, opts?: { orderId?: string; q?: string }): Promise<ResellerBuyerOrdersResponse>
+  /** With `page`, one page of one tab (20 orders), plus tab counts; `order` (an order or item id) jumps to its page. Without it, the latest 50 orders. */
+  listBuyerOrders(buyerToken: string, opts?: ResellerBuyerOrdersQuery): Promise<ResellerBuyerOrdersResponse>
   getBuyerOrder(orderId: string, buyerToken: string): Promise<ResellerOrderDetailResponse>
   submitOrderCredential(
     orderId: string,
@@ -440,8 +452,13 @@ export class ResellerEdgeClient extends AbstractEdgeResourceClient implements IR
     return this.getJson(`/help/${encodeURIComponent(slug)}${qs}`, resellerHelpDetailResponseSchema)
   }
 
-  listBuyerOrders(buyerToken: string, opts?: { orderId?: string; q?: string }): Promise<ResellerBuyerOrdersResponse> {
+  listBuyerOrders(buyerToken: string, opts?: ResellerBuyerOrdersQuery): Promise<ResellerBuyerOrdersResponse> {
     const query = new URLSearchParams()
+    if (opts?.page) {
+      query.set('page', String(opts.page))
+      if (opts.tab && opts.tab !== 'ALL') query.set('status', opts.tab)
+      if (opts.order) query.set('order', opts.order)
+    }
     if (opts?.q) query.set('q', opts.q)
     const legacyId = opts?.q || opts?.orderId
     if (legacyId) query.set('orderId', legacyId)

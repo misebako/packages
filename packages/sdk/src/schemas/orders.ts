@@ -87,6 +87,11 @@ export const resellerOrderGroupSchema = z.object({
 })
 export type ResellerOrderGroup = z.infer<typeof resellerOrderGroupSchema>
 
+/** My Orders tabs: every order, checkouts to pay, items in progress, and items by final status. */
+export const resellerOrderTabSchema = z.enum(['ALL', 'AWAITING', 'OPEN', 'DELIVERED', 'RELEASED', 'REFUNDED'])
+export type ResellerOrderTab = z.infer<typeof resellerOrderTabSchema>
+export const resellerOrderPageSize = 20
+
 export const resellerBuyerOrdersResponseSchema = z.object({
   email: z.email(),
   walletAvailableMinor: z.string().regex(/^\d+$/).nullable(),
@@ -95,6 +100,14 @@ export const resellerBuyerOrdersResponseSchema = z.object({
   orderGroups: z.array(resellerOrderGroupSchema).optional(),
   pendingCheckouts: z.array(resellerPendingCheckoutSchema).optional(),
   checkoutHistory: z.array(resellerCheckoutRecordSchema).optional(),
+  /** Set when the request asked for a page: which tab and page this is (a page past the end returns the last). */
+  tab: resellerOrderTabSchema.optional(),
+  page: z.int().positive().optional(),
+  totalPages: z.int().positive().optional(),
+  /** Orders on the To Pay and Processing tabs. */
+  counts: z.object({ awaiting: z.int().nonnegative(), open: z.int().nonnegative() }).optional(),
+  /** The order that `order` named, when it is on this page. */
+  linkedOrder: z.uuid().optional(),
 })
 export type ResellerBuyerOrdersResponse = z.infer<typeof resellerBuyerOrdersResponseSchema>
 

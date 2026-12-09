@@ -141,7 +141,18 @@ export {
   type StatusTone,
 } from './primitives/status-badge.js'
 export { OrderTable, type OrderTableGroup, type OrderTableProps, type OrderTableRow } from './orders/order-table.js'
-export { OrderCards, type OrderCardsProps } from './orders/order-cards.js'
+export {
+  OrderCards,
+  OrderCardStatusText,
+  OrderPager,
+  OrderTabs,
+  type OrderCardData,
+  type OrderCardItem,
+  type OrderCardStatus,
+  type OrderCardsProps,
+  type OrderPagerProps,
+  type OrderTabItem,
+} from './orders/order-cards.js'
 export { StatusPage, type StatusPageProps } from './primitives/status-page.js'
 export { CurrencySelect, currencyLabel, currencyKeywords, currencyOptions, currencyFilter, type CurrencySelectProps } from './primitives/currency-select.js'
 export { DeliveryCodeList, type DeliveryCodeListProps } from './orders/delivery-codes.js'
@@ -159,6 +170,7 @@ export { CheckoutLink, PendingCheckoutTable, type PendingCheckoutRow } from './o
 export {
   isAwaitingInput,
   orderItemDisplayState,
+  orderSummaryState,
   NeedsInputForm,
   OrderActionConfirm,
   orderStateColor,
@@ -266,6 +278,7 @@ export {
   type PersonNameSource,
 } from './primitives/person-name.js'
 export { LocalTime, type LocalTimeProps, type LocalTimeStyle } from './primitives/local-time.js'
+export { WalletBalanceCard, type WalletBalanceCardProps } from './primitives/wallet-balance-card.js'
 export {
   hasIncompleteFaqEntries,
   StoreFaqEditor,

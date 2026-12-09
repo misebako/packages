@@ -10,7 +10,7 @@ import { navCurrent } from '../src/layout/store-chrome.js'
 import { AccountShell, accountNavCurrent } from '../src/layout/account-shell.js'
 import { OrderTable } from '../src/orders/order-table.js'
 import { OrderCards } from '../src/orders/order-cards.js'
-import { orderItemDisplayState, orderStateColor } from '../src/orders/order-status.js'
+import { orderItemDisplayState, orderStateColor, orderSummaryState } from '../src/orders/order-status.js'
 import { CheckoutLink } from '../src/orders/pending-checkout-table.js'
 
 describe('shared storefront surfaces', () => {
@@ -154,26 +154,47 @@ describe('shared storefront surfaces', () => {
     expect(html).toContain('role="group" aria-label="Account"')
   })
 
-  it('lists one card per order with a toggle that controls its items', () => {
+  it('shows each order on its card and lists items behind a toggle', () => {
+    const toggle = { show: (count: number) => `Show ${count} Items`, hide: 'Hide Items' }
     const markup = renderToStaticMarkup(createElement(MantineProvider, null, createElement(OrderCards, {
       label: 'My Orders',
-      groups: [
-        { key: 'paid', heading: { title: 'Order #12345678', date: 'Dec 1', status: 'Paid', totalLabel: 'Total', total: '$9' },
-          rows: [{ key: 'A', title: 'Item A', meta: '1 Item', amount: '$9', status: null, action: 'View' }] },
-        { key: 'expired', defaultExpanded: true, heading: { title: 'Order #87654321', date: 'Nov 30', totalLabel: 'Total', total: '$2' }, rows: [], empty: 'Expired' },
-        { key: 'legacy', rows: [{ key: 'C', title: 'Unlinked Item', amount: '$1', status: 'Delivered', action: 'View' }] },
+      toggle,
+      orders: [
+        { key: 'pay', title: 'Item A', amount: '$9', meta: ['Dec 1, 2:02 PM', '#12345678'],
+          status: { tone: 'progress', label: 'Awaiting Payment', hint: 'Expires soon' }, actions: 'Pay', attention: true },
+        { key: 'multi', title: 'Item B', more: '+ 1 more', amount: '$3', meta: ['Nov 30, 9:00 AM', '', '2 Items'],
+          status: { tone: 'success', label: 'Delivered' }, items: [
+            { key: 'B', title: 'Item B', amount: '$1', status: null, action: 'View' },
+            { key: 'C', title: 'Item C', amount: '$2', status: { tone: 'warning', label: 'Action Needed' }, action: 'View' },
+          ] },
+        { key: 'expired', title: 'Item D', amount: '$2', meta: ['Nov 29'], status: { tone: 'neutral', label: 'Expired' }, muted: true },
       ],
     })))
     expect(markup).toContain('<ul class="order-cards" aria-label="My Orders">')
-    expect(markup.match(/<li class="order-card">/g)).toHaveLength(3)
-    expect(markup).toMatch(/aria-expanded="false"[^>]*aria-controls="([^"]+)-items"/)
-    const [, id] = markup.match(/aria-controls="([^"]+)"/)!
-    expect(markup).toContain(`id="${id}" hidden=""`)
-    expect(markup).toMatch(/aria-expanded="true"[^>]*aria-label="Order #87654321"/)
-    expect(markup).toContain('Expired')
-    // A row whose state matches its order leaves the status out; the action still shows.
-    const paid = markup.slice(markup.indexOf('Item A'), markup.indexOf('Order #87654321'))
-    expect(paid).not.toContain('Paid')
-    expect(paid).toContain('View')
+    expect(markup.match(/<li class="order-card"/g)).toHaveLength(3)
+    expect(markup).toContain('data-attention="true"')
+    expect(markup).toContain('data-muted="true"')
+    expect(markup).toContain('Expires soon')
+    // Facts sit side by side without separators, and empty ones are dropped.
+    expect(markup).toContain('<span class="order-card-meta"><span>Nov 30, 9:00 AM</span><span>2 Items</span></span>')
+    expect(markup).not.toContain('·')
+    // Only the order with several items gets a toggle, closed until pressed.
+    expect(markup.match(/aria-expanded=/g)).toHaveLength(1)
+    const [, id] = markup.match(/aria-expanded="false" aria-controls="([^"]+)"/)!
+    expect(markup).toContain(`id="${id}" class="order-card-items" hidden=""`)
+    expect(markup).toContain('Show 2 Items')
+    // An item repeats its status only when it differs from its order's.
+    const items = markup.slice(markup.indexOf(`id="${id}"`))
+    expect(items).toContain('Action Needed')
+    expect(items.slice(0, items.indexOf('Item C'))).not.toContain('Delivered')
   })
+
+  it('sums up an order from its items', () => {
+    expect(orderSummaryState(['DELIVERED', 'NEEDS_INPUT'])).toMatchObject({ state: 'NEEDS_INPUT', partial: false })
+    expect(orderSummaryState(['DELIVERED', 'PENDING'])).toMatchObject({ state: 'PENDING', delivered: 1, total: 2, partial: true })
+    expect(orderSummaryState(['DELIVERED', 'REFUNDED'])).toMatchObject({ state: 'DELIVERED', partial: false })
+    expect(orderSummaryState(['RELEASED', 'REFUNDED']).state).toBe('REFUNDED')
+    expect(orderSummaryState([]).state).toBeUndefined()
+  })
+
 })

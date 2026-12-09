@@ -27,6 +27,23 @@ export function orderItemDisplayState<State extends string>(order: {
   return order.status
 }
 
+const summaryRank: Record<string, number> = {
+  NEEDS_INPUT: 0, REFUND_REQUESTED: 1, CANCEL_REQUESTED: 2, DELIVERED: 4, REFUNDED: 5, RELEASED: 6,
+}
+
+/**
+ * One state for a whole order: the item state most in need of the buyer, else the least finished.
+ * `partial` is set while some items are delivered and others still move, for a "1 of 2 Delivered" label.
+ */
+export function orderSummaryState<State extends string>(states: readonly State[]): {
+  state: State | undefined; delivered: number; total: number; partial: boolean
+} {
+  const rank = (state: string) => summaryRank[state] ?? 3
+  const state = states.reduce<State | undefined>((best, next) => best === undefined || rank(next) < rank(best) ? next : best, undefined)
+  const delivered = states.filter(next => next === 'DELIVERED').length
+  return { state, delivered, total: states.length, partial: state !== undefined && rank(state) === 3 && delivered > 0 }
+}
+
 export interface NeedsInputFormProps {
   needsInput: ResellerOrderNeedsInput
   value: string
