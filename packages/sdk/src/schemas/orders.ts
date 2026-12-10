@@ -108,6 +108,8 @@ export const resellerBuyerOrdersResponseSchema = z.object({
   counts: z.object({ awaiting: z.int().nonnegative(), open: z.int().nonnegative() }).optional(),
   /** The order that `order` named, when it is on this page. */
   linkedOrder: z.uuid().optional(),
+  /** Set when a page was asked for with `q`: how many orders on the tab match it. */
+  matches: z.int().nonnegative().optional(),
 })
 export type ResellerBuyerOrdersResponse = z.infer<typeof resellerBuyerOrdersResponseSchema>
 

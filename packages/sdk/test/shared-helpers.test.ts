@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mergeCartLines, normalizeCartLines, parseLocalCart, serializeLocalCart } from '../src/domain/cart.js'
 import { isConfigurableOffer, productPath, resolveDeliveryKind, resolveStockBadgeState } from '../src/domain/catalog-helpers.js'
-import { idPrefix, isCheckoutAwaitingPayment, shortRef } from '../src/core/references.js'
+import { canonicalUuid, idPrefix, isCheckoutAwaitingPayment, shortRef } from '../src/core/references.js'
 import { activeSocialLinks } from '../src/core/social-links.js'
 
 describe('shared cart helpers', () => {
@@ -45,6 +45,24 @@ describe('shared references and social links', () => {
     expect(isCheckoutAwaitingPayment({ state: 'OPEN' })).toBe(true)
     expect(isCheckoutAwaitingPayment({ state: 'AWAITING_PAYMENT' })).toBe(true)
     expect(isCheckoutAwaitingPayment({ state: 'EXPIRED' })).toBe(false)
+  })
+
+  it('reads UUIDs and their prefixes with or without hyphens', () => {
+    const id = '3f9a1c2b-4e5d-4a6b-8c7d-0123456789ab'
+    for (const pasted of [id, id.toUpperCase(), id.replace(/-/g, ''), id.replace(/-/g, '').toUpperCase(),
+      ` ${id} `, `{${id}}`, `urn:uuid:${id}`, `#${id}`, `P-${id.replace(/-/g, '')}`]) {
+      expect(canonicalUuid(pasted)).toBe(id)
+      expect(idPrefix(pasted)).toBe(id)
+    }
+    expect(idPrefix('3F9A1C')).toBe('3f9a1c')
+    expect(idPrefix('3f9a1c2b4e')).toBe('3f9a1c2b-4e')
+    expect(idPrefix('3f9a1c2b-4e5d4a')).toBe('3f9a1c2b-4e5d-4a')
+    expect(idPrefix('3f9a1c2b4e5d4a6b8c7d0123')).toBe('3f9a1c2b-4e5d-4a6b-8c7d-0123')
+    expect(canonicalUuid('3f9a1c2b4e')).toBeNull()
+    for (const rejected of ['3f9a1', 'abc-', '-abcdef', 'abc--def0', 'ghijklmn', `${id.replace(/-/g, '')}0`, 'not-an-id', '']) {
+      expect(idPrefix(rejected)).toBeNull()
+      expect(canonicalUuid(rejected)).toBeNull()
+    }
   })
 
   it('lists active social links in canonical order', () => {

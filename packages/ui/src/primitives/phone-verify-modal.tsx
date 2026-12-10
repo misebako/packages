@@ -29,7 +29,6 @@ export interface PhoneVerifyModalLabels {
   rebindStep2Desc: string
   callingCodeLabel: string
   phoneNumberLabel: string
-  phoneNumberPlaceholder: string
   codeLabel: string
   sendCode: string
   resendIn: (sec: number) => string
@@ -110,7 +109,6 @@ export function PhoneVerifyModal({
     rebindStep2Desc: labelOverrides?.rebindStep2Desc ?? p?.rebindStep2Desc ?? '',
     callingCodeLabel: labelOverrides?.callingCodeLabel ?? p?.callingCodeLabel ?? 'Country / Region',
     phoneNumberLabel: labelOverrides?.phoneNumberLabel ?? p?.phoneNumberLabel ?? 'Phone Number',
-    phoneNumberPlaceholder: labelOverrides?.phoneNumberPlaceholder ?? p?.phoneNumberPlaceholder ?? '',
     codeLabel: labelOverrides?.codeLabel ?? p?.codeLabel ?? 'SMS Verification Code',
     sendCode: labelOverrides?.sendCode ?? p?.sendCode ?? 'Send Code',
     resendIn: labelOverrides?.resendIn ?? p?.resendIn ?? (sec => `Resend in ${sec}s`),
@@ -351,7 +349,6 @@ export function PhoneVerifyModal({
                 )}
                 <TextInput
                   label={labels.phoneNumberLabel}
-                  placeholder={labels.phoneNumberPlaceholder}
                   value={phoneNumber}
                   error={phoneFieldError || undefined}
                   onChange={e => {

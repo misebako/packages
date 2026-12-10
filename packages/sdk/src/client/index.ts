@@ -113,9 +113,14 @@ export interface ResellerBuyerOrdersQuery {
   tab?: ResellerOrderTab
   /** An order or item id: returns the page that holds it, with `linkedOrder` set. Needs `page`. */
   order?: string
-  /** Older search modes, without paging. */
-  orderId?: string
+  /**
+   * With `page`, narrows the tab to orders matching an order, item or payment number (six or more hex digits,
+   * hyphens optional) or a product name, and sets `matches`; a whole id also opens its page like `order`.
+   * Without `page`, the older prefix-only search.
+   */
   q?: string
+  /** Older search mode, without paging. */
+  orderId?: string
 }
 
 export interface ResellerClientOptions {
@@ -460,7 +465,7 @@ export class ResellerEdgeClient extends AbstractEdgeResourceClient implements IR
       if (opts.order) query.set('order', opts.order)
     }
     if (opts?.q) query.set('q', opts.q)
-    const legacyId = opts?.q || opts?.orderId
+    const legacyId = opts?.page ? undefined : opts?.q || opts?.orderId
     if (legacyId) query.set('orderId', legacyId)
     const qs = query.size ? `?${query}` : ''
     return this.getJson(`/orders${qs}`, resellerBuyerOrdersResponseSchema, {

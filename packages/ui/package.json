@@ -120,6 +120,14 @@
       "types": "./dist/orders/order-cards.d.ts",
       "import": "./dist/orders/order-cards.js"
     },
+    "./order-search": {
+      "types": "./dist/orders/order-search.d.ts",
+      "import": "./dist/orders/order-search.js"
+    },
+    "./order-filters": {
+      "types": "./dist/orders/order-filters.d.ts",
+      "import": "./dist/orders/order-filters.js"
+    },
     "./item-refund": {
       "types": "./dist/orders/item-refund.d.ts",
       "import": "./dist/orders/item-refund.js"

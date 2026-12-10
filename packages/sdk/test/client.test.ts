@@ -14,6 +14,9 @@ describe('@misebako/sdk client', () => {
     const itemId = '11111111-1111-4111-8111-111111111111'
     await client.listBuyerOrders('buyer-session', { orderId: itemId })
     expect(Object.fromEntries(queries[1]!)).toEqual({ orderId: itemId })
+    // A paged search sends the text alone; the legacy exact-item lookup is not asked for.
+    await client.listBuyerOrders('buyer-session', { page: 1, tab: 'OPEN', q: 'Gift Card' })
+    expect(Object.fromEntries(queries[2]!)).toEqual({ page: '1', status: 'OPEN', q: 'Gift Card' })
   })
 
   it('scopes original-refund requests to the buyer and distinguishes the order from the reviewed case', async () => {

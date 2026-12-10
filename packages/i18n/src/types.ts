@@ -92,7 +92,6 @@ export interface SharedPhoneMessages {
   rebindStep2Desc: string
   callingCodeLabel: string
   phoneNumberLabel: string
-  phoneNumberPlaceholder: string
   codeLabel: string
   sendCode: string
   resendIn: (sec: number) => string
@@ -235,6 +234,60 @@ export interface SharedOrderMessages {
   page: (current: number, total: number) => string
   previous: string
   next: string
+  /** Names the search box over the order list. */
+  searchLabel: string
+  searchPlaceholder: string
+  /** Read out while a search runs. */
+  searching: string
+  clearSearch: string
+  /** Over the results, such as "2 orders match “spotify”". */
+  searchMatches: (count: number, q: string) => string
+  searchNoMatchTitle: string
+  /** `everywhere` when the search covers every tab, not only the one shown. */
+  searchNoMatch: (q: string, everywhere: boolean) => string
+  searchAll: string
+  filters: SharedOrderFilterMessages
+}
+
+/** The filter panel beside the order search, and the chips that show what it applied. */
+export interface SharedOrderFilterMessages {
+  /** The button that opens the panel, and the panel's heading. */
+  button: string
+  title: string
+  date: string
+  /** The choice that leaves a field unfiltered. */
+  all: string
+  last30Days: string
+  last3Months: string
+  lastYear: string
+  custom: string
+  from: string
+  to: string
+  category: string
+  delivery: string
+  code: string
+  direct: string
+  manual: string
+  placedBy: string
+  me: string
+  apply: string
+  clear: string
+  /** In the panel's footer: how many orders the choices would leave. */
+  count: (count: number) => string
+  counting: string
+  /** Chips over the list, one per applied filter. */
+  chipLast30Days: string
+  chipLast3Months: string
+  chipLastYear: string
+  chipRange: (from?: string, to?: string) => string
+  chipCategory: (name: string) => string
+  chipDelivery: (kind: string) => string
+  chipPlacedByMe: string
+  /** Names a chip's remove button. */
+  remove: (label: string) => string
+  /** Names the row of chips. */
+  applied: string
+  noMatch: string
 }
 
 export type SharedBuyerErrors = Record<string, string>
