@@ -1,11 +1,14 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ActionIcon, Anchor, Badge, Button, CloseButton, Drawer, Group, Indicator, NativeSelect, Popover, SegmentedControl, Stack, Text,
-  TextInput,
 } from '@mantine/core'
+import '@mantine/dates/styles.css'
+import { DatePicker, DatesProvider, type DatesRangeValue } from '@mantine/dates'
 import { useMediaQuery } from '@mantine/hooks'
+import 'dayjs/locale/zh-cn.js'
+import 'dayjs/locale/zh-hk.js'
 import type { SharedOrderFilterMessages } from '@misebako/i18n'
 import { ListFilter, X } from 'lucide-react'
 import { navigate } from './navigate.js'
@@ -53,6 +56,53 @@ function tidy(value: OrderFilterValue): OrderFilterValue {
 
 const same = (a: OrderFilterValue, b: OrderFilterValue) => JSON.stringify(tidy(a)) === JSON.stringify(tidy(b))
 
+/** Accepts a real `YYYY-MM-DD` calendar day; rejects malformed or rolled-over params. */
+function isoDay(value: string | null | undefined): string | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null
+  const date = new Date(`${value}T00:00:00Z`)
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value ? value : null
+}
+
+function calendarSettings(locale: string) {
+  const lower = locale.toLowerCase()
+  if (lower.startsWith('zh-cn') || lower.startsWith('zh-hans')) return { locale: 'zh-cn', firstDayOfWeek: 1 as const, kind: 'zh-CN' as const }
+  if (lower.startsWith('zh-hk') || lower.startsWith('zh-tw') || lower.startsWith('zh-hant')) return { locale: 'zh-hk', firstDayOfWeek: 0 as const, kind: 'zh-HK' as const }
+  return { locale: 'en', firstDayOfWeek: 0 as const, kind: 'en-US' as const }
+}
+
+const calendarLabels = {
+  'en-US': {
+    previousMonth: 'Previous Month',
+    nextMonth: 'Next Month',
+    previousYear: 'Previous Year',
+    nextYear: 'Next Year',
+    previousDecade: 'Previous Decade',
+    nextDecade: 'Next Decade',
+    monthLevelControl: 'Choose Month',
+    yearLevelControl: 'Choose Year',
+  },
+  'zh-CN': {
+    previousMonth: '上个月',
+    nextMonth: '下个月',
+    previousYear: '上一年',
+    nextYear: '下一年',
+    previousDecade: '上一个十年',
+    nextDecade: '下一个十年',
+    monthLevelControl: '选择月份',
+    yearLevelControl: '选择年份',
+  },
+  'zh-HK': {
+    previousMonth: '上個月',
+    nextMonth: '下個月',
+    previousYear: '上一年',
+    nextYear: '下一年',
+    previousDecade: '上一個十年',
+    nextDecade: '下一個十年',
+    monthLevelControl: '選擇月份',
+    yearLevelControl: '選擇年份',
+  },
+} as const
+
 export interface OrderFiltersProps {
   value: OrderFilterValue
   choices: OrderFilterChoices
@@ -62,13 +112,17 @@ export interface OrderFiltersProps {
   count?: (draft: OrderFilterValue, signal: AbortSignal) => Promise<number>
   /** Today as YYYY-MM-DD, the latest day a custom range can pick. */
   today?: string
+  /** BCP 47 locale for the custom range calendar (e.g. `en-US`, `zh-CN`, `zh-HK`). */
+  locale?: string
+  /** Formats a YYYY-MM-DD day in the custom range summary. */
+  formatDay?: (day: string) => string
 }
 
 /**
  * The Filter button beside the order search. It opens a panel (a sheet from the bottom on a phone) whose choices
  * apply together on Apply; Esc or a click outside closes it and keeps the filters as they were.
  */
-export function OrderFilters({ value, choices, labels, onApply, count, today }: OrderFiltersProps) {
+export function OrderFilters({ value, choices, labels, onApply, count, today, locale = 'en-US', formatDay }: OrderFiltersProps) {
   const phone = useMediaQuery('(max-width: 48em)') ?? false
   const [opened, setOpened] = useState(false)
   const [draft, setDraft] = useState(value)
@@ -97,7 +151,7 @@ export function OrderFilters({ value, choices, labels, onApply, count, today }: 
       </Button>
 
   const panel = opened && <OrderFilterPanel draft={draft} setDraft={setDraft} choices={choices} labels={labels} count={count} today={today}
-    onApply={apply} />
+    locale={locale} formatDay={formatDay} onApply={apply} />
 
   if (phone) {
     return <>
@@ -109,7 +163,8 @@ export function OrderFilters({ value, choices, labels, onApply, count, today }: 
     </>
   }
   return (
-    <Popover opened={opened} onChange={setOpened} position="bottom-end" width={360} shadow="md" trapFocus returnFocus>
+    <Popover opened={opened} onChange={setOpened} position="bottom-end" width={360} shadow="md" trapFocus returnFocus
+      styles={{ dropdown: { maxHeight: 'min(85vh, 44rem)', overflowY: 'auto' } }}>
       <Popover.Target>{trigger}</Popover.Target>
       <Popover.Dropdown aria-label={labels.title}>
         <Text fw={600} mb="sm">{labels.title}</Text>
@@ -119,13 +174,15 @@ export function OrderFilters({ value, choices, labels, onApply, count, today }: 
   )
 }
 
-function OrderFilterPanel({ draft, setDraft, choices, labels, count, today, onApply }: {
+function OrderFilterPanel({ draft, setDraft, choices, labels, count, today, locale, formatDay, onApply }: {
   draft: OrderFilterValue
   setDraft: (next: OrderFilterValue) => void
   choices: OrderFilterChoices
   labels: SharedOrderFilterMessages
   count?: OrderFiltersProps['count']
   today?: string
+  locale: string
+  formatDay?: (day: string) => string
   onApply: () => void
 }) {
   const [counted, setCounted] = useState<number>()
@@ -149,6 +206,26 @@ function OrderFilterPanel({ draft, setDraft, choices, labels, count, today, onAp
     // `key` stands for the draft's content, so typing the same value again does not count again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, count])
+
+  const defaultFormatDay = useMemo(() => {
+    const fmt = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' })
+    return (day: string) => {
+      const valid = isoDay(day)
+      return valid ? fmt.format(new Date(`${valid}T00:00:00Z`)) : day
+    }
+  }, [locale])
+  const format = formatDay ?? defaultFormatDay
+  const cal = calendarSettings(locale)
+  const from = isoDay(draft.from)
+  const to = isoDay(draft.to)
+  const maxDate = isoDay(today) ?? undefined
+  // The calendar shows a range from its start; an end-only filter shows in the summary until a new pick.
+  const picked: DatesRangeValue<string> = [from, from ? to : null]
+  const rangeSummary = from && to
+    ? (from === to ? format(from) : labels.chipRange(format(from), format(to)))
+    : from ? labels.chipRange(format(from), undefined)
+    : to ? labels.chipRange(undefined, format(to))
+    : ''
 
   const set = (patch: Partial<OrderFilterValue>) => setDraft({ ...draft, ...patch })
   const all = 'all'
@@ -175,12 +252,33 @@ function OrderFilterPanel({ draft, setDraft, choices, labels, count, today, onAp
               { value: '1y', label: labels.lastYear },
               { value: 'custom', label: labels.custom },
             ]} />
-          {draft.date === 'custom' && <Group grow gap="sm">
-            <TextInput type="date" size="sm" label={labels.from} value={draft.from ?? ''} max={draft.to || today}
-              classNames={{ input: 'order-filter-date' }} onChange={event => set({ from: event.currentTarget.value || undefined })} />
-            <TextInput type="date" size="sm" label={labels.to} value={draft.to ?? ''} min={draft.from} max={today}
-              classNames={{ input: 'order-filter-date' }} onChange={event => set({ to: event.currentTarget.value || undefined })} />
-          </Group>}
+          {draft.date === 'custom' && (
+            <div className="order-filter-calendar">
+              <Group justify="space-between" gap="xs" wrap="nowrap" className="order-filter-calendar-head">
+                <Text size="xs" fw={rangeSummary ? 500 : 400} c={rangeSummary ? undefined : 'dimmed'} truncate>
+                  {rangeSummary || `${labels.from} – ${labels.to}`}
+                </Text>
+                {(from || to) && (
+                  <CloseButton size="xs" aria-label={labels.clear}
+                    onClick={() => set({ from: undefined, to: undefined })} />
+                )}
+              </Group>
+              <div className="order-filter-calendar-body">
+                <DatesProvider settings={{ locale: cal.locale, firstDayOfWeek: cal.firstDayOfWeek }}>
+                  <DatePicker
+                    type="range"
+                    size="sm"
+                    allowSingleDateInRange
+                    ariaLabels={calendarLabels[cal.kind]}
+                    value={picked}
+                    defaultDate={from ?? to ?? maxDate}
+                    maxDate={maxDate}
+                    onChange={([start, end]) => set({ from: start || undefined, to: end || undefined })}
+                  />
+                </DatesProvider>
+              </div>
+            </div>
+          )}
         </Stack>
         {showCategory && <NativeSelect size="sm" label={labels.category} value={draft.category ?? ''}
           classNames={{ input: 'order-filter-select' }}

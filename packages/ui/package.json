@@ -17,7 +17,8 @@
   },
   "type": "module",
   "sideEffects": [
-    "./dist/styles.css"
+    "./dist/styles.css",
+    "./dist/orders/order-filters.js"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -237,16 +238,28 @@
   },
   "peerDependencies": {
     "@mantine/core": "^9.0.0",
+    "@mantine/dates": "^9.0.0",
     "@mantine/hooks": "^9.0.0",
+    "dayjs": "^1.11.0",
     "lucide-react": ">=0.400.0 || ^1.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
+  "peerDependenciesMeta": {
+    "@mantine/dates": {
+      "optional": true
+    },
+    "dayjs": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@mantine/core": "9.8.2",
+    "@mantine/dates": "9.8.2",
     "@mantine/hooks": "9.8.2",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "dayjs": "1.11.23",
     "lucide-react": "1.78.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
