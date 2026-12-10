@@ -278,6 +278,7 @@ export const orderMessages: SharedOrderMessages = {
   searchNoMatchTitle: 'No Matching Orders',
   searchNoMatch: (q, everywhere) => everywhere ? `No orders match “${q}”.` : `No orders on this tab match “${q}”.`,
   searchAll: 'Search All',
+  autoRefresh: 'Auto Refresh',
   filters: {
     button: 'Filter',
     title: 'Filter Orders',

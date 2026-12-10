@@ -278,6 +278,7 @@ export const orderMessages: SharedOrderMessages = {
   searchNoMatchTitle: '没有匹配的订单',
   searchNoMatch: (q, everywhere) => everywhere ? `没有订单匹配“${q}”。` : `此分类中没有订单匹配“${q}”。`,
   searchAll: '搜索全部',
+  autoRefresh: '自动刷新',
   filters: {
     button: '筛选',
     title: '筛选订单',

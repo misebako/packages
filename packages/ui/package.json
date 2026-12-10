@@ -219,6 +219,10 @@
     "./local-time": {
       "types": "./dist/primitives/local-time.d.ts",
       "import": "./dist/primitives/local-time.js"
+    },
+    "./auto-refresh": {
+      "types": "./dist/primitives/auto-refresh.d.ts",
+      "import": "./dist/primitives/auto-refresh.js"
     }
   },
   "scripts": {

@@ -278,6 +278,7 @@ export const orderMessages: SharedOrderMessages = {
   searchNoMatchTitle: '找不到相符訂單',
   searchNoMatch: (q, everywhere) => everywhere ? `沒有訂單符合「${q}」。` : `此分類中沒有訂單符合「${q}」。`,
   searchAll: '搜尋全部',
+  autoRefresh: '自動重新整理',
   filters: {
     button: '篩選',
     title: '篩選訂單',

@@ -246,6 +246,8 @@ export interface SharedOrderMessages {
   /** `everywhere` when the search covers every tab, not only the one shown. */
   searchNoMatch: (q: string, everywhere: boolean) => string
   searchAll: string
+  /** The switch that keeps an order page checking for updates by itself. */
+  autoRefresh: string
   filters: SharedOrderFilterMessages
 }
 
