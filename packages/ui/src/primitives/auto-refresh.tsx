@@ -64,9 +64,13 @@ export function useAutoRefreshPreference(storageKey: string): [boolean, (enabled
   return [enabled, setEnabled]
 }
 
-/** True while a modal dialog is open, so the page does not change under it. */
-function modalOpen() {
-  return typeof document !== 'undefined' && document.querySelector('[role="dialog"][aria-modal="true"]') !== null
+/** True while a modal, drawer or popover dialog is open, so a refresh never closes or disturbs it. */
+function dialogOpen() {
+  if (typeof document === 'undefined') return false
+  for (const el of document.querySelectorAll('[role="dialog"]')) {
+    if (el.getAttribute('aria-hidden') !== 'true' && getComputedStyle(el).display !== 'none') return true
+  }
+  return false
 }
 
 /** True while the user is typing in a field, so a refresh does not reset what they are entering. */
@@ -122,7 +126,7 @@ export function useAutoRefresh({ storageKey, active, poll, schedule = orderAutoR
     const controller = startAutoRefresh({
       poll: signal => pollRef.current(signal),
       schedule: scheduleRef.current,
-      paused: () => (typeof pausedRef.current === 'function' ? pausedRef.current() : pausedRef.current) || modalOpen(),
+      paused: () => (typeof pausedRef.current === 'function' ? pausedRef.current() : pausedRef.current) || dialogOpen(),
       onChecking: setChecking,
     })
     return () => {
@@ -137,23 +141,31 @@ export function useAutoRefresh({ storageKey, active, poll, schedule = orderAutoR
 export interface AutoRefreshToggleProps {
   enabled: boolean
   onChange: (enabled: boolean) => void
+  /**
+   * Pass a boolean to show a small spinner beside the switch while a check runs.
+   * Omit it when an adjacent Refresh button shows the loading state instead.
+   */
   checking?: boolean
   /** Falls back to `MisebakoMessagesProvider` `orders.autoRefresh`, then "Auto Refresh". */
   label?: string
 }
 
-/** A small "Auto Refresh" switch with a spinner while a check runs. */
-export function AutoRefreshToggle({ enabled, onChange, checking = false, label }: AutoRefreshToggleProps) {
+/** A small "Auto Refresh" switch, optionally with a spinner while a check runs. */
+export function AutoRefreshToggle({ enabled, onChange, checking, label }: AutoRefreshToggleProps) {
   const shared = useOptionalMisebakoMessages()?.orders.autoRefresh
+  const toggle = (
+    <Switch
+      size="xs"
+      checked={enabled}
+      onChange={event => onChange(event.currentTarget.checked)}
+      label={label ?? shared ?? 'Auto Refresh'}
+      styles={{ label: { whiteSpace: 'nowrap' } }}
+    />
+  )
+  if (checking === undefined) return toggle
   return (
     <Group gap={6} wrap="nowrap" align="center">
-      <Switch
-        size="xs"
-        checked={enabled}
-        onChange={event => onChange(event.currentTarget.checked)}
-        label={label ?? shared ?? 'Auto Refresh'}
-        styles={{ label: { whiteSpace: 'nowrap' } }}
-      />
+      {toggle}
       <span aria-hidden="true" style={{ display: 'inline-flex', width: 12, height: 12 }}>
         {enabled && checking && <Loader size={12} />}
       </span>

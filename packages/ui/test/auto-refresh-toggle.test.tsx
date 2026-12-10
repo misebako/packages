@@ -20,4 +20,19 @@ describe('AutoRefreshToggle', () => {
     expect(html).toContain('Live')
     expect(html).toContain('Auto Refresh')
   })
+
+  it('renders an inline spinner slot only when checking is passed', () => {
+    const linked = renderToStaticMarkup(
+      <MantineProvider>
+        <AutoRefreshToggle enabled onChange={() => undefined} />
+      </MantineProvider>,
+    )
+    const standalone = renderToStaticMarkup(
+      <MantineProvider>
+        <AutoRefreshToggle enabled checking onChange={() => undefined} />
+      </MantineProvider>,
+    )
+    expect(linked).not.toContain('mantine-Loader-root')
+    expect(standalone).toContain('mantine-Loader-root')
+  })
 })
