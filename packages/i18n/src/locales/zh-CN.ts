@@ -388,6 +388,26 @@ export const storePagesMessages: SharedStorePagesMessages = {
   ],
 }
 
+const homeHeroMessages: SharedBuyerMessages['homeHero'] = {
+  eyebrow: '数字商品商店',
+  fallbackTitle: '选购数字商品',
+  highlight: '轻松选购，直达交付',
+  description: '选购心仪数字商品，享顺畅结算体验，从下单到交付全程清晰安心。',
+  bulletsHeading: '服务亮点',
+  bullets: [
+    { strong: '快速交付', detail: '涵盖兑换码与直接交付，下单顺畅处理，进度实时可查。' },
+    { strong: '免注册购买', detail: '跳过繁琐注册，几步轻松下单，订单随时可查。' },
+    { strong: '价格透明', detail: '实时库存与多种货币标价一目了然，结算安心无顾虑。' },
+  ],
+  primaryCta: '浏览商品',
+  secondaryCta: '帮助',
+  panelTitle: '查找商品',
+  searchPlaceholder: '搜索商品',
+  searchAction: '搜索',
+  categoriesHeading: '分类',
+  allProductsChip: '全部',
+}
+
 export const zhCN: SharedBuyerMessages = {
   appearance: appearanceMessages,
   region: regionMessages,
@@ -403,6 +423,7 @@ export const zhCN: SharedBuyerMessages = {
   delivery: deliveryMessages,
   orders: orderMessages,
   storePages: storePagesMessages,
+  homeHero: homeHeroMessages,
   errors: buyerErrors,
 }
 

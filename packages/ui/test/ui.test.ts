@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { PasswordInput, Textarea, TextInput } from '@mantine/core'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MantineProvider, PasswordInput, Textarea, TextInput } from '@mantine/core'
 import { describe, expect, it } from 'vitest'
 import { createMisebakoTheme, misebakoAccent, misebakoColors, misebakoTheme, misebakoToneColors, misebakoToneHues, norenTheme } from '../src/theme/index.js'
 import { isSafeHref, RichContent } from '../src/primitives/rich-text.js'
@@ -110,23 +112,29 @@ describe('@misebako/ui', () => {
       const code = readFileSync(resolve(import.meta.dirname, '..', 'dist', file), 'utf8')
       expect(code.startsWith("'use client';") || code.startsWith('"use client";')).toBe(true)
     }
-    const heroEl = HomeHero({
-      eyebrow: 'Store',
-      title: 'Title',
-      highlight: 'Fast',
-      description: 'Desc',
-      bullets: [{ strong: 'Auto', detail: 'Instant' }],
-      primaryCta: 'Browse',
-      secondaryCta: 'Help',
-      panelTitle: 'Quick Search',
-      searchPlaceholder: 'Search products',
-      searchButtonLabel: 'Search',
-      categoriesHeading: 'Categories',
-      allProductsChip: 'All',
-      categories: [],
-    })
-    expect(JSON.stringify(heroEl)).toContain('Search')
-    expect(JSON.stringify(heroEl)).not.toContain('"children":"/products"')
+    const heroHtml = renderToStaticMarkup(
+      createElement(
+        MantineProvider,
+        null,
+        createElement(HomeHero, {
+          eyebrow: 'Store',
+          title: 'Title',
+          highlight: 'Fast',
+          description: 'Desc',
+          bullets: [{ strong: 'Auto', detail: 'Instant' }],
+          primaryCta: 'Browse',
+          secondaryCta: 'Help',
+          panelTitle: 'Quick Search',
+          searchPlaceholder: 'Search products',
+          searchButtonLabel: 'Search',
+          categoriesHeading: 'Categories',
+          allProductsChip: 'All',
+          categories: [],
+        }),
+      ),
+    )
+    expect(heroHtml).toContain('Search')
+    expect(heroHtml).not.toContain('>/products<')
 
     const styles = readFileSync(resolve(import.meta.dirname, '..', 'dist', 'styles.css'), 'utf8')
     expect(styles).toContain('--mantine-color-dimmed: #555e67;')

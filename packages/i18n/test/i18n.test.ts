@@ -43,6 +43,12 @@ describe('@misebako/i18n locale parity', () => {
       }
       expect(m.originalRefund.request.endsWith('。')).toBe(false)
       expect(m.originalRefund.withdraw.endsWith('。')).toBe(false)
+      expect(m.homeHero.eyebrow.endsWith('。')).toBe(false)
+      expect(m.homeHero.highlight.endsWith('。')).toBe(false)
+      expect(m.homeHero.primaryCta.endsWith('。')).toBe(false)
+      expect(m.homeHero.categoriesHeading.endsWith('。')).toBe(false)
+      expect(m.homeHero.allProductsChip.endsWith('。')).toBe(false)
+      expect(JSON.stringify(m.homeHero)).not.toContain('直充')
     }
 
     // Hong Kong vocabulary checks

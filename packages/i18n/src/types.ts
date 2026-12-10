@@ -263,6 +263,29 @@ export interface SharedStorePagesMessages {
   faq: SharedStoreFaqGroup[]
 }
 
+export interface SharedHomeHeroBullet {
+  strong: string
+  detail: string
+}
+
+/** Default copy for the storefront homepage hero, also used as editor fallbacks. */
+export interface SharedHomeHeroMessages {
+  eyebrow: string
+  /** Fallback main title when a store has not set its own name. */
+  fallbackTitle: string
+  highlight: string
+  description: string
+  bulletsHeading: string
+  bullets: SharedHomeHeroBullet[]
+  primaryCta: string
+  secondaryCta: string
+  panelTitle: string
+  searchPlaceholder: string
+  searchAction: string
+  categoriesHeading: string
+  allProductsChip: string
+}
+
 export interface SharedBuyerMessages {
   appearance: SharedAppearanceMessages
   region: SharedRegionMessages
@@ -278,5 +301,6 @@ export interface SharedBuyerMessages {
   delivery: SharedDeliveryMessages
   orders: SharedOrderMessages
   storePages: SharedStorePagesMessages
+  homeHero: SharedHomeHeroMessages
   errors: SharedBuyerErrors
 }

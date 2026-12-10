@@ -388,6 +388,26 @@ export const storePagesMessages: SharedStorePagesMessages = {
   ],
 }
 
+const homeHeroMessages: SharedBuyerMessages['homeHero'] = {
+  eyebrow: '數碼商品商店',
+  fallbackTitle: '選購數碼商品',
+  highlight: '輕鬆選購，直達交付',
+  description: '選購心儀數碼商品，享順暢結帳體驗，由落單到交付全程清晰安心。',
+  bulletsHeading: '服務亮點',
+  bullets: [
+    { strong: '快速交付', detail: '涵蓋兌換碼與直接交付，落單順暢處理，進度即時可查。' },
+    { strong: '免註冊購買', detail: '跳過繁瑣註冊，幾步輕鬆落單，訂單隨時可查。' },
+    { strong: '價格透明', detail: '即時存貨與多種貨幣標價一目了然，結帳安心無顧慮。' },
+  ],
+  primaryCta: '瀏覽商品',
+  secondaryCta: '幫助',
+  panelTitle: '尋找商品',
+  searchPlaceholder: '搜尋商品',
+  searchAction: '搜尋',
+  categoriesHeading: '分類',
+  allProductsChip: '全部',
+}
+
 export const zhHK: SharedBuyerMessages = {
   appearance: appearanceMessages,
   region: regionMessages,
@@ -403,6 +423,7 @@ export const zhHK: SharedBuyerMessages = {
   delivery: deliveryMessages,
   orders: orderMessages,
   storePages: storePagesMessages,
+  homeHero: homeHeroMessages,
   errors: buyerErrors,
 }
 

@@ -388,6 +388,26 @@ export const storePagesMessages: SharedStorePagesMessages = {
   ],
 }
 
+const homeHeroMessages: SharedBuyerMessages['homeHero'] = {
+  eyebrow: 'Digital Goods Store',
+  fallbackTitle: 'Shop Digital Goods',
+  highlight: 'Delivered Straight to You',
+  description: 'Shop digital goods with effortless checkout and clear delivery from start to finish.',
+  bulletsHeading: 'Highlights',
+  bullets: [
+    { strong: 'Fast Delivery', detail: 'Redeem codes and direct delivery, handled swiftly with live status updates.' },
+    { strong: 'Guest Checkout', detail: 'Skip the sign-up, check out in moments, and access your orders anytime.' },
+    { strong: 'Transparent Pricing', detail: 'Live stock and clear multi-currency pricing, with no surprises at checkout.' },
+  ],
+  primaryCta: 'Browse Products',
+  secondaryCta: 'Help',
+  panelTitle: 'Find a Product',
+  searchPlaceholder: 'Search products',
+  searchAction: 'Search',
+  categoriesHeading: 'Categories',
+  allProductsChip: 'All',
+}
+
 export const enUS: SharedBuyerMessages = {
   appearance: appearanceMessages,
   region: regionMessages,
@@ -403,6 +423,7 @@ export const enUS: SharedBuyerMessages = {
   delivery: deliveryMessages,
   orders: orderMessages,
   storePages: storePagesMessages,
+  homeHero: homeHeroMessages,
   errors: buyerErrors,
 }
 
