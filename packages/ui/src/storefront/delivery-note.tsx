@@ -6,7 +6,7 @@ export type DeliveryKind = 'instant' | 'manual' | 'supplier' | 'backorder'
 
 export interface DeliveryNoteProps {
   kind: DeliveryKind
-  /** One plain sentence such as "Instant Delivery After Payment". */
+  /** One plain sentence such as "Instant Delivery after Payment". */
   children: ReactNode
 }
 

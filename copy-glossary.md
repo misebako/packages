@@ -5,7 +5,7 @@ One term, one meaning, everywhere. When a screen needs a term not listed, reuse 
 
 ## Rules
 
-1. **English capitalization.** Title Case for headings, email subjects, buttons, tabs, menu items, field labels, column headers, badges and status names. In email subjects, preserve the original casing of inserted names, codes and identifiers. Sentence case for sentences (email body text, help text, errors, notices, descriptions, toasts). A sentence ends with a period.
+1. **English capitalization.** Chicago Title Case for headings, email subjects, buttons, tabs, menu items, field labels, column headers, badges and status names (lowercase articles, coordinating conjunctions, and all prepositions regardless of length—e.g. `with`, `from`, `into`, `after`, `under`, `above`, `on`—unless first or last word; keep phrasal-verb particles capitalized, e.g. `Sign In with Passkey`, `Start Over`, `Top Up`). In email subjects, preserve the original casing of inserted names, codes and identifiers. Sentence case for sentences (email body text, help text, errors, notices, descriptions, toasts). A sentence ends with a period.
 2. **Buttons are short verbs, usually one word**: Save, Cancel, View, Copy, Reveal, Hide, Refund, Retry, Refresh, Export, Filter, Pay, Delete, Edit, Add, Remove, Confirm, Send, Close, Back.
    Add a noun only when two buttons in view would otherwise read the same, or when the verb alone is unclear (Add to Cart, Mark Paid, Sign Out, Top Up).
 3. **Don't repeat what the context already says.** Inside an order, "Total" not "Order Total". In an order dialog, "Cancel" not "Cancel Order". In a Payments table, the column is "Status", not "Payment Status".
