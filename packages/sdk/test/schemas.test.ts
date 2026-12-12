@@ -383,6 +383,10 @@ describe('@misebako/sdk schemas', () => {
       partialRefundCount: 0,
     })
 
+    expect(defaultOrder).not.toHaveProperty('buyerAction')
+    const action = { kind: 'payment_verification', url: 'https://cdk.example/verify#' + 'a'.repeat(32), expiresAt: '2026-12-12T13:00:00Z' }
+    expect(resellerOrderSummarySchema.parse({ ...defaultOrder, buyerAction: action }).buyerAction).toEqual(action)
+    expect(resellerOrderSummarySchema.safeParse({ ...defaultOrder, buyerAction: { ...action, url: 'javascript:alert(1)#' + 'a'.repeat(20) } }).success).toBe(false)
     expect(defaultOrder).not.toHaveProperty('inputUpdate')
     expect(resellerOrderSummarySchema.parse({ ...defaultOrder, needsInput: { fieldKey: 'otp', hint: 'Enter it', reason: 'credential_invalid', label: 'Code' } }).needsInput)
       .toEqual({ fieldKey: 'otp', hint: 'Enter it', reason: 'credential_invalid', label: 'Code' })

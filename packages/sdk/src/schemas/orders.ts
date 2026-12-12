@@ -19,6 +19,17 @@ export const resellerOrderInputUpdateSchema = z.object({
 })
 export type ResellerOrderInputUpdate = z.infer<typeof resellerOrderInputUpdateSchema>
 
+/**
+ * A step only the buyer can take while the supplier keeps processing, such as payment verification. Open `url` in a
+ * new tab with no referrer or opener: it is the supplier's page and carries the buyer's credential in its fragment.
+ */
+export const resellerOrderBuyerActionSchema = z.object({
+  kind: z.literal('payment_verification'),
+  url: z.string().max(1024).regex(/^https:\/\/[^/?#@\\\s]+\/[^?#\s]*(?:\?[^#\s]*)?#[^\s]{16,}$/),
+  expiresAt: z.iso.datetime({ offset: true }).optional(),
+})
+export type ResellerOrderBuyerAction = z.infer<typeof resellerOrderBuyerActionSchema>
+
 export const resellerOrderSummarySchema = z.object({
   id: z.uuid(),
   orderId: z.uuid().optional(),
@@ -51,6 +62,8 @@ export const resellerOrderSummarySchema = z.object({
   needsInput: resellerOrderNeedsInputSchema.nullable(),
   /** An optional replacement the supplier accepts while the order keeps processing; never set while `needsInput` is. */
   inputUpdate: resellerOrderInputUpdateSchema.optional(),
+  /** A step the buyer must complete on the supplier's page. Absent from older hosts. */
+  buyerAction: resellerOrderBuyerActionSchema.optional(),
 })
 export type ResellerOrderSummary = z.infer<typeof resellerOrderSummarySchema>
 
