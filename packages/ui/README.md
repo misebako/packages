@@ -29,7 +29,7 @@ export function App({ children }: { children: React.ReactNode }) {
 }
 ```
 
-For SSR, spread `mantineHtmlProps` on `<html>` and put Mantine's `<ColorSchemeScript defaultColorScheme="auto" />` in `<head>`. It reads the same browser preference before paint. When upgrading from 0.1.x, remove `cookieName` from `AppearanceMenu` and pass the old name to `AppearanceProvider` as `legacyCookieName` to expire that cookie without reading it.
+For SSR, spread `mantineHtmlProps` on `<html>` and put Mantine's `<ColorSchemeScript defaultColorScheme="auto" />` in `<head>` so it reads the same browser preference before paint.
 
 ## Subpath Exports
 
@@ -39,7 +39,7 @@ Import individual subpaths to avoid pulling unused client modules, or import fro
 | --- | --- |
 | `@misebako/ui` | Root barrel re-exporting all components, hooks, and theme presets. |
 | `@misebako/ui/styles.css` | Accessible light/dark contrast tokens, mobile `16px` input zoom guard, `tabular-nums`, font smoothing, hero layout styles, shared dialog chrome (`.misebako-modal-*`), loading-button spinners, and `.misebako-media` image outlines. |
-| `@misebako/ui/theme` | High-contrast palettes, shared dialog/tooltip defaults (`misebakoComponents`), and the Mantine theme preset used by both Misebako and Noren (`createMisebakoTheme`, `misebakoTheme`; `norenTheme` is an alias kept for existing imports). |
+| `@misebako/ui/theme` | High-contrast palettes, shared dialog/tooltip defaults (`misebakoComponents`), and the Mantine theme preset (`createMisebakoTheme`, `misebakoTheme`). |
 | `@misebako/ui/rich-text` | Safe ProseMirror/TipTap JSON renderer (`RichContent`, `isSafeHref`) usable in both Server and Client Components. |
 | `@misebako/ui/otp-input` | Accessible 6-digit `OtpCodeInput` with clipboard paste, `one-time-code` autofill, and keyboard navigation (`'use client'`). |
 | `@misebako/ui/email-code-sign-in` | Compact email-code sign-in (`EmailCodeSignIn`) for dialogs and cards: email, 6-digit code, optional passkey or account creation. Stronger credentials (password, authenticator) are handed to the full sign-in page through `onRedirect` (`'use client'`). |

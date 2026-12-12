@@ -40,7 +40,7 @@ console.log(formatPrice(minor, 'USD', 'en-US')) // "$19.99"
 
 ## Buyer Orders
 
-`listBuyerOrders(buyerToken)` returns item records in `orders`. When available, `orderGroups` identifies the parent orders, their totals and their ordered `itemIds`; join these to `orders[].id` to render expandable order rows. A parent order number is not an item ID. Pass `{ q: '#ABCDEF12' }`, a full order ID or a full item ID to find the whole matching order. The legacy `{ orderId: itemId }` still looks up a single item. On older hosts without `orderGroups`, render the available items without inventing order numbers.
+`listBuyerOrders(buyerToken)` returns item records in `orders` and parent orders in `orderGroups` (with totals and ordered `itemIds`); join `orderGroups[].itemIds` to `orders[].id` to render expandable order rows. A parent order number is not an item ID. Pass `{ q: '#ABCDEF12' }`, a full order ID, or a full item ID to find the matching order.
 
 `pendingCheckouts` contains resumable checkouts. `checkoutHistory`, when available, contains numbered checkouts without a payment action. Show `EXPIRED`, `CANCELLED` and `FALLBACK_WALLET` under **Closed**, with the reason in the expanded row. An `AWAITING_PAYMENT` record means the desk is no longer available but an existing payment can still settle; keep it under **Awaiting Payment** and refresh its status. An expired draft without an order number is not part of order history.
 
