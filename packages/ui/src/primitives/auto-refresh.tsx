@@ -16,7 +16,7 @@ export {
   type AutoRefreshStep,
 } from './auto-refresh-core.js'
 
-const listeners = new Set<() => void>()
+const listeners = new Map<string, Set<() => void>>()
 /** Choices made while the browser refuses storage, kept for this page's lifetime only. */
 const unsaved = new Map<string, boolean>()
 
@@ -40,17 +40,29 @@ export function saveAutoRefreshPreference(storageKey: string, enabled: boolean):
   } catch {
     unsaved.set(storageKey, enabled)
   }
-  for (const listener of listeners) listener()
+  notify(storageKey)
 }
 
-function subscribe(listener: () => void) {
-  listeners.add(listener)
-  // Another tab of the same site changed the choice.
-  const storage = (event: StorageEvent) => { if (event.key === null || event.storageArea === window.localStorage) listener() }
-  window.addEventListener('storage', storage)
+function notify(key: string) {
+  for (const listener of listeners.get(key) ?? []) listener()
+}
+
+function storageChanged(event: StorageEvent) {
+  if (event.storageArea !== window.localStorage) return
+  if (event.key === null) {
+    for (const key of listeners.keys()) notify(key)
+  } else notify(event.key)
+}
+
+function subscribe(key: string, listener: () => void) {
+  if (!listeners.size) window.addEventListener('storage', storageChanged)
+  const group = listeners.get(key) ?? new Set<() => void>()
+  listeners.set(key, group)
+  group.add(listener)
   return () => {
-    listeners.delete(listener)
-    window.removeEventListener('storage', storage)
+    group.delete(listener)
+    if (!group.size) listeners.delete(key)
+    if (!listeners.size) window.removeEventListener('storage', storageChanged)
   }
 }
 
@@ -59,7 +71,8 @@ function subscribe(listener: () => void) {
  * reads the saved choice right after hydration, so the page never disagrees with its server HTML.
  */
 export function useAutoRefreshPreference(storageKey: string): [boolean, (enabled: boolean) => void] {
-  const enabled = useSyncExternalStore(subscribe, () => readAutoRefreshPreference(storageKey), () => true)
+  const onChange = useCallback((listener: () => void) => subscribe(storageKey, listener), [storageKey])
+  const enabled = useSyncExternalStore(onChange, () => readAutoRefreshPreference(storageKey), () => true)
   const setEnabled = useCallback((next: boolean) => saveAutoRefreshPreference(storageKey, next), [storageKey])
   return [enabled, setEnabled]
 }

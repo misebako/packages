@@ -26,7 +26,7 @@ function fakePage() {
 }
 
 beforeEach(() => { vi.useFakeTimers() })
-afterEach(() => { vi.useRealTimers() })
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
 
 describe('autoRefreshDelay', () => {
   it('walks the steps and repeats the last one', () => {
@@ -92,6 +92,52 @@ describe('startAutoRefresh', () => {
     finish?.()
     await vi.advanceTimersByTimeAsync(1_000)
     expect(poll).toHaveBeenCalledTimes(2)
+    controller.stop()
+  })
+
+  it('coalesces resume events during an in-flight check and ignores stale completions after stop', async () => {
+    const page = fakePage()
+    let finish!: () => void
+    const poll = vi.fn(() => new Promise<void>(resolve => { finish = resolve }))
+    const controller = startAutoRefresh({ poll, schedule: 60_000 }, page.env)
+    const active = controller.now()
+    page.hide()
+    page.show()
+    page.show()
+    expect(poll).toHaveBeenCalledTimes(1)
+    finish()
+    await active
+    expect(poll).toHaveBeenCalledTimes(2)
+    page.show()
+    controller.stop()
+    finish()
+    await vi.advanceTimersByTimeAsync(120_000)
+    expect(poll).toHaveBeenCalledTimes(2)
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('clears timers offline and waits for a visible, online page before resuming', async () => {
+    const browser = Object.assign(new EventTarget(), { setTimeout, clearTimeout })
+    const page = Object.assign(new EventTarget(), { visibilityState: 'visible' })
+    const network = { onLine: true }
+    vi.stubGlobal('window', browser)
+    vi.stubGlobal('document', page)
+    vi.stubGlobal('navigator', network)
+    const poll = vi.fn(async () => false)
+    const controller = startAutoRefresh({ poll, schedule: 1000 })
+    network.onLine = false
+    browser.dispatchEvent(new Event('offline'))
+    await controller.now()
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(poll).not.toHaveBeenCalled()
+    expect(vi.getTimerCount()).toBe(0)
+    page.visibilityState = 'hidden'
+    network.onLine = true
+    browser.dispatchEvent(new Event('online'))
+    expect(poll).not.toHaveBeenCalled()
+    page.visibilityState = 'visible'
+    page.dispatchEvent(new Event('visibilitychange'))
+    expect(poll).toHaveBeenCalledTimes(1)
     controller.stop()
   })
 

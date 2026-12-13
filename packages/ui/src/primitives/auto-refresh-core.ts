@@ -36,7 +36,7 @@ export interface AutoRefreshEnvironment {
   hidden(): boolean
   /** Calls `listener` when the page is shown again or the network comes back. Returns a remover. */
   onResume(listener: () => void): () => void
-  /** Calls `listener` when the page is hidden. Returns a remover. */
+  /** Calls `listener` when the page is hidden or goes offline. Returns a remover. */
   onHide(listener: () => void): () => void
   setTimeout(callback: () => void, ms: number): unknown
   clearTimeout(handle: unknown): void
@@ -52,14 +52,14 @@ export interface AutoRefreshOptions {
 }
 
 export interface AutoRefreshController {
-  /** Checks now, unless a check is already running, and restarts the schedule. */
+  /** Checks now if visible, online and idle, and restarts the schedule. */
   now(): Promise<void>
   stop(): void
 }
 
 export function browserAutoRefreshEnvironment(): AutoRefreshEnvironment {
   return {
-    hidden: () => document.visibilityState === 'hidden',
+    hidden: () => document.visibilityState === 'hidden' || navigator.onLine === false,
     onResume(listener) {
       const visible = () => { if (document.visibilityState !== 'hidden') listener() }
       document.addEventListener('visibilitychange', visible)
@@ -72,7 +72,11 @@ export function browserAutoRefreshEnvironment(): AutoRefreshEnvironment {
     onHide(listener) {
       const hidden = () => { if (document.visibilityState === 'hidden') listener() }
       document.addEventListener('visibilitychange', hidden)
-      return () => document.removeEventListener('visibilitychange', hidden)
+      window.addEventListener('offline', listener)
+      return () => {
+        document.removeEventListener('visibilitychange', hidden)
+        window.removeEventListener('offline', listener)
+      }
     },
     setTimeout: (callback, ms) => window.setTimeout(callback, ms),
     clearTimeout: handle => window.clearTimeout(handle as number),
@@ -88,8 +92,8 @@ export function startAutoRefresh(options: AutoRefreshOptions, env: AutoRefreshEn
   const controller = new AbortController()
   let attempt = 0
   let timer: unknown = null
-  let running = false
-  let stopped = false
+  let phase: 'waiting' | 'checking' | 'stopped' = 'waiting'
+  let resumePending = false
 
   function clear() {
     if (timer !== null) env.clearTimeout(timer)
@@ -98,39 +102,46 @@ export function startAutoRefresh(options: AutoRefreshOptions, env: AutoRefreshEn
 
   function schedule() {
     clear()
-    if (stopped || env.hidden()) return
+    if (phase === 'stopped' || env.hidden()) return
     timer = env.setTimeout(() => { timer = null; void tick() }, autoRefreshDelay(options.schedule, attempt))
   }
 
   async function tick() {
-    if (stopped || env.hidden()) return
+    if (phase === 'stopped' || env.hidden()) return
     if (options.paused?.()) { schedule(); return }
     await check()
   }
 
   async function check() {
-    if (running || stopped) return
+    if (phase !== 'waiting' || env.hidden()) return
     clear()
-    running = true
+    phase = 'checking'
     options.onChecking?.(true)
     let changed = false
     try {
       changed = (await options.poll(controller.signal)) === true
     } catch {
       changed = false
-    } finally {
-      running = false
-      if (!stopped) options.onChecking?.(false)
     }
-    attempt = changed ? 0 : attempt + 1
-    schedule()
+    complete(changed)
+  }
+
+  function complete(changed: boolean) {
+    if (phase === 'stopped') return
+    phase = 'waiting'
+    options.onChecking?.(false)
+    attempt = changed || resumePending ? 0 : attempt + 1
+    if (resumePending) {
+      resumePending = false
+      void tick()
+    } else schedule()
   }
 
   const removeResume = env.onResume(() => {
-    if (stopped || env.hidden()) return
+    if (phase === 'stopped' || env.hidden()) return
     attempt = 0
-    if (options.paused?.()) schedule()
-    else void check()
+    if (phase === 'checking') resumePending = true
+    else void tick()
   })
   const removeHide = env.onHide(clear)
   schedule()
@@ -141,8 +152,8 @@ export function startAutoRefresh(options: AutoRefreshOptions, env: AutoRefreshEn
       await check()
     },
     stop() {
-      if (stopped) return
-      stopped = true
+      if (phase === 'stopped') return
+      phase = 'stopped'
       clear()
       removeResume()
       removeHide()
