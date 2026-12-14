@@ -313,3 +313,10 @@ export {
   type StorePageLanguageOption,
   type StorePageLanguagePickerProps,
 } from './editors/store-pages.js'
+export {
+  NotificationSettings,
+  notificationRow,
+  type NotificationSettingsGroup,
+  type NotificationSettingsProps,
+  type NotificationSettingsRow,
+} from './primitives/notification-settings.js'

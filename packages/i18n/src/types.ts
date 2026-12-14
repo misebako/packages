@@ -341,6 +341,44 @@ export interface SharedHomeHeroMessages {
   allProductsChip: string
 }
 
+export type SharedNotificationItemKey =
+  | 'order_placed'
+  | 'order_updates'
+  | 'gift_card_redeemed'
+  | 'wallet_adjusted'
+  | 'withdrawal_resolved'
+  | 'member_level_upgraded'
+  | 'api_access_approved'
+  | 'guest_claimed'
+
+export interface SharedNotificationItemMessages {
+  title: string
+  description: string
+}
+
+export interface SharedNotificationMessages {
+  title: string
+  subtitle: string
+  emailTitle: string
+  sentTo: (email: string) => string
+  groups: { orders: string; balance: string; account: string }
+  items: Record<SharedNotificationItemKey, SharedNotificationItemMessages>
+  alwaysOn: string
+  alwaysOnHint: string
+  turnedOn: (title: string) => string
+  turnedOff: (title: string) => string
+  undo: string
+  undone: string
+  mailDisabledNotice: string
+  saveFailed: string
+  loadFailed: string
+  retry: string
+  verifyEmailFirstHint: string
+  verifyEmailFirstButton: string
+  verifyEmailTitle: string
+  verifyEmailSubtitle: string
+}
+
 export interface SharedBuyerMessages {
   appearance: SharedAppearanceMessages
   region: SharedRegionMessages
@@ -348,6 +386,7 @@ export interface SharedBuyerMessages {
   staySignedIn: SharedStaySignedInMessages
   profile: SharedProfileMessages
   phone: SharedPhoneMessages
+  notifications: SharedNotificationMessages
   originalRefund: SharedOriginalRefundMessages
   itemRefund: SharedItemRefundMessages
   checkoutAmounts: SharedCheckoutAmountsMessages

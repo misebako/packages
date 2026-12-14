@@ -205,6 +205,10 @@
       "types": "./dist/primitives/account-avatar.d.ts",
       "import": "./dist/primitives/account-avatar.js"
     },
+    "./notification-settings": {
+      "types": "./dist/primitives/notification-settings.d.ts",
+      "import": "./dist/primitives/notification-settings.js"
+    },
     "./account-profile-card": {
       "types": "./dist/primitives/account-profile-card.d.ts",
       "import": "./dist/primitives/account-profile-card.js"

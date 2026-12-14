@@ -183,6 +183,16 @@ describe('@misebako/sdk client', () => {
             hasMainAccount: true,
           })
         }
+        if (url.endsWith('/auth/notifications')) {
+          const update = init?.method === 'POST'
+            ? JSON.parse(String(init.body ?? '{}')) as { key: string; enabled: boolean }
+            : null
+          return Response.json({
+            email: 'buyer@example.com',
+            preferences: update ? { [update.key]: update.enabled } : {},
+            mailEnabled: true,
+          })
+        }
         if (url.endsWith('/auth/logout')) {
           return Response.json({ signedOut: true, revokedCount: 1 })
         }
@@ -297,6 +307,14 @@ describe('@misebako/sdk client', () => {
     expect(updatedProfile.profile.label).toBe('Avery Chen')
     expect(updatedProfile.profile.customName).toBe('Avery Chen')
     expect(updatedProfile.hasMainAccount).toBe(true)
+
+    const notifications = await client.getBuyerNotifications('buyer-tok')
+    expect(notifications).toEqual({ email: 'buyer@example.com', preferences: {}, mailEnabled: true })
+    expect(calls.at(-1)?.headers.get('X-Reseller-Buyer-Token')).toBe('buyer-tok')
+    const muted = await client.updateBuyerNotification('buyer-tok', { key: 'order_updates', enabled: false })
+    expect(muted.preferences).toEqual({ order_updates: false })
+    await expect(client.updateBuyerNotification('buyer-tok', { key: 'gift_card_redeemed' as 'order_placed', enabled: false }))
+      .rejects.toThrow()
 
     const logoutRes = await client.logoutBuyerSession('buyer-tok', { scope: 'current' })
     expect(logoutRes).toEqual({ signedOut: true, revokedCount: 1 })

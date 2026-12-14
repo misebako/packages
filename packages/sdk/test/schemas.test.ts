@@ -3,6 +3,9 @@ import {
   heroConfigByLocaleSchema,
   heroLocaleConfigSchema,
   mailtoHref,
+  notificationEnabled,
+  notificationPreferencesSchema,
+  notificationPreferenceUpdateInputSchema,
   parseHeroConfigByLocale,
   parseSocialLinks,
   pickFaqLocale,
@@ -15,6 +18,7 @@ import {
   resellerBuyerProfileResponseSchema,
   resellerBuyerProfileUpdateInputSchema,
   resellerBuyerProfileUpdateResponseSchema,
+  resellerBuyerNotificationUpdateInputSchema,
   resellerBuyerOrdersResponseSchema,
   resellerCatalogItemSchema,
   resellerCheckoutCreateInputSchema,
@@ -31,6 +35,16 @@ import {
 } from '../src/schemas/index.js'
 
 describe('@misebako/sdk schemas', () => {
+  it('treats a missing notification preference as on and lets buyers change only order emails', () => {
+    const preferences = notificationPreferencesSchema.parse({ order_updates: false })
+    expect(notificationEnabled(preferences, 'order_updates')).toBe(false)
+    expect(notificationEnabled(preferences, 'order_placed')).toBe(true)
+    expect(notificationPreferencesSchema.safeParse({ wallet_adjusted: false }).success).toBe(false)
+    expect(notificationPreferenceUpdateInputSchema.safeParse({ key: 'guest_claimed', enabled: false }).success).toBe(true)
+    expect(resellerBuyerNotificationUpdateInputSchema.safeParse({ key: 'guest_claimed', enabled: false }).success).toBe(false)
+    expect(resellerBuyerNotificationUpdateInputSchema.safeParse({ key: 'order_placed', enabled: true, extra: 1 }).success).toBe(false)
+  })
+
   it('validates both currencies before a client formats a refund', () => {
     const details = { state: 'AVAILABLE', currency: 'USD', wireCurrency: 'EUR', available: '50', principal: '50', gross: '40', paid: '0' }
     expect(resellerOriginalRefundResponseSchema.safeParse({ details }).success).toBe(true)

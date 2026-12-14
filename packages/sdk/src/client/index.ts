@@ -1,4 +1,5 @@
 import {
+  resellerBuyerNotificationSettingsResponseSchema,
   resellerAuthLogoutInputSchema,
   resellerAuthLogoutResponseSchema,
   resellerAuthRememberResponseSchema,
@@ -11,6 +12,7 @@ import {
   resellerBuyerProfileResponseSchema,
   resellerBuyerProfileUpdateInputSchema,
   resellerBuyerProfileUpdateResponseSchema,
+  resellerBuyerNotificationUpdateInputSchema,
   resellerCatalogResponseSchema,
   resellerCheckoutCreateInputSchema,
   resellerCheckoutCreateResponseSchema,
@@ -35,7 +37,9 @@ import {
   resellerPriceRequestStatusResponseSchema,
   resellerPromoPreviewInputSchema,
   resellerPromoPreviewResponseSchema,
+  type ResellerBuyerNotificationSettingsResponse,
   type ResellerAuthLogoutInput,
+  type ResellerBuyerNotificationUpdateInput,
   type ResellerAuthLogoutResponse,
   type ResellerAuthRememberResponse,
   type ResellerAuthSendCodeInput,
@@ -160,6 +164,12 @@ export interface IResellerClient {
     buyerToken: string,
     input: ResellerBuyerProfileUpdateInput,
   ): Promise<ResellerBuyerProfileUpdateResponse>
+  /** The buyer's email notifications; the session must have a verified mailbox. */
+  getBuyerNotifications(buyerToken: string): Promise<ResellerBuyerNotificationSettingsResponse>
+  updateBuyerNotification(
+    buyerToken: string,
+    input: ResellerBuyerNotificationUpdateInput,
+  ): Promise<ResellerBuyerNotificationSettingsResponse>
   rememberBuyerSession(buyerToken: string): Promise<ResellerAuthRememberResponse>
   logoutBuyerSession(buyerToken: string, input?: ResellerAuthLogoutInput): Promise<ResellerAuthLogoutResponse>
   getBuyerPhoneConfig(buyerToken: string): Promise<ResellerPhoneConfigResponse>
@@ -385,6 +395,21 @@ export class ResellerEdgeClient extends AbstractEdgeResourceClient implements IR
     return this.postJson('/auth/profile', resellerBuyerProfileUpdateResponseSchema, {
       input,
       inputSchema: resellerBuyerProfileUpdateInputSchema,
+      buyerToken,
+    })
+  }
+
+  getBuyerNotifications(buyerToken: string): Promise<ResellerBuyerNotificationSettingsResponse> {
+    return this.getJson('/auth/notifications', resellerBuyerNotificationSettingsResponseSchema, { buyerToken })
+  }
+
+  updateBuyerNotification(
+    buyerToken: string,
+    input: ResellerBuyerNotificationUpdateInput,
+  ): Promise<ResellerBuyerNotificationSettingsResponse> {
+    return this.postJson('/auth/notifications', resellerBuyerNotificationSettingsResponseSchema, {
+      input,
+      inputSchema: resellerBuyerNotificationUpdateInputSchema,
       buyerToken,
     })
   }
