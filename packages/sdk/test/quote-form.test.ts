@@ -3,10 +3,13 @@ import {
   compactQuoteFieldAnswers,
   credentialDefaultMaxChars,
   isIntegerStepValid,
+  isQuoteFieldVisible,
   publicQuoteFieldSchema,
+  quoteFieldOptionLabel,
   resolvedQuoteFieldType,
   stripCredentialAnswers,
   validateQuoteFieldAnswers,
+  visibleQuoteFields,
 } from '../src/domain/quote-form.js'
 import { resellerOrderCredentialInputSchema } from '../src/schemas/orders.js'
 
@@ -82,5 +85,42 @@ describe('@misebako/sdk quote-form helpers', () => {
 
     expect(compactQuoteFieldAnswers(form, { session: ' ', gift_note: ' ' })).toEqual({ session: ' ' })
     expect(compactQuoteFieldAnswers(form, { session: '{}', gift_note: 'Surprise!' })).toEqual({ session: '{}', gift_note: 'Surprise!' })
+  })
+
+  describe('conditional fields', () => {
+    const form = [
+      { key: 'name', label: 'Name', optional: true },
+      { key: 'address', label: 'Address', type: 'select' as const, control: 'segmented' as const, options: ['default', 'custom'],
+        optionLabels: ['Default', 'Custom'], defaultValue: 'default', optional: true },
+      { key: 'line1', label: 'Line 1', showWhen: { key: 'address', value: 'custom' } },
+      { key: 'line2', label: 'Line 2', optional: true, showWhen: { key: 'address', value: 'custom' } },
+      { key: 'country', label: 'Country', type: 'select' as const, options: ['US'], optionLabels: ['United States'],
+        defaultValue: 'US', showWhen: { key: 'address', value: 'custom' } },
+    ]
+
+    it('shows dependent fields only while the controlling answer matches, using its default when blank', () => {
+      expect(visibleQuoteFields(form, {}).map(f => f.key)).toEqual(['name', 'address'])
+      expect(visibleQuoteFields(form, { address: 'custom' }).map(f => f.key)).toEqual(['name', 'address', 'line1', 'line2', 'country'])
+      // A field judged without its controller stays shown.
+      expect(isQuoteFieldVisible(form[2]!, [form[2]!], {})).toBe(true)
+      expect(quoteFieldOptionLabel(form[4]!, 'US')).toBe('United States')
+      expect(quoteFieldOptionLabel({ options: ['A'] }, 'A')).toBe('A')
+    })
+
+    it('ignores hidden answers, requires shown ones, and fills defaults', () => {
+      expect(validateQuoteFieldAnswers(form, {})).toBe(true)
+      expect(validateQuoteFieldAnswers(form, { address: 'default', line1: 'stale' })).toBe(true)
+      expect(compactQuoteFieldAnswers(form, { address: '', line1: 'stale', name: '' })).toEqual({ address: 'default' })
+      expect(validateQuoteFieldAnswers(form, { address: 'custom' })).toBe(false)
+      expect(validateQuoteFieldAnswers(form, { address: 'custom', line1: '1 Main St' })).toBe(true)
+      expect(validateQuoteFieldAnswers(form, { address: 'custom', line1: '1 Main St', country: 'CA' })).toBe(false)
+      expect(compactQuoteFieldAnswers(form, { address: 'custom', line1: '1 Main St', line2: ' ', country: '' }))
+        .toEqual({ address: 'custom', line1: '1 Main St', country: 'US' })
+    })
+
+    it('parses the new public field properties', () => {
+      expect(publicQuoteFieldSchema.parse(form[4])).toMatchObject({ optionLabels: ['United States'], defaultValue: 'US', showWhen: { key: 'address', value: 'custom' } })
+      expect(publicQuoteFieldSchema.parse(form[1]).control).toBe('segmented')
+    })
   })
 })

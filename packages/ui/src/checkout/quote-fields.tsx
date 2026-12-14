@@ -1,12 +1,21 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { Anchor, NativeSelect, NumberInput, PasswordInput, Stack, Textarea, TextInput } from '@mantine/core'
-import { credentialDefaultMaxChars, isIntegerStepValid, resolvedQuoteFieldType, textMaxChars } from '@misebako/sdk/quote-form'
+import { Anchor, Input, NativeSelect, NumberInput, PasswordInput, SegmentedControl, Stack, Textarea, TextInput } from '@mantine/core'
+import {
+  credentialDefaultMaxChars,
+  isIntegerStepValid,
+  quoteFieldOptionLabel,
+  resolvedQuoteFieldType,
+  textMaxChars,
+  visibleQuoteFields,
+} from '@misebako/sdk/quote-form'
 import type { ResellerQuoteField } from '@misebako/sdk/schemas'
 
 export interface QuoteFormFieldsProps {
   fields: readonly ResellerQuoteField[]
+  /** The whole form, when `fields` is part of it, so fields shown only for another field's answer are judged correctly. */
+  form?: readonly ResellerQuoteField[]
   values: Record<string, string>
   onChange: (key: string, value: string) => void
   disabled?: boolean
@@ -63,24 +72,45 @@ function describe(text: string | undefined, extra?: string): ReactNode {
 /** Render dynamic fulfillment / quote input fields declared by a product SKU matching Misebako's storefront modal. */
 export function QuoteFormFields({
   fields,
+  form,
   values,
   onChange,
   disabled,
   locale = 'en-US',
   labels,
 }: QuoteFormFieldsProps) {
-  if (fields.length === 0) return null
+  const shown = new Set(visibleQuoteFields(form ?? fields, values).map(field => field.key))
+  const visible = fields.filter(field => shown.has(field.key))
+  if (visible.length === 0) return null
   const thousandSeparator = groupSeparator(locale)
 
   return (
     <Stack gap="sm">
-      {fields.map(field => {
+      {visible.map(field => {
         const kind = resolvedQuoteFieldType(field)
         const value = values[field.key] ?? ''
         const required = field.optional !== true
         const label = field.label
 
         if (kind === 'select' && field.options?.length) {
+          const selected = value || field.defaultValue || ''
+          const options = field.options.map(option => ({ value: option, label: quoteFieldOptionLabel(field, option) }))
+          if (field.control === 'segmented') {
+            return (
+              <Input.Wrapper key={field.key} labelElement="div" label={label} description={describe(field.description)}>
+                <SegmentedControl
+                  role="radiogroup"
+                  aria-label={label}
+                  fullWidth
+                  mt={4}
+                  disabled={disabled}
+                  value={selected || field.options[0]!}
+                  data={options}
+                  onChange={next => onChange(field.key, next)}
+                />
+              </Input.Wrapper>
+            )
+          }
           return (
             <NativeSelect
               key={field.key}
@@ -88,10 +118,10 @@ export function QuoteFormFields({
               description={describe(field.description)}
               required={required}
               disabled={disabled}
-              value={value}
+              value={selected}
               data={[
-                { value: '', label: labels?.selectPlaceholder ?? '—', disabled: required },
-                ...field.options.map(option => ({ value: option, label: option })),
+                ...(field.defaultValue === undefined ? [{ value: '', label: labels?.selectPlaceholder ?? '—', disabled: required }] : []),
+                ...options,
               ]}
               onChange={event => onChange(field.key, event.currentTarget.value)}
             />

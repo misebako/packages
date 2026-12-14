@@ -10,7 +10,8 @@ export const quoteFieldKeySchema = z
 
 export const quoteFieldLabelSchema = z.string().trim().min(1).max(100)
 
-export const quoteFieldControls = ['text', 'textarea'] as const
+/** `text`/`textarea` style `credential` fields; `segmented` shows a `select` field's options as a toggle. */
+export const quoteFieldControls = ['text', 'textarea', 'segmented'] as const
 export type QuoteFieldControl = typeof quoteFieldControls[number]
 
 /**
@@ -28,6 +29,12 @@ export const publicQuoteFieldSchema = z.object({
   description: z.string().optional(),
   type: z.enum(quoteFieldTypes).optional(),
   options: z.array(z.string()).optional(),
+  /** Display labels for `options`, in the same order; the option itself is still the submitted answer. */
+  optionLabels: z.array(z.string()).optional(),
+  /** Answer used when the buyer leaves this `select` field blank. */
+  defaultValue: z.string().optional(),
+  /** Show the field only while another `select` field's answer (or its default) equals `value`. */
+  showWhen: z.object({ key: z.string(), value: z.string() }).optional(),
   min: z.int().optional(),
   max: z.int().optional(),
   step: z.int().optional(),
@@ -62,6 +69,36 @@ export function isIntegerStepValid(
 
 function isBlank(raw: unknown): boolean {
   return typeof raw !== 'string' || raw.trim().length === 0
+}
+
+type VisibilityField = Pick<QuoteFieldLike, 'key' | 'defaultValue' | 'showWhen'>
+
+/** The answer a field takes: the buyer's, or its `defaultValue` when they left it blank. */
+export function effectiveQuoteFieldAnswer(field: Pick<QuoteFieldLike, 'key' | 'defaultValue'>, inputs: Record<string, string>): string | undefined {
+  const raw = Object.hasOwn(inputs, field.key) ? inputs[field.key] : undefined
+  return isBlank(raw) ? field.defaultValue : raw
+}
+
+/**
+ * Whether a field is shown for these answers. A field without `showWhen` always is; a field whose
+ * controlling field is not in `fields` is treated as shown, so a single field can still be judged alone.
+ */
+export function isQuoteFieldVisible(field: VisibilityField, fields: readonly VisibilityField[], inputs: Record<string, string>): boolean {
+  if (!field.showWhen) return true
+  const controller = fields.find(f => f.key === field.showWhen!.key)
+  if (!controller) return true
+  return effectiveQuoteFieldAnswer(controller, inputs) === field.showWhen.value
+}
+
+/** The fields shown for these answers, in form order. */
+export function visibleQuoteFields<T extends VisibilityField>(fields: readonly T[], inputs: Record<string, string>): T[] {
+  return fields.filter(field => isQuoteFieldVisible(field, fields, inputs))
+}
+
+/** The label shown for one option of a `select` field. */
+export function quoteFieldOptionLabel(field: Pick<QuoteFieldLike, 'options' | 'optionLabels'>, option: string): string {
+  const index = field.options?.indexOf(option) ?? -1
+  return (index >= 0 ? field.optionLabels?.[index] : undefined) ?? option
 }
 
 /** Strategy contract for validating one quote-form field answer. */
@@ -155,24 +192,33 @@ export class QuoteFieldValidatorFactory {
 export const defaultQuoteFieldValidatorFactory = new QuoteFieldValidatorFactory()
 
 /**
- * Drop blank answers to `optional` fields, so a field the buyer left empty is not sent at all.
+ * Drop answers to hidden fields and blank answers to `optional` fields, so neither is sent at all,
+ * and fill a shown field's `defaultValue` when it was left blank.
  * Answers to required fields, and unknown keys, are kept for {@link validateQuoteFieldAnswers} to judge.
  */
 export function compactQuoteFieldAnswers(
-  fields: readonly Pick<QuoteFieldLike, 'key' | 'optional'>[],
+  fields: readonly Pick<QuoteFieldLike, 'key' | 'optional' | 'defaultValue' | 'showWhen'>[],
   inputs: Record<string, string>,
 ): Record<string, string> {
-  const optional = new Set(fields.filter(f => f.optional === true).map(f => f.key))
+  const byKey = new Map(fields.map(f => [f.key, f]))
   const kept: Record<string, string> = {}
   for (const [k, v] of Object.entries(inputs)) {
-    if (!(optional.has(k) && isBlank(v))) kept[k] = v
+    const field = byKey.get(k)
+    if (field && !isQuoteFieldVisible(field, fields, inputs)) continue
+    if (field?.defaultValue !== undefined && isBlank(v)) continue
+    if (!(field?.optional === true && isBlank(v))) kept[k] = v
+  }
+  for (const field of fields) {
+    if (field.defaultValue === undefined || !isBlank(kept[field.key]) || !isQuoteFieldVisible(field, fields, inputs)) continue
+    kept[field.key] = field.defaultValue
   }
   return kept
 }
 
 /**
  * Validate buyer-supplied answers against a SKU quote form definition (runtime-agnostic).
- * Every required field needs an answer; an `optional` field may be absent or blank.
+ * Every shown required field needs an answer (or a `defaultValue`); an `optional` field may be absent or blank.
+ * Hidden fields are not judged; {@link compactQuoteFieldAnswers} drops their answers.
  * Keys that are not fields of the form are rejected.
  */
 export function validateQuoteFieldAnswers(
@@ -182,12 +228,13 @@ export function validateQuoteFieldAnswers(
   const keys = new Set(fields.map(f => f.key))
   if (Object.keys(inputs).some(k => !keys.has(k))) return false
   for (const field of fields) {
-    if (!Object.hasOwn(inputs, field.key)) {
+    if (!isQuoteFieldVisible(field, fields, inputs)) continue
+    if (Object.hasOwn(inputs, field.key) && typeof inputs[field.key] !== 'string') return false
+    const raw = effectiveQuoteFieldAnswer(field, inputs)
+    if (raw === undefined) {
       if (field.optional === true) continue
       return false
     }
-    const raw = inputs[field.key]
-    if (typeof raw !== 'string') return false
     const validator = defaultQuoteFieldValidatorFactory.get(resolvedQuoteFieldType(field))
     if (!validator.validate(field, raw)) return false
   }
