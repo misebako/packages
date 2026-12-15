@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   hasStoreInfoPageContent,
   parseStoreFaqByLocale,
@@ -16,6 +16,27 @@ import {
 const body = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello' }] }] } as const
 
 describe('store page helpers', () => {
+  it('validates rich text links without URL.canParse', () => {
+    class BrowserURL extends URL {}
+    Object.defineProperty(BrowserURL, 'canParse', { value: undefined })
+    vi.stubGlobal('URL', BrowserURL)
+    try {
+      const valid = (href: string) => richTextSchema.safeParse({
+        type: 'doc',
+        content: [{ type: 'paragraph', content: [
+          { type: 'text', text: 'Link', marks: [{ type: 'link', attrs: { href } }] },
+        ] }],
+      }).success
+      expect(valid('/help')).toBe(true)
+      expect(valid('https://example.org')).toBe(true)
+      for (const href of ['//example.org', 'http://example.org', 'javascript:alert(1)', 'https://']) {
+        expect(valid(href)).toBe(false)
+      }
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('trims info pages and drops empty languages and invalid bodies', () => {
     const cleaned = sanitizeStoreInfoPages({
       about: {

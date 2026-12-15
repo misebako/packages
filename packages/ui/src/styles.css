@@ -335,6 +335,18 @@ html:root[data-mantine-color-scheme='dark'] .misebako-media {
   padding: 2px;
 }
 
+@supports not (scrollbar-width: thin) {
+  .misebako-category-nav::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .misebako-category-nav::-webkit-scrollbar-thumb {
+    background: var(--mantine-color-dimmed);
+    border-radius: 6px;
+  }
+}
+
 .misebako-category-link {
   flex-shrink: 0;
   overflow-wrap: anywhere;
@@ -757,7 +769,8 @@ html:root[data-mantine-color-scheme='dark'] .misebako-modal-content {
   scroll-behavior: smooth;
 }
 
-.account-nav-groups::-webkit-scrollbar {
+.account-nav-groups::-webkit-scrollbar,
+.order-tabs::-webkit-scrollbar {
   display: none;
 }
 

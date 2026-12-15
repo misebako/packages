@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 const href = z.string().max(2048).refine(value => {
   if (value.startsWith('/') && !/[\\\s]/.test(value) && !value.startsWith('//')) return true
-  return URL.canParse(value) && new URL(value).protocol === 'https:'
+  try { return new URL(value).protocol === 'https:' } catch { return false }
 })
 
 const mark = z.discriminatedUnion('type', [
