@@ -34,7 +34,7 @@ describe('NotificationSettings', () => {
     const html = render(settings({ preferences: { order_updates: false } }))
     expect(html).toContain('Sent to buyer@example.com')
     expect(html).toContain('Order Confirmations')
-    expect(html).toContain('When an item is delivered, closed, or refunded.')
+    expect(html).toContain('When an item needs your action, is delivered, closed, or refunded.')
     expect(html.match(/type="checkbox"/g)).toHaveLength(2)
     expect(html.match(/checked=""/g)).toHaveLength(1)
     expect(html).not.toContain(labels.mailDisabledNotice)

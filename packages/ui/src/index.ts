@@ -170,6 +170,9 @@ export {
 export { CheckoutLink, PendingCheckoutTable, type PendingCheckoutRow } from './orders/pending-checkout-table.js'
 export {
   isAwaitingInput,
+  liveBuyerAction,
+  nextBuyerActionExpiry,
+  orderRequiredAction,
   orderItemDisplayState,
   orderSummaryState,
   NeedsInputForm,
@@ -178,7 +181,18 @@ export {
   type NeedsInputFormProps,
   type OrderActionConfirmProps,
   type OrderItemDisplayState,
+  type OrderBuyerAction,
+  type OrderRequiredAction,
 } from './orders/order-status.js'
+export {
+  OrderActionButton,
+  OrderActionPanel,
+  orderActionHint,
+  relativeUntil,
+  useBuyerActionClock,
+  type OrderActionButtonProps,
+  type OrderActionPanelProps,
+} from './orders/order-action.js'
 export {
   AutoRefreshToggle,
   autoRefreshDelay,

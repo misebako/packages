@@ -148,6 +148,8 @@ export interface OrderTabItem {
   /** Shown beside the label when above zero, highlighted when `attention` is set. */
   count?: number
   attention?: boolean
+  /** `warning` marks a count of orders waiting on the buyer, in the warning color. */
+  tone?: 'warning'
   active: boolean
   /** A link tab, for filters kept in the URL. */
   href?: string
@@ -162,7 +164,7 @@ export function OrderTabs({ label, items, locale }: { label: string; items: read
       {items.map(item => {
         const content = <>
           <span>{item.label}</span>
-          {item.count ? <span className="order-tab-count" data-attention={item.attention || undefined}>{item.count.toLocaleString(locale)}</span> : null}
+          {item.count ? <span className="order-tab-count" data-attention={item.attention || undefined} data-tone={item.tone}>{item.count.toLocaleString(locale)}</span> : null}
         </>
         return item.href
           ? <a key={item.key} href={item.href} className="order-tab" aria-current={item.active ? 'page' : undefined}

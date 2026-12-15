@@ -107,6 +107,11 @@ export interface UseAutoRefreshOptions {
    * modal dialog always holds them.
    */
   paused?: boolean | (() => boolean)
+  /**
+   * Keeps checking while a modal dialog is open, such as when the dialog shows something that can go stale, like a
+   * link the buyer must follow. A function is asked before each check. `paused` still holds checks.
+   */
+  inDialog?: boolean | (() => boolean)
 }
 
 export interface AutoRefreshState {
@@ -120,15 +125,17 @@ export interface AutoRefreshState {
  * Polls while the page is visible, auto refresh is on in this browser, and `active` holds. Hidden tabs stop
  * checking and check at once when shown again.
  */
-export function useAutoRefresh({ storageKey, active, poll, schedule = orderAutoRefreshSchedule, paused = false }: UseAutoRefreshOptions): AutoRefreshState {
+export function useAutoRefresh({ storageKey, active, poll, schedule = orderAutoRefreshSchedule, paused = false, inDialog = false }: UseAutoRefreshOptions): AutoRefreshState {
   const [enabled, setEnabled] = useAutoRefreshPreference(storageKey)
   const [checking, setChecking] = useState(false)
   const pollRef = useRef(poll)
   const pausedRef = useRef(paused)
+  const inDialogRef = useRef(inDialog)
   const scheduleRef = useRef(schedule)
   useEffect(() => {
     pollRef.current = poll
     pausedRef.current = paused
+    inDialogRef.current = inDialog
     scheduleRef.current = schedule
   })
   // A schedule written inline is a new array each render; restart only when its contents change.
@@ -139,7 +146,8 @@ export function useAutoRefresh({ storageKey, active, poll, schedule = orderAutoR
     const controller = startAutoRefresh({
       poll: signal => pollRef.current(signal),
       schedule: scheduleRef.current,
-      paused: () => (typeof pausedRef.current === 'function' ? pausedRef.current() : pausedRef.current) || dialogOpen(),
+      paused: () => (typeof pausedRef.current === 'function' ? pausedRef.current() : pausedRef.current)
+        || (dialogOpen() && !(typeof inDialogRef.current === 'function' ? inDialogRef.current() : inDialogRef.current)),
       onChecking: setChecking,
     })
     return () => {

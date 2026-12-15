@@ -137,6 +137,10 @@
       "types": "./dist/orders/order-status.d.ts",
       "import": "./dist/orders/order-status.js"
     },
+    "./order-action": {
+      "types": "./dist/orders/order-action.d.ts",
+      "import": "./dist/orders/order-action.js"
+    },
     "./pending-checkout-table": {
       "types": "./dist/orders/pending-checkout-table.d.ts",
       "import": "./dist/orders/pending-checkout-table.js"

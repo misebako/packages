@@ -10,18 +10,42 @@ import { navCurrent } from '../src/layout/store-chrome.js'
 import { AccountShell, accountNavCurrent } from '../src/layout/account-shell.js'
 import { OrderTable } from '../src/orders/order-table.js'
 import { OrderCards } from '../src/orders/order-cards.js'
-import { orderItemDisplayState, orderStateColor, orderSummaryState } from '../src/orders/order-status.js'
+import { liveBuyerAction, nextBuyerActionExpiry, orderItemDisplayState, orderRequiredAction, orderStateColor, orderSummaryState } from '../src/orders/order-status.js'
 import { CheckoutLink } from '../src/orders/pending-checkout-table.js'
 
 describe('shared storefront surfaces', () => {
   it('distinguishes buyer input and requests from waiting for stock', () => {
     const waiting = { status: 'WAITING', needsInput: { fieldKey: 'otp', hint: 'Code', reason: null } }
-    expect(orderItemDisplayState(waiting)).toBe('NEEDS_INPUT')
+    expect(orderItemDisplayState(waiting)).toBe('ACTION_REQUIRED')
     expect(orderItemDisplayState({ ...waiting, needsInput: null })).toBe('WAITING')
     expect(orderItemDisplayState({ ...waiting, cancelRequested: true })).toBe('CANCEL_REQUESTED')
     expect(orderItemDisplayState({ ...waiting, cancelRequested: true, refundState: 'REQUESTED' })).toBe('REFUND_REQUESTED')
     expect(orderItemDisplayState({ ...waiting, status: 'DELIVERED', cancelRequested: true })).toBe('DELIVERED')
-    expect(orderStateColor('NEEDS_INPUT')).toBe('warning')
+    expect(orderStateColor('ACTION_REQUIRED')).toBe('warning')
+  })
+
+  it('marks an order waiting on the buyer as Action Required, and only while the step can still help', () => {
+    const now = Date.parse('2026-12-15T10:00:00Z')
+    const url = 'https://supplier.example/verify#' + 'a'.repeat(32)
+    const verify = { kind: 'payment_verification', url, expiresAt: '2026-12-15T10:30:00Z' }
+    const pending = { status: 'PENDING', buyerAction: verify }
+    expect(orderItemDisplayState(pending, now)).toBe('ACTION_REQUIRED')
+    expect(orderRequiredAction(pending, now)).toEqual({ type: 'external', ...verify })
+    // Expired at that moment, or with an unreadable time: the link is never shown.
+    expect(orderItemDisplayState(pending, Date.parse(verify.expiresAt))).toBe('PENDING')
+    expect(liveBuyerAction({ ...verify, expiresAt: 'soon' }, now)).toBeUndefined()
+    expect(liveBuyerAction({ kind: 'payment_verification', url }, now)).toEqual({ kind: 'payment_verification', url })
+    // A cancellation or refund request, or a finished order, is out of the buyer's hands.
+    expect(orderItemDisplayState({ ...pending, cancelRequested: true }, now)).toBe('CANCEL_REQUESTED')
+    expect(orderItemDisplayState({ ...pending, refundState: 'REQUESTED' }, now)).toBe('REFUND_REQUESTED')
+    expect(orderRequiredAction({ ...pending, cancelRequested: true }, now)).toBeUndefined()
+    expect(orderItemDisplayState({ ...pending, status: 'DELIVERED' }, now)).toBe('DELIVERED')
+    // Required input wins: fulfillment is paused until it arrives. An optional replacement is not an action.
+    expect(orderRequiredAction({ ...pending, needsInput: { fieldKey: 'otp', hint: '', reason: null } }, now)).toEqual({ type: 'input' })
+    expect(orderItemDisplayState({ status: 'PENDING', inputUpdate: { fieldKey: 'token' } } as never, now)).toBe('PENDING')
+    expect(nextBuyerActionExpiry([pending, { status: 'PENDING', buyerAction: { ...verify, expiresAt: '2026-12-15T10:10:00Z' } },
+      { status: 'PENDING', buyerAction: { ...verify, expiresAt: '2026-12-15T09:00:00Z' } }, { status: 'WAITING' }], now))
+      .toBe(Date.parse('2026-12-15T10:10:00Z'))
   })
 
   it('describes a checkout link without lengthening its label', () => {
@@ -190,7 +214,8 @@ describe('shared storefront surfaces', () => {
   })
 
   it('sums up an order from its items', () => {
-    expect(orderSummaryState(['DELIVERED', 'NEEDS_INPUT'])).toMatchObject({ state: 'NEEDS_INPUT', partial: false })
+    expect(orderSummaryState(['DELIVERED', 'ACTION_REQUIRED'])).toMatchObject({ state: 'ACTION_REQUIRED', delivered: 1, partial: false })
+    expect(orderSummaryState(['REFUND_REQUESTED', 'PENDING', 'ACTION_REQUIRED']).state).toBe('ACTION_REQUIRED')
     expect(orderSummaryState(['DELIVERED', 'PENDING'])).toMatchObject({ state: 'PENDING', delivered: 1, total: 2, partial: true })
     expect(orderSummaryState(['DELIVERED', 'REFUNDED'])).toMatchObject({ state: 'DELIVERED', partial: false })
     expect(orderSummaryState(['RELEASED', 'REFUNDED']).state).toBe('REFUNDED')

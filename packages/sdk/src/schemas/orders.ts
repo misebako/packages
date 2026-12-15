@@ -100,8 +100,11 @@ export const resellerOrderGroupSchema = z.object({
 })
 export type ResellerOrderGroup = z.infer<typeof resellerOrderGroupSchema>
 
-/** My Orders tabs: every order, checkouts to pay, items in progress, and items by final status. */
-export const resellerOrderTabSchema = z.enum(['ALL', 'AWAITING', 'OPEN', 'DELIVERED', 'RELEASED', 'REFUNDED'])
+/**
+ * My Orders tabs: every order, checkouts to pay, items waiting on the buyer, items in progress, and items by final
+ * status. Hosts without `counts.actionRequired` do not know ACTION_REQUIRED.
+ */
+export const resellerOrderTabSchema = z.enum(['ALL', 'AWAITING', 'ACTION_REQUIRED', 'OPEN', 'DELIVERED', 'RELEASED', 'REFUNDED'])
 export type ResellerOrderTab = z.infer<typeof resellerOrderTabSchema>
 export const resellerOrderPageSize = 20
 
@@ -117,8 +120,8 @@ export const resellerBuyerOrdersResponseSchema = z.object({
   tab: resellerOrderTabSchema.optional(),
   page: z.int().positive().optional(),
   totalPages: z.int().positive().optional(),
-  /** Orders on the To Pay and Processing tabs. */
-  counts: z.object({ awaiting: z.int().nonnegative(), open: z.int().nonnegative() }).optional(),
+  /** Orders on the To Pay, Action Required and Processing tabs. `actionRequired` is absent from older hosts. */
+  counts: z.object({ awaiting: z.int().nonnegative(), actionRequired: z.int().nonnegative().optional(), open: z.int().nonnegative() }).optional(),
   /** The order that `order` named, when it is on this page. */
   linkedOrder: z.uuid().optional(),
   /** Set when a page was asked for with `q`: how many orders on the tab match it. */

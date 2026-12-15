@@ -16,19 +16,72 @@ export function isAwaitingInput(order: { needsInput?: ResellerOrderNeedsInput | 
   return Boolean(order.needsInput) && (order.status === 'PENDING' || order.status === 'WAITING')
 }
 
-export type OrderItemDisplayState<State extends string> = State | 'NEEDS_INPUT' | 'REFUND_REQUESTED' | 'CANCEL_REQUESTED'
+/** A step on a page outside the store that only the buyer can take, such as payment verification. The URL is the buyer's credential. */
+export interface OrderBuyerAction {
+  kind: string
+  url: string
+  /** ISO time after which the link no longer works. */
+  expiresAt?: string
+}
 
-export function orderItemDisplayState<State extends string>(order: {
-  status: State; needsInput?: ResellerOrderNeedsInput | null; refundState?: string | null; cancelRequested?: boolean
-}): OrderItemDisplayState<State> {
+/**
+ * What an order waits on the buyer for: details only they can give (`input`), or a step on another page (`external`).
+ * Optional credential replacements are not required actions, so they never appear here.
+ */
+export type OrderRequiredAction = { type: 'input' } | ({ type: 'external' } & OrderBuyerAction)
+
+type ActionFields = {
+  status: string
+  needsInput?: ResellerOrderNeedsInput | null
+  buyerAction?: OrderBuyerAction | null
+  refundState?: string | null
+  cancelRequested?: boolean
+}
+
+/** `action` while its link still works at `now`; an expired link is never shown. */
+export function liveBuyerAction<Action extends OrderBuyerAction>(action: Action | null | undefined, now = Date.now()): Action | undefined {
+  if (!action) return undefined
+  if (action.expiresAt === undefined) return action
+  const until = Date.parse(action.expiresAt)
+  return Number.isFinite(until) && until > now ? action : undefined
+}
+
+/**
+ * The step a still-processing order waits on the buyer for, or undefined. Required input wins over an external step,
+ * since fulfillment is paused until it arrives. A refund or cancellation request takes the order out of the buyer's hands.
+ */
+export function orderRequiredAction(order: ActionFields, now = Date.now()): OrderRequiredAction | undefined {
+  if (order.status !== 'PENDING' && order.status !== 'WAITING') return undefined
+  if (order.refundState === 'REQUESTED' || order.cancelRequested) return undefined
+  if (order.needsInput) return { type: 'input' }
+  const action = liveBuyerAction(order.buyerAction, now)
+  return action ? { type: 'external', kind: action.kind, url: action.url, ...(action.expiresAt !== undefined && { expiresAt: action.expiresAt }) } : undefined
+}
+
+/** The soonest time a shown external step expires, so a page can drop the link and check again right then. */
+export function nextBuyerActionExpiry(orders: readonly ActionFields[], now = Date.now()): number | undefined {
+  let soonest: number | undefined
+  for (const order of orders) {
+    const action = orderRequiredAction(order, now)
+    if (action?.type !== 'external' || action.expiresAt === undefined) continue
+    const until = Date.parse(action.expiresAt)
+    if (soonest === undefined || until < soonest) soonest = until
+  }
+  return soonest
+}
+
+/** An order item's state as the buyer sees it. `ACTION_REQUIRED` means the order waits on the buyer, not the supplier. */
+export type OrderItemDisplayState<State extends string> = State | 'ACTION_REQUIRED' | 'REFUND_REQUESTED' | 'CANCEL_REQUESTED'
+
+export function orderItemDisplayState<State extends string>(order: ActionFields & { status: State }, now = Date.now()): OrderItemDisplayState<State> {
   if (order.refundState === 'REQUESTED') return 'REFUND_REQUESTED'
   if (order.cancelRequested && (order.status === 'PENDING' || order.status === 'WAITING')) return 'CANCEL_REQUESTED'
-  if (isAwaitingInput(order)) return 'NEEDS_INPUT'
+  if (orderRequiredAction(order, now)) return 'ACTION_REQUIRED'
   return order.status
 }
 
 const summaryRank: Record<string, number> = {
-  NEEDS_INPUT: 0, REFUND_REQUESTED: 1, CANCEL_REQUESTED: 2, DELIVERED: 4, REFUNDED: 5, RELEASED: 6,
+  ACTION_REQUIRED: 0, REFUND_REQUESTED: 1, CANCEL_REQUESTED: 2, DELIVERED: 4, REFUNDED: 5, RELEASED: 6,
 }
 
 /**

@@ -11,7 +11,7 @@ export type SharedLocale = ResellerLocale
 
 export type SharedOrderItemDisplayState =
   | ResellerOrderState
-  | 'NEEDS_INPUT'
+  | 'ACTION_REQUIRED'
   | 'REFUND_REQUESTED'
   | 'CANCEL_REQUESTED'
 
@@ -222,6 +222,8 @@ export interface SharedOrderMessages {
   unknownReason: string
   /** Order list tab for checkouts not paid yet. */
   toPayTab: string
+  /** An order waiting on the buyer rather than the supplier: what to do, its buttons and the time it leaves. */
+  actionRequired: SharedActionRequiredMessages
   /** After the first product's name when an order has more, such as "+ 2 more". */
   moreItems: (count: number) => string
   showItems: (count: number) => string
@@ -249,6 +251,34 @@ export interface SharedOrderMessages {
   /** The switch that keeps an order page checking for updates by itself. */
   autoRefresh: string
   filters: SharedOrderFilterMessages
+}
+
+/** Copy for an order that waits on the buyer. Hints say what to do and why the order is waiting. */
+export interface SharedActionRequiredMessages {
+  /** Order list tab, and the status label. */
+  tab: string
+  hint: {
+    /** The supplier needs the buyer to verify the payment on its page. */
+    payment_verification: string
+    /** The supplier needs details only the buyer has, such as a new sign-in code. */
+    input: string
+    /** Any other step on the supplier's page. */
+    other: string
+  }
+  /** Opens the supplier's verification page in a new tab. */
+  verify: string
+  /** Opens the order to send the requested details. */
+  update: string
+  /** Opens the supplier's page for any other step. */
+  continue: string
+  /** Read after a link that opens in a new tab. */
+  newTab: string
+  /** Details row label for the time the step must be done by. */
+  completeBy: string
+  /** Such as "Expires in 25 minutes", from a relative time like "in 25 minutes". */
+  expiresIn: (relative: string) => string
+  /** Over the optional replacement, so it does not read as required. */
+  optional: string
 }
 
 /** The filter panel beside the order search, and the chips that show what it applied. */

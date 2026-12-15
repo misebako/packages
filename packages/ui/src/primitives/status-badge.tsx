@@ -7,7 +7,7 @@ import type { MisebakoTone } from '../theme/index.js'
  * shared theme), so a color means the same thing on every screen:
  * - `success`: finished well (delivered, credited, active)
  * - `progress`: moving forward, nothing to do yet (pending, awaiting payment)
- * - `warning`: needs attention or a decision (refund requested, needs input)
+ * - `warning`: needs attention or a decision (refund requested, action required)
  * - `danger`: failed or blocked (declined, unknown, expired with loss)
  * - `neutral`: closed or inactive (released, archived, disabled)
  * - `info`: descriptive tag with no state meaning (source, channel)
@@ -51,6 +51,7 @@ export function StatusBadge({ tone, children, withDot = true, size = 'sm', ...re
 /** Map an order lifecycle state to a tone. */
 export function orderStateTone(status: string): StatusTone {
   switch (status) {
+    case 'ACTION_REQUIRED':
     case 'NEEDS_INPUT':
     case 'CANCEL_REQUESTED':
     case 'REFUND_REQUESTED':

@@ -1333,6 +1333,11 @@ html:root[data-mantine-color-scheme='dark'] .misebako-modal-content {
   color: var(--mantine-color-white);
 }
 
+.order-tab-count[data-attention][data-tone='warning'] {
+  background: var(--mantine-color-warning-filled);
+  color: var(--mantine-color-white);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .order-card-chevron {
     transition: none;
