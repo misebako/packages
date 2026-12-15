@@ -33,8 +33,8 @@ export interface PersonNameLines {
 
 export const displayNameMaxLength = 80
 
-/** C0/C1 controls. */
-const controlPattern = /[\u0000-\u001F\u007F-\u009F]/u
+/** C0/C1 controls (U+0000–U+001F, U+007F–U+009F). */
+const controlPattern = /\p{Cc}/u
 /**
  * Characters that are invisible or reorder text: soft hyphen, Arabic letter
  * mark, Mongolian vowel separator, zero-width space, LRM/RLM, bidi embeddings

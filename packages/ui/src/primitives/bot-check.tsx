@@ -112,6 +112,7 @@ function useBotCheckWidgetDriver({
       }
     }
     // renderKey encodes the exact provider-specific mount dependencies uniformly.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- covered by renderKey
   }, [driver, ready, renderKey])
 
   return { container, ready }
@@ -251,11 +252,12 @@ export function useBotCheck(
     setScriptAttempt(current => current + 1)
   }, [])
 
+  const activeProvider = config.enabled ? config.provider : 'none'
   useEffect(() => {
     tokenRef.current = ''
     setToken('')
     setFailure(null)
-  }, [required, scene, siteKey, config.enabled ? config.provider : 'none'])
+  }, [required, scene, siteKey, activeProvider])
 
   const verify = useCallback(async (): Promise<string | undefined> => {
     if (!required) return undefined

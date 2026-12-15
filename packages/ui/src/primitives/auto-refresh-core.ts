@@ -117,7 +117,7 @@ export function startAutoRefresh(options: AutoRefreshOptions, env: AutoRefreshEn
     clear()
     phase = 'checking'
     options.onChecking?.(true)
-    let changed = false
+    let changed: boolean
     try {
       changed = (await options.poll(controller.signal)) === true
     } catch {

@@ -10,6 +10,14 @@
     "build": "pnpm --filter @misebako/sdk build && pnpm --filter @misebako/i18n build && pnpm --filter @misebako/ui build",
     "typecheck": "pnpm run build && pnpm -r typecheck",
     "test": "pnpm -r test",
-    "check": "pnpm run build && pnpm -r typecheck && pnpm -r test"
+    "check": "pnpm run build && pnpm -r typecheck && pnpm -r test",
+    "lint": "eslint --max-warnings=0 ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "typescript-eslint": "^8.75.0"
   }
 }
