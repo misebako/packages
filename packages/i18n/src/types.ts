@@ -258,19 +258,11 @@ export interface SharedActionRequiredMessages {
   /** Order list tab, and the status label. */
   tab: string
   hint: {
-    /** The supplier needs the buyer to verify the payment on its page. */
-    payment_verification: string
     /** The supplier needs details only the buyer has, such as a new sign-in code. */
     input: string
-    /** Any other step on the supplier's page. */
-    other: string
   }
-  /** Opens the supplier's verification page in a new tab. */
-  verify: string
   /** Opens the order to send the requested details. */
   update: string
-  /** Opens the supplier's page for any other step. */
-  continue: string
   /** Read after a link that opens in a new tab. */
   newTab: string
   /** Details row label for the time the step must be done by. */

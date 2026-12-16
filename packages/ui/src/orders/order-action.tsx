@@ -25,10 +25,10 @@ export function useBuyerActionClock(orders: readonly ClockFields[]): number {
   return now
 }
 
-/** What the buyer has to do, in one sentence. */
+/** What the buyer has to do, in one sentence: the supplier's own words for a step on its page, the store's for required input. */
 export function orderActionHint(action: OrderRequiredAction, messages: SharedActionRequiredMessages): string {
   if (action.type === 'input') return messages.hint.input
-  return action.kind === 'payment_verification' ? messages.hint.payment_verification : messages.hint.other
+  return action.hint
 }
 
 /** "in 25 minutes", "in 2 hours" or "in 3 days", from `now` to `until`, in `locale`. */
@@ -58,11 +58,10 @@ export function OrderActionButton({ action, messages, onUpdate, size = 'sm', ful
   if (action.type === 'input') {
     return onUpdate ? <Button color="warning" size={size} fullWidth={fullWidth} onClick={onUpdate}>{messages.update}</Button> : null
   }
-  const label = action.kind === 'payment_verification' ? messages.verify : messages.continue
   return (
     <Button component="a" href={action.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" color="warning" size={size}
       fullWidth={fullWidth} rightSection={<ExternalLink size={14} aria-hidden />}>
-      {label}<VisuallyHidden> {messages.newTab}</VisuallyHidden>
+      {action.label}<VisuallyHidden> {messages.newTab}</VisuallyHidden>
     </Button>
   )
 }

@@ -22,11 +22,14 @@ export type ResellerOrderInputUpdate = z.infer<typeof resellerOrderInputUpdateSc
 /**
  * A step only the buyer can take while the supplier keeps processing, such as payment verification. Open `url` in a
  * new tab with no referrer or opener: it is the supplier's page and carries the buyer's credential in its fragment.
+ * `label` (the button) and `hint` (what to do) are the supplier plugin's wording in the requested locale; show them
+ * as plain text.
  */
 export const resellerOrderBuyerActionSchema = z.object({
-  kind: z.literal('payment_verification'),
   url: z.string().max(1024).regex(/^https:\/\/[^/?#@\\\s]+\/[^?#\s]*(?:\?[^#\s]*)?#[^\s]{16,}$/),
   expiresAt: z.iso.datetime({ offset: true }).optional(),
+  label: z.string().min(1).max(200),
+  hint: z.string().min(1).max(200),
 })
 export type ResellerOrderBuyerAction = z.infer<typeof resellerOrderBuyerActionSchema>
 
@@ -62,8 +65,11 @@ export const resellerOrderSummarySchema = z.object({
   needsInput: resellerOrderNeedsInputSchema.nullable(),
   /** An optional replacement the supplier accepts while the order keeps processing; never set while `needsInput` is. */
   inputUpdate: resellerOrderInputUpdateSchema.optional(),
-  /** A step the buyer must complete on the supplier's page. Absent from older hosts. */
-  buyerAction: resellerOrderBuyerActionSchema.optional(),
+  /**
+   * A step the buyer must complete on the supplier's page. Absent from older hosts. One this SDK cannot read, such as
+   * from a newer host, is dropped rather than failing the whole order.
+   */
+  buyerAction: resellerOrderBuyerActionSchema.optional().catch(undefined),
 })
 export type ResellerOrderSummary = z.infer<typeof resellerOrderSummarySchema>
 

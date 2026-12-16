@@ -297,13 +297,9 @@ export const orderMessages: SharedOrderMessages = {
   actionRequired: {
     tab: '需要处理',
     hint: {
-      payment_verification: '请在供应商页面完成付款验证，供应商才能交付。',
       input: '供应商需要你更新信息后才能交付。',
-      other: '请在供应商页面完成所需步骤，供应商才能交付。',
     },
-    verify: '完成验证',
     update: '更新信息',
-    continue: '继续',
     newTab: '（在新标签页打开）',
     completeBy: '完成期限',
     expiresIn: relative => `${relative}过期`,

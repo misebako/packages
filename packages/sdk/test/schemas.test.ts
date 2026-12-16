@@ -398,9 +398,12 @@ describe('@misebako/sdk schemas', () => {
     })
 
     expect(defaultOrder).not.toHaveProperty('buyerAction')
-    const action = { kind: 'payment_verification', url: 'https://cdk.example/verify#' + 'a'.repeat(32), expiresAt: '2026-12-12T13:00:00Z' }
+    const action = { url: 'https://cdk.example/verify#' + 'a'.repeat(32), expiresAt: '2026-12-12T13:00:00Z', label: 'Verify', hint: 'Verify your payment on the supplier’s page.' }
     expect(resellerOrderSummarySchema.parse({ ...defaultOrder, buyerAction: action }).buyerAction).toEqual(action)
-    expect(resellerOrderSummarySchema.safeParse({ ...defaultOrder, buyerAction: { ...action, url: 'javascript:alert(1)#' + 'a'.repeat(20) } }).success).toBe(false)
+    // An unsafe link is never handed on, and an unreadable step costs only itself, not the whole order.
+    expect(resellerOrderSummarySchema.parse({ ...defaultOrder, buyerAction: { ...action, url: 'javascript:alert(1)#' + 'a'.repeat(20) } }).buyerAction).toBeUndefined()
+    // A step always comes in the plugin's words, and never without them, such as from a host before plugin wording.
+    expect(resellerOrderSummarySchema.parse({ ...defaultOrder, buyerAction: { kind: 'payment_verification', url: action.url } }).buyerAction).toBeUndefined()
     expect(defaultOrder).not.toHaveProperty('inputUpdate')
     expect(resellerOrderSummarySchema.parse({ ...defaultOrder, needsInput: { fieldKey: 'otp', hint: 'Enter it', reason: 'credential_invalid', label: 'Code' } }).needsInput)
       .toEqual({ fieldKey: 'otp', hint: 'Enter it', reason: 'credential_invalid', label: 'Code' })

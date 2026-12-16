@@ -12,6 +12,7 @@ import { OrderTable } from '../src/orders/order-table.js'
 import { OrderCards } from '../src/orders/order-cards.js'
 import { liveBuyerAction, nextBuyerActionExpiry, orderItemDisplayState, orderRequiredAction, orderStateColor, orderSummaryState } from '../src/orders/order-status.js'
 import { CheckoutLink } from '../src/orders/pending-checkout-table.js'
+import { orderActionHint } from '../src/orders/order-action.js'
 
 describe('shared storefront surfaces', () => {
   it('distinguishes buyer input and requests from waiting for stock', () => {
@@ -27,14 +28,14 @@ describe('shared storefront surfaces', () => {
   it('marks an order waiting on the buyer as Action Required, and only while the step can still help', () => {
     const now = Date.parse('2026-12-15T10:00:00Z')
     const url = 'https://supplier.example/verify#' + 'a'.repeat(32)
-    const verify = { kind: 'payment_verification', url, expiresAt: '2026-12-15T10:30:00Z' }
+    const verify = { url, expiresAt: '2026-12-15T10:30:00Z', label: 'Verify', hint: 'Verify your payment on the supplier’s page.' }
     const pending = { status: 'PENDING', buyerAction: verify }
     expect(orderItemDisplayState(pending, now)).toBe('ACTION_REQUIRED')
     expect(orderRequiredAction(pending, now)).toEqual({ type: 'external', ...verify })
     // Expired at that moment, or with an unreadable time: the link is never shown.
     expect(orderItemDisplayState(pending, Date.parse(verify.expiresAt))).toBe('PENDING')
     expect(liveBuyerAction({ ...verify, expiresAt: 'soon' }, now)).toBeUndefined()
-    expect(liveBuyerAction({ kind: 'payment_verification', url }, now)).toEqual({ kind: 'payment_verification', url })
+    expect(liveBuyerAction({ ...verify, expiresAt: undefined }, now)).toEqual({ ...verify, expiresAt: undefined })
     // A cancellation or refund request, or a finished order, is out of the buyer's hands.
     expect(orderItemDisplayState({ ...pending, cancelRequested: true }, now)).toBe('CANCEL_REQUESTED')
     expect(orderItemDisplayState({ ...pending, refundState: 'REQUESTED' }, now)).toBe('REFUND_REQUESTED')
@@ -46,6 +47,15 @@ describe('shared storefront surfaces', () => {
     expect(nextBuyerActionExpiry([pending, { status: 'PENDING', buyerAction: { ...verify, expiresAt: '2026-12-15T10:10:00Z' } },
       { status: 'PENDING', buyerAction: { ...verify, expiresAt: '2026-12-15T09:00:00Z' } }, { status: 'WAITING' }], now))
       .toBe(Date.parse('2026-12-15T10:10:00Z'))
+  })
+
+  it('words a buyer step in the supplier plugin\'s words, and required input in the store\'s', () => {
+    const url = 'https://supplier.example/verify#token-abcdefghijklmnop'
+    const messages = { hint: { input: 'Update.' } } as never
+    const step = orderRequiredAction({ status: 'PENDING', buyerAction: { url, label: 'Sign In', hint: 'Sign in on the supplier\'s page.' } })
+    expect(step).toEqual({ type: 'external', url, label: 'Sign In', hint: 'Sign in on the supplier\'s page.' })
+    expect(orderActionHint(step!, messages)).toBe('Sign in on the supplier\'s page.')
+    expect(orderActionHint({ type: 'input' }, messages)).toBe('Update.')
   })
 
   it('describes a checkout link without lengthening its label', () => {

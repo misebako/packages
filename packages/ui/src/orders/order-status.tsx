@@ -16,12 +16,15 @@ export function isAwaitingInput(order: { needsInput?: ResellerOrderNeedsInput | 
   return Boolean(order.needsInput) && (order.status === 'PENDING' || order.status === 'WAITING')
 }
 
-/** A step on a page outside the store that only the buyer can take, such as payment verification. The URL is the buyer's credential. */
+/** A step on a page outside the store that only the buyer can take, in the supplier's own words. The URL is the buyer's credential. */
 export interface OrderBuyerAction {
-  kind: string
   url: string
   /** ISO time after which the link no longer works. */
   expiresAt?: string
+  /** The button that opens the supplier's page. */
+  label: string
+  /** One sentence saying what to do there. */
+  hint: string
 }
 
 /**
@@ -55,7 +58,8 @@ export function orderRequiredAction(order: ActionFields, now = Date.now()): Orde
   if (order.refundState === 'REQUESTED' || order.cancelRequested) return undefined
   if (order.needsInput) return { type: 'input' }
   const action = liveBuyerAction(order.buyerAction, now)
-  return action ? { type: 'external', kind: action.kind, url: action.url, ...(action.expiresAt !== undefined && { expiresAt: action.expiresAt }) } : undefined
+  if (!action) return undefined
+  return { type: 'external', url: action.url, ...(action.expiresAt !== undefined && { expiresAt: action.expiresAt }), label: action.label, hint: action.hint }
 }
 
 /** The soonest time a shown external step expires, so a page can drop the link and check again right then. */

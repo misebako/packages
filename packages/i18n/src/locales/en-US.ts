@@ -297,13 +297,9 @@ export const orderMessages: SharedOrderMessages = {
   actionRequired: {
     tab: 'Action Required',
     hint: {
-      payment_verification: 'Verify your payment on the supplier’s page so they can deliver.',
       input: 'The supplier needs updated information from you to deliver.',
-      other: 'Complete a step on the supplier’s page so they can deliver.',
     },
-    verify: 'Complete Verification',
     update: 'Update Information',
-    continue: 'Continue',
     newTab: '(opens in a new tab)',
     completeBy: 'Complete By',
     expiresIn: relative => `Expires ${relative}`,
