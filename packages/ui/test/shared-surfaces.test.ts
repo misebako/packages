@@ -121,7 +121,7 @@ describe('shared storefront surfaces', () => {
     const serialized = JSON.stringify(grid)
     expect(serialized).toContain('/help/a%20b')
     expect(serialized).toContain('Featured')
-    expect(serialized).toContain('Read Article')
+    expect(serialized).not.toContain('Read Article')
   })
 
   it('names the order table and folds amount and status under the title on phones', () => {

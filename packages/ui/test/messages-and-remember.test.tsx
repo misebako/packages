@@ -61,7 +61,7 @@ describe('MisebakoMessagesProvider and shared UI defaults', () => {
     expect(html).toContain('轻松选购，直达交付')
     expect(html).toContain('快速交付')
     expect(html).toContain('分类')
-    expect(html).toContain('全部')
+    expect(html).toContain('游戏')
   })
 
   it('applies HeroLocaleConfig overrides, deduplicates subtitle against eyebrow, and hides bullets on empty override', () => {

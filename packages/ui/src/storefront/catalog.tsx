@@ -307,7 +307,8 @@ export interface HelpArticleCardsProps {
   LinkComponent?: StoreLinkComponent
   articles: readonly HelpArticleCardItem[]
   locale: string
-  labels: { featuredBadge: string; readMore: string }
+  /** `readMore` is no longer shown; the card links to the article and ends with an arrow. */
+  labels: { featuredBadge: string; readMore?: string }
   /** Home page layout: three columns and no featured badge. */
   home?: boolean
   headingOrder?: 2 | 3
@@ -338,7 +339,7 @@ export function HelpArticleCards({
             withBorder
             radius="md"
             p="lg"
-            className="catalog-card"
+            className="catalog-card misebako-product-card"
           >
             <Stack gap="xs" h="100%" justify="space-between">
               <Stack gap="xs">
@@ -357,10 +358,7 @@ export function HelpArticleCards({
                 <Text size="xs" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
                   <time dateTime={article.updatedAt}>{dateFmt.format(new Date(article.updatedAt))}</time>
                 </Text>
-                <Group gap={4} c="var(--mantine-primary-color-text)">
-                  <Text size="xs" fw={600}>{labels.readMore}</Text>
-                  <ArrowRight size={13} aria-hidden />
-                </Group>
+                <ArrowRight className="misebako-product-card-arrow" size={16} aria-hidden />
               </Group>
             </Stack>
           </Card>

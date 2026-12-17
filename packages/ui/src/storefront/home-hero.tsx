@@ -40,6 +40,7 @@ export interface SharedHomeHeroProps {
   searchButtonLabel?: string
   searchFormAction?: string
   categoriesHeading?: string
+  /** @deprecated The hero links to all products with its primary button; this chip is no longer shown. */
   allProductsChip?: string
   categories?: readonly HomeHeroCategory[]
 }
@@ -63,14 +64,14 @@ export function HomeHero({
   searchButtonLabel,
   searchFormAction = '/products',
   categoriesHeading,
-  allProductsChip,
   categories = [],
 }: SharedHomeHeroProps) {
   const shared = useOptionalMisebakoMessages()?.homeHero
   const NavLink = (LinkComponent ?? DefaultStoreLink) as FunctionComponent<StoreLinkProps>
   const FormEl = FormComponent ?? 'form'
 
-  const resolvedEyebrow = eyebrow || override?.eyebrow || shared?.eyebrow || 'Digital Goods Store'
+  const customEyebrow = eyebrow || override?.eyebrow || ''
+  const resolvedEyebrow = customEyebrow || shared?.eyebrow || 'Digital Goods Store'
   const resolvedTitle = title || shared?.fallbackTitle || 'Shop Digital Goods'
   const resolvedHighlight = highlight || override?.highlight || shared?.highlight || 'Delivered Straight to You'
   const distinctSubtitle = subtitle && subtitle.trim().toLowerCase() !== resolvedEyebrow.trim().toLowerCase() ? subtitle : ''
@@ -84,18 +85,16 @@ export function HomeHero({
   const resolvedSearchPlaceholder = searchPlaceholder ?? shared?.searchPlaceholder ?? 'Search products'
   const resolvedSearchButtonLabel = searchButtonLabel ?? shared?.searchAction ?? 'Search'
   const resolvedCategoriesHeading = categoriesHeading ?? shared?.categoriesHeading ?? 'Categories'
-  const resolvedAllProductsChip = allProductsChip ?? shared?.allProductsChip ?? 'All'
 
   const visibleCategories = categories.slice(0, 6)
   const highlights = (
-    <List mt="xs" spacing="sm" size="sm" center icon={
+    <List mt="xs" spacing="sm" size="sm" icon={
       <ThemeIcon size={22} radius="xl" variant="light"><Check size={13} aria-hidden="true" /></ThemeIcon>
     }>
       {resolvedBullets.map((bullet, index) => (
         <List.Item key={`${bullet.strong}-${index}`}>
-          <Text component="span" fw={600}>{bullet.strong}</Text>
-          {' — '}
-          <Text component="span" c="dimmed">{bullet.detail}</Text>
+          <Text component="span" display="block" fw={600}>{bullet.strong}</Text>
+          <Text component="span" display="block" c="dimmed">{bullet.detail}</Text>
         </List.Item>
       ))}
     </List>
@@ -105,7 +104,7 @@ export function HomeHero({
     <Box component="section" aria-labelledby="home-hero-title" className="misebako-hero-wrapper">
       <div className="misebako-hero-inner">
         <Stack gap="md" align="flex-start" className="misebako-hero-heading">
-          <Badge variant="light" radius="xl" size="md" leftSection={<Sparkles size={13} aria-hidden="true" />}>{resolvedEyebrow}</Badge>
+          {customEyebrow && <Badge variant="light" radius="xl" size="md" leftSection={<Sparkles size={13} aria-hidden="true" />}>{customEyebrow}</Badge>}
           <Title id="home-hero-title" order={1} className="misebako-hero-title">
             <Text component="span" display="block" inherit>{resolvedTitle}</Text>
             <Text component="span" display="block" inherit className="misebako-hero-highlight">{resolvedHighlight}</Text>
@@ -128,7 +127,6 @@ export function HomeHero({
               <Stack gap="xs">
                 <Title order={3} fz="xs" c="dimmed" fw={500}>{resolvedCategoriesHeading}</Title>
                 <Group gap="xs" wrap="wrap">
-                  <Button component={NavLink} href="/products" size="xs" variant="default">{resolvedAllProductsChip}</Button>
                   {visibleCategories.map(category => (
                     <Button key={category.slug} component={NavLink} href={`/products?category=${encodeURIComponent(category.slug)}`}
                       size="xs" variant="default">{category.name}</Button>
