@@ -184,6 +184,14 @@ export const itemRefundMessages: SharedItemRefundMessages = {
 export const checkoutAmountsMessages: SharedCheckoutAmountsMessages = {
   subtotal: '小計',
   savings: '優惠',
+  discounts: {
+    sale: '商品促銷',
+    wholesale: '批發價',
+    member: '會員折扣',
+    account: '專屬價',
+    promo: '優惠碼',
+    other: '優惠',
+  },
   holdAmount: '合計',
   total: '合計',
   backorderBadge: '缺貨可預訂',

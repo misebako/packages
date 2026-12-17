@@ -184,6 +184,14 @@ export const itemRefundMessages: SharedItemRefundMessages = {
 export const checkoutAmountsMessages: SharedCheckoutAmountsMessages = {
   subtotal: 'Subtotal',
   savings: 'Discount',
+  discounts: {
+    sale: 'Product Promotion',
+    wholesale: 'Wholesale Price',
+    member: 'Member Discount',
+    account: 'Exclusive Price',
+    promo: 'Promo Code',
+    other: 'Discount',
+  },
   holdAmount: 'Total',
   total: 'Total',
   backorderBadge: 'Backorder Available',

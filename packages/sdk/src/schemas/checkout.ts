@@ -1,6 +1,22 @@
 import { z } from 'zod'
 import { resellerLocales } from './common.js'
 
+/**
+ * What lowered a checkout line's price, in the order the pricing layers apply:
+ * product promotion, wholesale tier, member discount, exclusive account price, promo code,
+ * then `other` for any remainder no layer claims.
+ */
+export const checkoutDiscountKinds = ['sale', 'wholesale', 'member', 'account', 'promo', 'other'] as const
+export type CheckoutDiscountKind = typeof checkoutDiscountKinds[number]
+
+/** One discount actually applied at checkout. `code` names the promo code for `promo` rows. */
+export const checkoutDiscountSchema = z.object({
+  kind: z.enum(checkoutDiscountKinds),
+  amountMinor: z.string().regex(/^\d+$/),
+  code: z.string().optional(),
+})
+export type CheckoutDiscount = z.infer<typeof checkoutDiscountSchema>
+
 export const resellerPriceRequestCreateInputSchema = z.strictObject({
   skuId: z.string().min(1).max(128),
   inputs: z.record(z.string(), z.string()),

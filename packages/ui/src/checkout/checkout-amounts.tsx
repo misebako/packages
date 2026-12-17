@@ -2,6 +2,7 @@
 
 import { Badge, Box, Group, Paper, Stack, Text } from '@mantine/core'
 import { formatConversion, formatMoney, formatPrice, type Rounding } from '@misebako/sdk/money'
+import { checkoutDiscountKinds, type CheckoutDiscountKind } from '@misebako/sdk/schemas'
 import { useOptionalMisebakoMessages } from '../primitives/messages.js'
 
 export interface CheckoutAmountsRate {
@@ -15,6 +16,14 @@ export interface CheckoutAmountsLabels {
   savings: string
   holdAmount: string
   cartTotal: string
+  discounts: Record<CheckoutDiscountKind, string>
+}
+
+/** One discount actually applied to the amount shown, in minor units. `code` names the promo code. */
+export interface CheckoutAmountsDiscount {
+  kind: CheckoutDiscountKind
+  savings: bigint
+  code?: string
 }
 
 export interface CheckoutAmountsProps {
@@ -24,11 +33,23 @@ export interface CheckoutAmountsProps {
   reviewed: boolean
   calculator?: boolean
   rate?: CheckoutAmountsRate | null
+  /** Every discount that lowered the total, one row each, listed in pricing-layer order. Zero rows are skipped. */
+  discounts?: readonly CheckoutAmountsDiscount[]
+  /** @deprecated Pass `discounts: [{ kind: 'promo', code, savings }]`. Ignored when `discounts` is given. */
   discount?: { code: string; savings: bigint }
-  labels?: Partial<CheckoutAmountsLabels>
+  labels?: Partial<Omit<CheckoutAmountsLabels, 'discounts'>> & { discounts?: Partial<Record<CheckoutDiscountKind, string>> }
 }
 
-/** Shared order/cart breakdown showing subtotal, promo discount, converted display reference, and final payable amount. */
+const defaultDiscountLabels: Record<CheckoutDiscountKind, string> = {
+  sale: 'Product Promotion',
+  wholesale: 'Wholesale Price',
+  member: 'Member Discount',
+  account: 'Exclusive Price',
+  promo: 'Promo Code',
+  other: 'Discount',
+}
+
+/** Shared order/cart breakdown showing subtotal, each applied discount, converted display reference, and final payable amount. */
 export function CheckoutAmounts({
   total,
   currency,
@@ -36,6 +57,7 @@ export function CheckoutAmounts({
   reviewed,
   calculator = false,
   rate,
+  discounts,
   discount,
   labels: labelOverrides,
 }: CheckoutAmountsProps) {
@@ -45,7 +67,13 @@ export function CheckoutAmounts({
     savings: labelOverrides?.savings ?? shared?.savings ?? 'Discount',
     holdAmount: labelOverrides?.holdAmount ?? shared?.holdAmount ?? 'Total',
     cartTotal: labelOverrides?.cartTotal ?? shared?.total ?? 'Total',
+    discounts: { ...defaultDiscountLabels, ...shared?.discounts, ...labelOverrides?.discounts },
   }
+  const rows = discounts
+    ? [...discounts].filter(row => row.savings > 0n).sort((a, b) => checkoutDiscountKinds.indexOf(a.kind) - checkoutDiscountKinds.indexOf(b.kind))
+    : discount ? [{ kind: 'promo' as const, code: discount.code, savings: discount.savings }] : []
+  const savings = rows.reduce((sum, row) => sum + row.savings, 0n)
+  const broken = (calculator || rows.length > 0) && total !== null
   const exact = total === null ? null : formatMoney(total, currency, locale)
   const converted = total !== null && rate ? `≈ ${formatConversion(total, currency, rate, locale)}` : null
   const primary = total === null ? '—' : reviewed ? exact : converted ?? formatPrice(total, currency, locale)
@@ -57,34 +85,38 @@ export function CheckoutAmounts({
 
   return (
     <Stack component="dl" m={0} gap="xs" aria-live="polite" aria-atomic="true">
-      {(calculator || discount) && total !== null && (
+      {broken && (
         <Group justify="space-between" align="baseline" gap="xs">
           <Text component="dt" size="sm">{labels.subtotal}</Text>
           <Text component="dd" m={0} ms="auto" ta="end" size="sm" className="tabular-nums">
-            {breakdown(total + (discount?.savings ?? 0n))}
+            {breakdown(total + savings)}
           </Text>
         </Group>
       )}
-      {discount && total !== null && (
-        <Group justify="space-between" align="baseline" gap="xs">
-          <Text component="dt" size="sm">
-            {labels.savings}{' '}
-            <Text component="span" c="dimmed" inherit>
-              ({discount.code})
-            </Text>
+      {total !== null && rows.map(row => (
+        <Group key={row.kind === 'promo' ? `promo:${row.code ?? ''}` : row.kind} justify="space-between" align="baseline" gap="xs" wrap="nowrap">
+          <Text component="dt" size="sm" miw={0}>
+            {labels.discounts[row.kind]}
+            {row.code && (
+              <>
+                {' '}
+                <Text component="span" c="dimmed" inherit style={{ overflowWrap: 'anywhere' }}>
+                  ({row.code})
+                </Text>
+              </>
+            )}
           </Text>
-          <Text component="dd" m={0} ms="auto" ta="end" size="sm" className="tabular-nums">
-            {discount.savings > 0n && '−'}
-            {breakdown(discount.savings)}
+          <Text component="dd" m={0} ms="auto" ta="end" size="sm" className="tabular-nums" style={{ whiteSpace: 'nowrap' }}>
+            −{breakdown(row.savings)}
           </Text>
         </Group>
-      )}
+      ))}
       <Group
         justify="space-between"
         align="baseline"
         gap="xs"
-        pt={calculator || discount ? 'sm' : undefined}
-        style={calculator || discount ? { borderBlockStart: '1px solid var(--mantine-color-default-border)' } : undefined}
+        pt={broken ? 'sm' : undefined}
+        style={broken ? { borderBlockStart: '1px solid var(--mantine-color-default-border)' } : undefined}
       >
         <Text component="dt" fw={600}>{reviewed ? labels.holdAmount : labels.cartTotal}</Text>
         <Box component="dd" m={0} ms="auto" maw="100%" ta="end">

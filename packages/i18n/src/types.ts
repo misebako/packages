@@ -1,4 +1,5 @@
 import type {
+  CheckoutDiscountKind,
   ResellerCheckoutRecord,
   ResellerRefundStatus,
   ResellerLocale,
@@ -146,6 +147,8 @@ export interface SharedItemRefundMessages {
 export interface SharedCheckoutAmountsMessages {
   subtotal: string
   savings: string
+  /** One row name per applied discount, keyed by `CheckoutDiscountKind` from `@misebako/sdk/schemas`. */
+  discounts: Record<CheckoutDiscountKind, string>
   holdAmount: string
   total: string
   backorderBadge: string

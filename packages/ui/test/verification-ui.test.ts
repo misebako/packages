@@ -139,6 +139,28 @@ describe('CheckoutAmounts', () => {
       expect(new Set(amounts.map(style)).size, `${reviewed}: ${amounts.join(' | ')}`).toBe(1)
     }
   })
+
+  it('lists each applied discount on its own row, in pricing order, under the full subtotal', () => {
+    const html = renderToStaticMarkup(createElement(MantineProvider, null, createElement(CheckoutAmounts, {
+      total: 7600n, currency: 'CNY', locale: 'en-US', reviewed: true,
+      discounts: [
+        { kind: 'promo', code: 'SAVE5', savings: 500n },
+        { kind: 'sale', savings: 1000n },
+        { kind: 'wholesale', savings: 0n },
+        { kind: 'member', savings: 900n },
+      ],
+    })))
+    const terms = [...html.matchAll(/<dt[^>]*>(.*?)<\/dt>/g)].map(match => match[1]!.replace(/<[^>]+>/g, ''))
+    expect(terms).toEqual(['Subtotal', 'Product Promotion', 'Member Discount', 'Promo Code (SAVE5)', 'Total'])
+    const amounts = [...html.matchAll(/<dd[^>]*>(?:<[^>]+>)*([^<]+)/g)].map(match => match[1])
+    expect(amounts.slice(0, 4).map(value => value!.replace(/[^\d.−]/g, ''))).toEqual(['100.00', '−10.00', '−9.00', '−5.00'])
+  })
+
+  it('shows the legacy single discount as a promo code row', () => {
+    const html = render(true)
+    expect(html).toContain('Promo Code')
+    expect(html).toContain('(SAVE)')
+  })
 })
 
 describe('HomeHero category chips', () => {

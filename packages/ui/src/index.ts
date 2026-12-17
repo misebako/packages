@@ -108,6 +108,7 @@ export {
 export {
   CheckoutAmounts,
   QuoteSummaryCard,
+  type CheckoutAmountsDiscount,
   type CheckoutAmountsLabels,
   type CheckoutAmountsProps,
   type CheckoutAmountsRate,
