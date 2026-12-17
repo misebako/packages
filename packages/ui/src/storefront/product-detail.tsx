@@ -99,7 +99,7 @@ export interface ProductDetailsCardProps {
 /** Rich-text product details section rendered below the PDP grid. */
 export function ProductDetailsCard({ heading, content, locale }: ProductDetailsCardProps) {
   return (
-    <Paper component="section" withBorder p={{ base: 'md', sm: 'xl' }} aria-labelledby="product-details">
+    <Paper component="section" withBorder radius="md" p={{ base: 'md', sm: 'lg' }} aria-labelledby="product-details">
       <Title id="product-details" order={2} size="h3" mb="md">{heading}</Title>
       <Box maw="78ch">
         <RichContent value={content} lang={locale ?? undefined} />
