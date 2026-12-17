@@ -49,12 +49,9 @@ export function PersonName({ name, size = 'sm', fw = 500, layout = 'stacked', hr
         {name.secondary && <Text size={smaller[size]} c="dimmed" fw={400} truncate title={name.secondary}><bdi>{name.secondary}</bdi></Text>}
         {extraLines.map(note => <Text key={note} size={smaller[size]} c="dimmed" fw={400} truncate title={note}><bdi>{note}</bdi></Text>)}
       </Stack>
-    : <Group gap={6} wrap="wrap" miw={0}>
+    : <Group gap="xs" wrap="wrap" miw={0}>
         {primary}
-        {name.secondary && <>
-          <Text size={size} c="dimmed" aria-hidden="true">·</Text>
-          <Text size={size} c="dimmed" style={{ overflowWrap: 'anywhere' }}><bdi>{name.secondary}</bdi></Text>
-        </>}
+        {name.secondary && <Text size={size} c="dimmed" style={{ overflowWrap: 'anywhere' }}><bdi>{name.secondary}</bdi></Text>}
         {extraLines.map(note => <Text key={note} size={size} c="dimmed" style={{ overflowWrap: 'anywhere' }}><bdi>{note}</bdi></Text>)}
         {badge}
       </Group>

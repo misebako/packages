@@ -21,9 +21,10 @@ describe('PersonName', () => {
     expect(markup).toContain('Noren Store')
   })
 
-  it('renders inline lines joined by a dot and omits a missing secondary line', () => {
+  it('renders inline lines side by side without a separator and omits a missing secondary line', () => {
     const inline = wrap(createElement(PersonName, { name: { primary: 'Avery', secondary: 'avery@x.io' }, layout: 'inline' }))
-    expect(inline).toContain('·')
+    expect(inline).not.toContain('·')
+    expect(inline.match(/<bdi>/g)).toHaveLength(2)
     const single = wrap(createElement(PersonName, { name: { primary: 'avery@x.io', secondary: null } }))
     expect(single.match(/<bdi>/g)).toHaveLength(1)
   })

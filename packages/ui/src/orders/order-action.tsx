@@ -90,9 +90,10 @@ export function OrderActionPanel({ action, messages, locale, now, deadline, onUp
       <Stack gap="sm">
         <Text size="sm">{orderActionHint(action, messages)}</Text>
         {Number.isFinite(untilMs) && untilMs > now && (
-          <Text size="sm" c="dimmed">
-            {messages.completeBy}: <LocalTime iso={until!} locale={locale} /> · {messages.expiresIn(relativeUntil(untilMs, now, locale))}
-          </Text>
+          <Group gap="xs" wrap="wrap">
+            <Text size="sm" c="dimmed">{messages.completeBy}: <LocalTime iso={until!} locale={locale} /></Text>
+            <Text size="sm" c="dimmed">{messages.expiresIn(relativeUntil(untilMs, now, locale))}</Text>
+          </Group>
         )}
         {children}
         {(action.type === 'external' || (onUpdate && !children)) && (
