@@ -231,7 +231,7 @@ export const deliveryMessages: SharedDeliveryMessages = {
   delivery: {
     instant: '付款后立即交付',
     manual: '付款后人工交付',
-    supplier: '付款后由供应商交付',
+    supplier: '付款后交付',
     backorder: '到货后发货',
   },
 }

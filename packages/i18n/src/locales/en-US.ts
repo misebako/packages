@@ -231,7 +231,7 @@ export const deliveryMessages: SharedDeliveryMessages = {
   delivery: {
     instant: 'Instant Delivery after Payment',
     manual: 'Manual Delivery after Payment',
-    supplier: 'Delivered by the Supplier after Payment',
+    supplier: 'Delivered after Payment',
     backorder: 'Ships When Restocked',
   },
 }
